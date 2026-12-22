@@ -47,9 +47,11 @@ function tryLoadNodeBankSync(categoryId) {
     if (!fs || !path || !url) return null;
 
     const here = path.dirname(url.fileURLToPath(import.meta.url));
+    // here = src/imported_games/clash-of-geniuses، فالمنشور على بعد ثلاث
+    // خطوات: agora_token_worker/public. (كانت أربعاً فلا يجد الملف أبداً
+    // ويعتمد على نسخة JS الاحتياطية المحذوفة — عطل كشفه حذفها.)
     const jsonPath = path.resolve(
       here,
-      '..',
       '..',
       '..',
       '..',
@@ -61,17 +63,8 @@ function tryLoadNodeBankSync(categoryId) {
       return JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
     }
 
-    const jsPath = path.resolve(here, 'data', `${categoryId}.js`);
-    if (fs.existsSync(jsPath)) {
-      const raw = fs.readFileSync(jsPath, 'utf8');
-      const marker = 'export default ';
-      const idx = raw.indexOf(marker);
-      if (idx !== -1) {
-        let payload = raw.slice(idx + marker.length).trim();
-        if (payload.endsWith(';')) payload = payload.slice(0, -1);
-        return JSON.parse(payload);
-      }
-    }
+    // لا نسخة JS احتياطية بعد اليوم: public/cog_banks هي المنشور الوحيد،
+    // واتساقها مع مصدر questions/ يحرسه tool/check_question_banks.mjs في CI.
   } catch (_) {
     return null;
   }

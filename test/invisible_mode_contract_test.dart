@@ -348,16 +348,8 @@ void main() {
       );
     });
 
-    test('لوحة الغرفة تلتقط FirebaseException وأي خطأ آخر', () {
-      final source = readSource(
-        'lib/src/features/rooms/presentation/room_chat_panel.dart',
-      );
-      expect(source.contains('on FirebaseException catch (_)'), isTrue);
-      expect(
-        source.contains('تعذر إرسال الرسالة. تحقق من الاتصال'),
-        isTrue,
-      );
-    });
+    // حُذف اختبار لوحة الغرفة مع الملف نفسه في المرحلة الثانية: كان كوداً
+    // ميتاً لا يصله أي مسار، واختباره كان يحرس ملفاً لا سلوكاً حياً.
   });
 
   // ── ٦. رابط تفعيل البريد ───────────────────────────────────────────────

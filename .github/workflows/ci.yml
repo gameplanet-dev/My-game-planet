@@ -104,6 +104,9 @@ jobs:
       - name: Check l10n key collisions
         run: node tool/check_l10n_key_collisions.mjs --strict
 
+      - name: Check question bank consistency
+        run: node tool/check_question_banks.mjs
+
       - name: Check version consistency
         run: dart run tool/check_version_consistency.dart
 

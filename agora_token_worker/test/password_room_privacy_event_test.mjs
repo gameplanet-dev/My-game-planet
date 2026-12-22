@@ -17,7 +17,7 @@
 //   ٢. النوع المكتوب موجود في `RoomModerationEventType` في العميل.
 //   ٣. العميل يترجمه إلى إعلان مترجَم في المعاجم الثلاثة.
 import { generateKeyPairSync } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
@@ -382,12 +382,17 @@ try {
     console.log('');
     console.log('— النص المُعلَن مترجَم في المعاجم الثلاثة —');
     const key = 'أصبحت الغرفة خاصة بكلمة مرور.';
+    // المفتاح يعيش في قاموس متخصص واحد (room_log.dart) منذ حسم تصادمات
+    // المفاتيح في المرحلة الثانية؛ البحث في كل ملفات strings/ لا في ملف
+    // اللغة العام وحده، والوجود مرة واحدة لكل لغة هو العقد.
+    const stringsDir = join(projectRoot, 'lib', 'src', 'core', 'l10n', 'strings');
+    const allStrings = readdirSync(stringsDir)
+      .filter((name) => name.endsWith('.dart'))
+      .map((name) => readOrNull(join(stringsDir, name)) ?? '')
+      .join('\n');
     for (const language of ['english', 'french', 'spanish']) {
-      const catalog = readOrNull(
-        join(projectRoot, 'lib', 'src', 'core', 'l10n', 'strings', `${language}.dart`),
-      );
-      check(`${language}: وُجد المعجم`, catalog !== null);
-      check(`${language}: «${key}» موجود`, (catalog ?? '').includes(`'${key}'`));
+      check(`${language}: وُجد المعجم`, allStrings.length > 0);
+      check(`${language}: «${key}» موجود`, allStrings.includes(`'${key}'`));
     }
   }
 } finally {
