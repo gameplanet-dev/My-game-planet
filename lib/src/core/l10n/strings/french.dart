@@ -1119,8 +1119,6 @@ const french = {
   'اسحب بإصبعين للأعلى لسماع الدور، وبإصبعين لليسار أو لليمين لقراءة الطاولة، وبإصبع واحد أو إصبعين للأسفل للسحب. والتمرير زر تحت الطاولة.': 'Balayez vers le haut avec deux doigts pour entendre le tour, vers la gauche ou la droite avec deux doigts pour lire la table, et vers le bas avec un ou deux doigts pour piocher. Passer se fait avec le bouton sous la table.',
   'النتيجة: {scores}': 'Score : {scores}',
   'فاصل القوائم': ', ',
-  'تم إيقاف اللعبة مؤقتاً': 'La partie est en pause',
-  'تم استئناف اللعبة': 'La partie a repris',
   'تم إيقاف اللعبة': 'La partie est arrêtée',
   '{name} لعب {tile}': '{name} a joué {tile}',
   '{name} سحب قطعة': '{name} a pioché une pièce',

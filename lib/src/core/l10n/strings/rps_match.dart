@@ -347,12 +347,10 @@ const spanishRpsMatch = {
       'Ha comenzado la partida por equipos 2 contra 2, objetivo {score} puntos',
   'بدأت المباراة، الهدف {score} نقاط':
       'Ha comenzado la partida, objetivo {score} puntos',
-  'تم إيقاف اللعبة مؤقتاً': 'El juego está en pausa',
   'تم إيقاف اللعبة مؤقتاً من قبل المالك':
       'El propietario ha puesto el juego en pausa',
   'تم استئناف اللعبة! اختر حركتك':
       '¡El juego se ha reanudado! Elige tu jugada',
-  'تم استئناف اللعبة': 'El juego se ha reanudado',
   'مبروك! فزت بالمباراة!': '¡Enhorabuena! ¡Has ganado la partida!',
   'انتهت المباراة! حظ أوفر في المرة القادمة':
       '¡La partida ha terminado! Más suerte la próxima vez',
