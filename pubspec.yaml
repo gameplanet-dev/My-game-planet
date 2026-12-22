@@ -108,7 +108,7 @@ flutter:
     - assets/audio/games/dark-island/voices/fr/
     - assets/audio/games/dark-island/voices/es/
     - assets/audio/games/clash-of-geniuses/
-    - assets/audio/games/domino/
+    - assets/games/domino/sounds/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

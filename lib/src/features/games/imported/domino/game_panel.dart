@@ -7,6 +7,7 @@ import 'package:gameplanet/src/core/audio/audio_feedback_service.dart';
 import 'package:gameplanet/src/core/l10n/app_strings.dart';
 import 'package:gameplanet/src/shared/models/room.dart';
 
+import 'domino_sounds.dart';
 import 'game_live_client.dart';
 
 /// ── القطع: قراءة ومسك ──────────────────────────────────────────────────────
@@ -110,12 +111,6 @@ class GamePanel extends ConsumerStatefulWidget {
   ConsumerState<GamePanel> createState() => _GamePanelState();
 }
 
-/// صوت وضع القطعة على الطاولة، كما نسخه المستورد إلى أصول التطبيق.
-const String _placeSoundAsset = 'assets/audio/games/domino/domino_place.wav';
-
-/// صوت «دورك».
-const String _turnSoundAsset = 'assets/audio/games/domino/domino_turn.wav';
-
 class _GamePanelState extends ConsumerState<GamePanel> {
   late final GameLiveClient _client;
   late final StreamSubscription<Map<String, dynamic>> _eventSubscription;
@@ -146,6 +141,17 @@ class _GamePanelState extends ConsumerState<GamePanel> {
   String _matchWinnerId = '';
   String _matchLoserId = '';
 
+  /// مؤقّتات تسلسل الأصوات (كنس ثم نتيجة، طرقة ثم طرقتان)، تُلغى عند الخروج
+  /// حتى لا يُسمع صوت جولةٍ غادرها اللاعب.
+  final List<Timer> _soundTimers = <Timer>[];
+
+  /// لحظة بدء المباراة، لتأخير خلط أول جولة عن صوت بدء اللعبة فلا يتراكبا.
+  DateTime? _gameStartedAt;
+
+  /// لا تُعرض نتيجة المباراة قبل هذه اللحظة: صوت الجولة أولًا، ثم أصوات
+  /// نهاية المباراة المعتمدة كما هي.
+  DateTime? _matchResultNotBefore;
+
   @override
   void initState() {
     super.initState();
@@ -167,6 +173,7 @@ class _GamePanelState extends ConsumerState<GamePanel> {
 
     switch (name) {
       case 'game_started':
+        _gameStartedAt = DateTime.now();
         unawaited(_audioFeedback.play(AppSound.gameStarted));
         _clearResult();
         _announceKey('بدأت اللعبة');
@@ -183,6 +190,17 @@ class _GamePanelState extends ConsumerState<GamePanel> {
         _announceKey('تم إيقاف اللعبة');
         break;
       case 'round_started':
+        // **خلط القطع بداية كل جولة.** وعند أول جولة يأتي بعد صوت بدء
+        // اللعبة بتسلسل قصير لا تراكبًا فوقه.
+        final sinceStart = _gameStartedAt == null
+            ? null
+            : DateTime.now().difference(_gameStartedAt!);
+        _playDominoSound(
+          dominoRoundShuffleSound,
+          delay: sinceStart != null && sinceStart.inSeconds < 3
+              ? const Duration(milliseconds: 900)
+              : Duration.zero,
+        );
         // **والقيمة تُحوَّل إلى نصّ صراحةً:** معاملات `_announceKey` من نوع
         // `Map<String, String>`، وقيمة الحدث `dynamic`. والتحويل الضمني من
         // `dynamic` يمرّ في التحليل ثم **يرمي في التشغيل** لأن القيمة `int`
@@ -199,6 +217,7 @@ class _GamePanelState extends ConsumerState<GamePanel> {
         break;
       case 'you_drew':
         // **القطعة المسحوبة تصل لصاحبها وحده** (حدث خاص من الخادم).
+        _playDominoSound(dominoDrawSound);
         final drawn = DominoTile.fromJson(event['tile']);
         if (drawn != null) {
           _announceKey('سحبت القطعة {tile}', {'tile': drawn.id});
@@ -208,13 +227,20 @@ class _GamePanelState extends ConsumerState<GamePanel> {
         _onTilePlayed(event);
         break;
       case 'tile_drawn':
+        // **سحب غيرك يُسمع أيضًا** (والمتفرج يسمعه): السحب حدث على الطاولة
+        // لا سرٌّ، والسرّ هو القطعة وحدها وتصل صاحبها في `you_drew`.
         if (event['playerId'] != widget.currentUserId) {
-          _announceKey('{name} سحب قطعة', {'name': _nameFor(event['playerId'])});
+          _playDominoSound(dominoDrawSound);
+          _announceKey('{name} سحب قطعة', {
+            'name': _nameFor(event['playerId']),
+          });
         }
         break;
       case 'passed':
         if (event['playerId'] != widget.currentUserId) {
-          _announceKey('{name} مرّر الدور', {'name': _nameFor(event['playerId'])});
+          _announceKey('{name} مرّر الدور', {
+            'name': _nameFor(event['playerId']),
+          });
         }
         break;
       case 'turn_changed':
@@ -229,12 +255,12 @@ class _GamePanelState extends ConsumerState<GamePanel> {
         _matchFinished = true;
         _matchWinnerId = winnerId is String ? winnerId : '';
         _matchLoserId = loserId is String ? loserId : '';
+        // **النقاط من الحدث لا من اللقطة:** الحدث يسبق اللقطة، فقراءتها
+        // من اللقطة تعطي نقاط ما قبل الجولة الأخيرة — أي رقماً ناقصاً في
+        // اللحظة التي يُعلَن فيها الفائز.
         unawaited(
-          _showMatchResult(
+          _showMatchResultWhenRoundSoundsDone(
             won: winnerId is String && winnerId == widget.currentUserId,
-            // **النقاط من الحدث لا من اللقطة:** الحدث يسبق اللقطة، فقراءتها
-            // من اللقطة تعطي نقاط ما قبل الجولة الأخيرة — أي رقماً ناقصاً في
-            // اللحظة التي يُعلَن فيها الفائز.
             detail: _matchEndDetail(scores: event['scores']),
           ),
         );
@@ -257,13 +283,10 @@ class _GamePanelState extends ConsumerState<GamePanel> {
   void _onTilePlayed(Map<String, dynamic> event) {
     final playerId = event['playerId'] as String?;
     final tile = DominoTile.fromJson(event['tile']);
+    // **صوت الوضع لكل وضع، وضعك ووضع غيرك** (قرار صاحب المشروع)، والمتفرج
+    // يسمعه. والإعلان وحده لغيرك: أنت تعرف ما لعبت.
+    _playDominoSound(dominoPlaceSound);
     if (playerId == widget.currentUserId) return;
-    // **صوت الدومينو الخاص لا صوت لعبة أخرى.** كان هنا صوت ٩٩ (`ninetyNineCardPlay`)
-    // لأن الحزمة لم تكن تحمل أصولاً؛ وصوتُ لعبةٍ أخرى في لعبة ثانية يُعلّم
-    // اللاعب إشارةً خاطئة، ويجعل نقرته تُشبه نقرة ٩٩ في أذنه.
-    unawaited(
-      _audioFeedback.playImportedGameEffect(_placeSoundAsset),
-    );
     _announceKey('{name} لعب {tile}', {
       'name': _nameFor(playerId),
       'tile': tile?.id ?? '',
@@ -281,8 +304,19 @@ class _GamePanelState extends ConsumerState<GamePanel> {
     final stamp = '$_roundNumber:${_client.snapshot['passes']}';
     if (_announcedTurnFor == stamp) return;
     _announcedTurnFor = stamp;
-    unawaited(_audioFeedback.playImportedGameEffect(_turnSoundAsset));
+    // **طرقة الدور لك فقط:** الحدث يصل الجميع، والصوت لا يُشغَّل إلا عند
+    // صاحب الدور، ومرة واحدة لكل نقلة بحارس الختم أعلاه.
+    _playDominoSound(dominoTurnSound);
     _announceKey('دورك');
+    // **ولا قطعة مناسبة ⇒ طرقتان بعد طرقة الدور، مرة لكل نقلة.** والفحص
+    // مؤجَّل حتى تصل اللقطة السلطوية بأطراف الطاولة الجديدة، ويُعاد التحقق
+    // أن الدور ما زال دورك وأن الختم لم يتغيّر.
+    _scheduleDominoSound(dominoTurnKnockDuration, () {
+      if (!_isMyTurn || _announcedTurnFor != stamp) return;
+      if (_hand.isNotEmpty && _playableTiles().isEmpty) {
+        _playDominoSound(dominoNoPlayableSound);
+      }
+    });
   }
 
   /// يحفظ نتيجة الجولة ويعرضها وينطقها **بالجملة نفسها**.
@@ -292,7 +326,60 @@ class _GamePanelState extends ConsumerState<GamePanel> {
   void _onRoundFinished(Map<String, dynamic> event) {
     final result = Map<String, dynamic>.from(event);
     setState(() => _lastRound = result);
+    // **انسداد الجولة: كنس القطع أولًا** (يُسمع للجميع بمن فيهم المتفرجون،
+    // فهو صوت دومينو على الطاولة)، ثم صوت الفوز/الخسارة بقاعدة الجمهور:
+    // الفائز وحده يسمع الفوز، والخاسر المشارك يسمع الخسارة في اللحظة
+    // نفسها، والمتفرج لا يسمع أيًا منهما.
+    final blocked = result['blocked'] == true;
+    if (blocked) _playDominoSound(dominoRoundBlockedSound);
+    final resultSound = dominoRoundResultSound(
+      winnerId: result['winnerId'],
+      currentUserId: widget.currentUserId,
+      isParticipant: _isParticipant,
+    );
+    final resultDelay = blocked ? dominoBlockedSoundDuration : Duration.zero;
+    if (resultSound != null) {
+      _playDominoSound(resultSound, delay: resultDelay);
+    }
+    _matchResultNotBefore = DateTime.now().add(
+      resultDelay + dominoRoundResultDuration(resultSound),
+    );
     _announce(_roundResultText(result));
+  }
+
+  /// يشغّل صوت دومينو الآن أو بعد [delay]، بمؤقّت يُلغى عند مغادرة اللوحة.
+  void _playDominoSound(String asset, {Duration delay = Duration.zero}) {
+    if (delay == Duration.zero) {
+      unawaited(_audioFeedback.playImportedGameEffect(asset));
+      return;
+    }
+    _scheduleDominoSound(
+      delay,
+      () => unawaited(_audioFeedback.playImportedGameEffect(asset)),
+    );
+  }
+
+  void _scheduleDominoSound(Duration delay, void Function() action) {
+    late final Timer timer;
+    timer = Timer(delay, () {
+      _soundTimers.remove(timer);
+      if (mounted) action();
+    });
+    _soundTimers.add(timer);
+  }
+
+  /// نتيجة المباراة بعد انتهاء أصوات الجولة، وأصواتها المعتمدة كما هي.
+  Future<void> _showMatchResultWhenRoundSoundsDone({
+    required bool won,
+    String? detail,
+  }) async {
+    final notBefore = _matchResultNotBefore;
+    if (notBefore != null) {
+      final wait = notBefore.difference(DateTime.now());
+      if (wait > Duration.zero) await Future<void>.delayed(wait);
+    }
+    if (!mounted) return;
+    await _showMatchResult(won: won, detail: detail);
   }
 
   /// يمحو النتيجة المعروضة عند بدء مباراة جديدة أو إيقاف اللعبة.
@@ -922,6 +1009,10 @@ class _GamePanelState extends ConsumerState<GamePanel> {
   @override
   void dispose() {
     // إغلاق الاشتراك وحده؛ العميل ملك شاشة الغرفة.
+    for (final timer in _soundTimers) {
+      timer.cancel();
+    }
+    _soundTimers.clear();
     _eventSubscription.cancel();
     unawaited(_audioFeedback.stopImportedGameEffects());
     unawaited(_announcer.stop());
