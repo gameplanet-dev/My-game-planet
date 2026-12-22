@@ -4,6 +4,7 @@ export const goalballLatencyGraceMaxMs = 150;
 export const goalballLatencyGraceMinMs = 20;
 
 import { readFirestoreDocument } from './firestore_admin.js';
+import { verifyRoomMembersHmac } from './room_members_hmac.js';
 import {
   ensureManagePermission,
   ensureOwnerPermission,
@@ -29,22 +30,6 @@ import {
 const membershipCheckTtlMs = 5 * 60 * 1000;
 
 
-async function verifyMembersHmac(env, membersJson, providedSig) {
-  const secret = env.ROOM_MEMBERS_HMAC_KEY || env.AGORA_APP_CERTIFICATE || '';
-  if (!secret) return true; // إذا لم يُضبط المفتاح، اسمح مؤقتاً للتوافق
-  if (!providedSig) return false;
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(membersJson));
-  const bytes = new Uint8Array(sig);
-  let binary = '';
-  for (const b of bytes) binary += String.fromCharCode(b);
-  const expected = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-  // مقارنة ثابتة الزمن
-  if (expected.length !== providedSig.length) return false;
-  let diff = 0;
-  for (let i=0;i<expected.length;i++) diff |= expected.charCodeAt(i) ^ providedSig.charCodeAt(i);
-  return diff === 0;
-}
 
 const memberCache = new Map();
 const MEMBER_CACHE_TTL_MS = 30 * 1000;
@@ -122,7 +107,7 @@ export class GoalballMatchObject {
     const membersJson = request.headers.get('X-GamePlanet-Room-Members') || '[]';
     const providedSig = request.headers.get('X-GamePlanet-Room-Members-Sig') || '';
     // تحقق HMAC لمنع التلاعب بقائمة الأعضاء المرسلة من Worker
-    if (!await verifyMembersHmac(this.env, membersJson, providedSig)) {
+    if (!await verifyRoomMembersHmac(this.env, { roomId, uid, membersJson, providedSig })) {
       return new Response('Invalid room members signature', { status: 401 });
     }
     let roomMembers = [];

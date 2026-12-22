@@ -47,6 +47,11 @@ import { resolveTicketReplyNotification } from './ticket_reply_notification.js';
 import { resolveVoiceCallNotification } from './voice_call_notification.js';
 import { resolveRoomMoveOfferNotification } from './room_move_notification.js';
 import { corsOriginFor, response } from './http_helpers.js';
+import { stripInternalHeaders } from './internal_headers.js';
+import {
+  hasRoomMembersHmacSecret,
+  signRoomMembers,
+} from './room_members_hmac.js';
 import { handleAppStatus, handleAssetsManifest, handleAssetsControl, handleMaintenanceControl } from './maintenance_assets.js';
 export { GoalballMatchObject } from './goalball_match.js';
 export { NinetyNineMatchObject } from './ninety_nine_match.js';
@@ -143,14 +148,6 @@ async function withVoiceSender(request, uid) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-}
-
-async function hmacForRoomMembers(env, membersJson) {
-  const secret = env.ROOM_MEMBERS_HMAC_KEY || env.AGORA_APP_CERTIFICATE || '';
-  if (!secret) return '';
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(membersJson));
-  return base64UrlBytes(sig);
 }
 
 const workerCore = {
@@ -531,7 +528,10 @@ async function recordAdminAction(env, request, pathname, status, requestCopy) {
 }
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(rawRequest, env, ctx) {
+    // حدود عامة واحدة: لا ترويسة داخلية من العميل تعبر إلى أي موجّه أو
+    // كائن. الترويسات الموثوقة يكتبها الموجّه بعد التحقق من الهوية.
+    const request = stripInternalHeaders(rawRequest);
     const pathname = new URL(request.url).pathname;
     const isAdminRoute = pathname.startsWith('/v1/admin/') && request.method !== 'OPTIONS';
     const requestCopy = isAdminRoute ? request.clone() : null;
@@ -1521,7 +1521,16 @@ async function connectGoalball(request, env, url) {
     return response({ error: 'firestore_members_not_available' }, 503);
   }
   const membersJson = JSON.stringify(roomMembers.members);
-  const membersHmac = await hmacForRoomMembers(env, membersJson);
+  // فشل مغلق: بلا سر HMAC مخصص لا اتصال، ولا بديل من شهادة Agora.
+  // بوابة النشر: اضبط ROOM_MEMBERS_HMAC_KEY قبل نشر هذه الشيفرة.
+  if (!hasRoomMembersHmacSecret(env)) {
+    return response({ error: 'server_not_configured' }, 503);
+  }
+  const membersHmac = await signRoomMembers(env, {
+    roomId,
+    uid: firebaseUser.uid,
+    membersJson,
+  });
   const durableId = env.GOALBALL_MATCH.idFromName(roomId);
   return env.GOALBALL_MATCH.get(durableId).fetch(
     new Request('https://goalball.internal/connect', {
@@ -1564,7 +1573,14 @@ async function connectNinetyNine(request, env, url) {
     return response({ error: 'firestore_members_not_available' }, 503);
   }
   const membersJson99 = JSON.stringify(roomMembers.members);
-  const membersHmac99 = await hmacForRoomMembers(env, membersJson99);
+  if (!hasRoomMembersHmacSecret(env)) {
+    return response({ error: 'server_not_configured' }, 503);
+  }
+  const membersHmac99 = await signRoomMembers(env, {
+    roomId,
+    uid: firebaseUser.uid,
+    membersJson: membersJson99,
+  });
   const durableId = env.NINETY_NINE_MATCH.idFromName(roomId);
   return env.NINETY_NINE_MATCH.get(durableId).fetch(
     new Request('https://ninety-nine.internal/connect', {

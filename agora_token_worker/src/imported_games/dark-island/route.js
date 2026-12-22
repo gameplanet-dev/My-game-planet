@@ -29,7 +29,11 @@ export async function handleGameRoute(request, env, url, shared) {
   }
 
   const membership = await shared.verifyRoomMembership(request, roomId, user.uid);
-  if (membership && membership.configured && !membership.isMember) {
+  // فشل مغلق: تعذّر التحقق من العضوية ليس إذن دخول.
+  if (!membership || !membership.configured) {
+    return new Response("Membership verification unavailable", { status: 503 });
+  }
+  if (!membership.isMember) {
     return new Response("Room membership required", { status: 403 });
   }
 
@@ -88,6 +92,8 @@ export async function handleGameRoute(request, env, url, shared) {
     "x-gameplanet-room-owner-id",
     "x-gameplanet-room-members",
     "x-gameplanet-room-members-sig",
+    "x-gameplanet-internal",
+    "x-gameplanet-removal-reason",
   ]) {
     forwardedHeaders.delete(spoofableHeader);
   }

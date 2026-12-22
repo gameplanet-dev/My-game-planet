@@ -17,7 +17,12 @@ export async function handleGameRoute(request, env, url, shared) {
     return shared.response({ error: 'invalid_room' }, 400);
   }
   const membership = await shared.verifyRoomMembership(request, roomId, firebaseUser.uid);
-  if (membership && membership.configured && !membership.isMember) {
+  // فشل مغلق: تعذّر التحقق من العضوية (حساب خدمة غائب أو خطأ Firestore)
+  // ليس إذن دخول. كان الشرط يسمح عندها لأي موثّق بدخول أي غرفة.
+  if (!membership || !membership.configured) {
+    return shared.response({ error: 'firestore_admin_not_configured' }, 503);
+  }
+  if (!membership.isMember) {
     return shared.response({ error: 'room_membership_required' }, 403);
   }
   if (!env.CLASH_OF_GENIUSES_MATCH) {
@@ -84,6 +89,8 @@ export async function handleGameRoute(request, env, url, shared) {
     'x-gameplanet-room-owner-id',
     'x-gameplanet-room-members',
     'x-gameplanet-room-members-sig',
+    'x-gameplanet-internal',
+    'x-gameplanet-removal-reason',
   ]) {
     forwardedHeaders.delete(spoofableHeader);
   }

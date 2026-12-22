@@ -3,14 +3,26 @@ export async function handleGameRoute(request, env, url, shared) {
     return shared.response({ error: 'method_not_allowed' }, 405);
   }
   const firebaseUser = await shared.verifyFirebaseUser(request, env);
-  if (!firebaseUser) return shared.response({ error: 'unauthenticated' }, 401);
+  // `rateLimited` كائن صحيح منطقياً بلا `uid`؛ بلا هذا الفحص يكمل الطلب
+  // بهوية مجهولة كما في بقية الموجّهات قبل إصلاحها.
+  if (firebaseUser?.rateLimited) {
+    return shared.response({ error: 'rate_limited' }, 429);
+  }
+  if (!firebaseUser || !firebaseUser.uid) {
+    return shared.response({ error: 'unauthenticated' }, 401);
+  }
 
   const roomId = url.pathname.substring('/v1/domino/'.length);
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(roomId)) {
     return shared.response({ error: 'invalid_room' }, 400);
   }
   const membership = await shared.verifyRoomMembership(request, roomId, firebaseUser.uid);
-  if (membership && membership.configured && !membership.isMember) {
+  // فشل مغلق: تعذّر التحقق من العضوية (حساب خدمة غائب أو خطأ Firestore)
+  // ليس إذن دخول. كان الشرط يسمح عندها لأي موثّق بدخول أي غرفة.
+  if (!membership || !membership.configured) {
+    return shared.response({ error: 'firestore_admin_not_configured' }, 503);
+  }
+  if (!membership.isMember) {
     return shared.response({ error: 'room_membership_required' }, 403);
   }
   if (!env.DOMINO_MATCH) {
@@ -56,6 +68,24 @@ export async function handleGameRoute(request, env, url, shared) {
 
   const durableId = env.DOMINO_MATCH.idFromName(roomId);
   const forwardedHeaders = new Headers(request.headers);
+  // لا نمرّر ترويسات الهوية أو الداخلية القادمة من العميل (ومنها
+  // `x-gameplanet-internal` الآمرة بإزالة لاعب): نمسحها ثم نكتب الموثوق
+  // من الرمز المُتحقَّق منه وحده، كبقية الموجّهات. والتجريد المركزي عند
+  // مدخل الـWorker حزام أول، وهذا حزام ثانٍ.
+  for (const spoofableHeader of [
+    'x-gameplanet-user-id',
+    'x-gameplanet-authenticated-uid',
+    'x-gameplanet-is-owner',
+    'x-gameplanet-can-manage-game',
+    'x-gameplanet-room-id',
+    'x-gameplanet-room-owner-id',
+    'x-gameplanet-room-members',
+    'x-gameplanet-room-members-sig',
+    'x-gameplanet-internal',
+    'x-gameplanet-removal-reason',
+  ]) {
+    forwardedHeaders.delete(spoofableHeader);
+  }
   forwardedHeaders.set('Upgrade', 'websocket');
   forwardedHeaders.set('X-GamePlanet-User-Id', firebaseUser.uid);
   forwardedHeaders.set('x-gameplanet-user-id', firebaseUser.uid);
