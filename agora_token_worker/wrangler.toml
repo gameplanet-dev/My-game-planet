@@ -21,7 +21,7 @@ run_worker_first = true
 # يُوزَّع مع الـAPK نفسه. فإخفاؤه هنا لا يزيد الأمان، لأن من يملك التطبيق يملكه.
 #
 # **ولا يجوز نقله إلى `wrangler secret put`** كما كان يقترح تعليق سابق: القيمة
-# تقرؤها `verifyFirebaseUser` (index.js:1531 و1546)، و`wrangler secret list`
+# تقرؤها `verifyFirebaseUser` في `src/index.js`، و`wrangler secret list`
 # يعيد `[]` — أي أنه **غير مضبوط كـ secret**. فنقله بلا ضبطه أولاً يجعل
 # `!env.FIREBASE_WEB_API_KEY` صحيحاً فتعيد الدالة `null` بصمت، فتفشل **٢٦ نقطة
 # نهاية مصادَقة** بلا رسالة خطأ. الترتيب الصحيح: secret أولاً، ثم الحذف من هنا.
@@ -40,6 +40,11 @@ FIREBASE_PROJECT_ID = "game-planet-20e91"
 # تزوير رموز Agora RTC لأي قناة. ويجب أن يُضبط بـ:
 #     wrangler secret put AGORA_APP_CERTIFICATE
 # ولا يُكتب هنا إطلاقاً. وكذلك AGORA_APP_ID إن أردت إخفاءه.
+#
+# وROOM_MEMBERS_HMAC_KEY سرّ مخصص لتوقيع قائمة أعضاء الغرفة (كرة الهدف
+# وتسعة وتسعون)، يفشل التحقق مغلقاً بدونه. اضبطه قبل نشر الـWorker:
+#     wrangler secret put ROOM_MEMBERS_HMAC_KEY
+# بوابات النشر كاملة في docs/SECURITY_DEPLOYMENT_GATES_AR.md بالمستودع.
 GAMEPLAN_MAINTENANCE_MODE = "false"
 # الحدّ الأدنى = 1.0.4: يُقفل كل نسخة أقدم ويرسلها إلى شاشة التحديث.
 # **رُفع بطلب المالك بعد أن نُشِر 1.0.4 فعلاً.**
