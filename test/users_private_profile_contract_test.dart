@@ -142,9 +142,11 @@ void main() {
         isTrue,
       );
     });
-    test('بريد المشرف الأساسي يشترط email_verified', () {
-      expect(rules.contains("hasAll(['email', 'email_verified'])"), isTrue);
-      expect(rules.contains('request.auth.token.email_verified == true'), isTrue);
+    test('لا مسار بريد مشرف في القواعد بعد المرحلة الأمنية الأولى', () {
+      // الإشراف بحقل role وحده؛ أي عودة لقائمة بريد أو شرط email_verified
+      // في isAdmin تعني إعادة فتح المسار التمهيدي المحذوف.
+      expect(rules.contains('email_verified'), isFalse);
+      expect(rules.contains("data.role == 'admin'"), isTrue);
     });
   });
 }
