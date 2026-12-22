@@ -99,8 +99,8 @@ function startWorker({ firestoreOrigin }) {
     let settled = false;
     let attempts = 0;
 
-    child.stdout.on('data', (chunk) => { output += chunk.toString(); });
-    child.stderr.on('data', (chunk) => { output += chunk.toString(); });
+    child.stdout.on('data', (chunk) => { output += chunk.toString(); process.stderr.write(chunk); });
+    child.stderr.on('data', (chunk) => { output += chunk.toString(); process.stderr.write(chunk); });
     child.on('error', reject);
     child.on('exit', (code) => {
       if (!settled) reject(new Error(`wrangler dev خرج بالرمز ${code}\n${output}`));
@@ -222,6 +222,6 @@ test('v9: بريد المشرف الأساسي غير الموثَّق لا يم
   assert.equal(
     response.status,
     403,
-    `متوقع 403: بريد مالك غير موثَّق يجب ألا يصير مشرفاً، لا ${response.status}`,
+    `متوقع 403: بريد مالك غير موثَّق يجب ألا يصير مشرفاً، لا ${response.status}: ${await response.text()}`,
   );
 });
