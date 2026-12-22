@@ -6,12 +6,12 @@
 
 | | |
 |---|---|
-| **الإصدار** | 1.0.5+7 (المصدر الوحيد: `pubspec.yaml`) |
+| **الإصدار** | 1.0.6+8 (المصدر الوحيد: `pubspec.yaml`) |
 | **معرّف التطبيق** | `com.oussama.gameplanet` |
 | **المنصة** | Android (Flutter) |
 | **اللغات** | العربية · الإنجليزية · الفرنسية · الإسبانية |
-| **حجم الكود** | 63,871 سطر Dart · 9,213 سطر Worker |
-| **الاختبارات** | 66 ملف اختبار Flutter (`test/**/*_test.dart`) · 26 اختبار Worker (عدد أوامر `npm run test:worker` — قياس ٢٠٢٦-١٠-٠٧) |
+| **حجم الكود** | ~94 ألف سطر Dart في lib · ~25 ألف سطر Worker |
+| **الاختبارات** | 103 ملفات اختبار Flutter (1,368 حالة) · اختبارات Worker كاملة عبر `npm test` + تكامل |
 
 ---
 
@@ -56,7 +56,8 @@
 | حجر ورقة مقص | ✅ |
 | جزيرة الظلام | ✅ |
 | صراع العباقرة | ✅ |
-| الدومينو · الشطرنج · لودو | 📋 معرّفة في الفهرس، تُضاف بالمولّد |
+| الدومينو | ✅ |
+| الشطرنج · لودو | 📋 معرّفة في الفهرس، تُضاف بالمولّد |
 
 **البوتات** مدعومة بمستويين (عادي وصعب) في الألعاب التي تحتاجها.
 
@@ -98,7 +99,7 @@
         ↓                                       ↓
 ┌───────────────┐                   ┌────────────────────────┐
 │  Firebase     │                   │  Cloudflare Worker     │
-│  Auth         │                   │  12 Durable Object:    │
+│  Auth         │                   │  13 Durable Object:    │
 │  Firestore    │                   │   ألعاب · حضور · حماية  │
 │  FCM          │                   │   إشعارات · صيانة       │
 └───────────────┘                   └────────────────────────┘
@@ -116,7 +117,7 @@
 ## التشغيل السريع
 
 ### المتطلبات
-- Flutter 3.47.1 (قناة stable)
+- Flutter 3.50.4 (مثبّت في `.fvmrc` وCI)
 - Node.js 24.22.1 (لخادم Worker)
 - حساب Firebase مُهيّأ (أو ملفات `google-services.json` خاصة بك)
 
@@ -141,7 +142,7 @@ flutter build apk --debug
 ```bash
 cd agora_token_worker
 npm ci
-npm run test:worker        # 26 أمر اختبار
+npm test                   # كل مجموعات الخادم + التكامل
 npx wrangler dev           # تشغيل محلي
 ```
 
@@ -151,19 +152,20 @@ npx wrangler dev           # تشغيل محلي
 
 | المجموعة | الأمر | العدد |
 |---|---|---|
-| Flutter | `flutter test` | 66 ملفاً |
-| Worker | `npm run test:worker` (داخل `agora_token_worker`) | 26 أمراً (39 ملف اختبار في `test/` + 3 في `src/`) |
+| Flutter | `flutter test` | 103 ملفات · 1,368 حالة |
+| Worker | `npm test` (داخل `agora_token_worker`) | 42 مجموعة + تكامل 18/18 |
 | لعبة واحدة | `npm run test:ninety-nine` · `test:goalball-bots` | — |
 | الألعاب المستوردة | `npm run test:imported-games` | — |
 
 ### تشغيل الفحوص قبل الدفع
 
-لا يوجد تكامل مستمر (GitHub Actions) — الفحوص تُشغَّل يدوياً:
+يوجد تكامل مستمر على GitHub الخاص (`gameplanet-dev/My-game-planet`): كل دفع إلى `main` يشغّل Flutter والخادم وحرّاس الجودة وقواعد Firestore على محاكي (`.github/workflows/ci.yml`). والفحوص المحلية قبل الدفع:
 
 ```bash
 bash tool/run_flutter_tests_local.sh          # كل اختبارات Flutter
 bash tool/run_worker_tests_with_timeout.sh    # اختبارات Worker، ملفاً ملفاً بمهلة
-node tool/check_l10n_key_collisions.mjs --baseline=tool/l10n_collision_baseline.json
+node tool/check_l10n_key_collisions.mjs --strict
+node tool/check_question_banks.mjs
 ```
 
 `run_worker_tests_with_timeout.sh` يقارن قائمته بـ`test:worker` في
@@ -257,26 +259,26 @@ lib/src/
     widgets/           عناصر واجهة مشتركة
 
 agora_token_worker/
-  src/                 38 ملفاً: routes وDurable Objects
-    imported_games/    الألعاب المضافة بالمولّد (حجر ورقة مقص · جزيرة الظلام · صراع العباقرة)
-  test/                39 ملف اختبار (+ 3 في src/)
+  src/                 49 ملفاً: routes وDurable Objects
+    imported_games/    الألعاب المضافة بالمولّد (حجر ورقة مقص · جزيرة الظلام · صراع العباقرة · الدومينو)
+  test/                ملفات اختبار الخادم والتكامل (+ 3 في src/)
   tool/                7 أدوات تدقيق وتكذيب وقياس خاصة بالخادم
 
-tool/                   المولّد وحرّاس التكذيب ومشغّلات الفحص (376 ملفاً)
+tool/                   المولّد وحرّاس الجودة ومشغّلات الفحص (وأرشيف دفعات الأسئلة في tool/archive/)
 tools/                  سكربتات توليد الأصوات (ambient · goalball) — يُودَع منها .py فقط
 docs/                   الخرائط وتحليل الأخطاء وأدلة الألعاب المستوردة
-questions/              بنك أسئلة صراع العباقرة (finance · languages)
-tests/                  اختبارات بايثون (لا يشغّلها flutter test)
-assets/audio/           168 أصلاً صوتياً في ١١ مجلداً مصنّفاً
+questions/              مصدر بنك أسئلة صراع العباقرة (12 فئة × 4 لغات)؛ المنشور في agora_token_worker/public/cog_banks/
+tests/                  اختبارات قواعد Firestore وأمن الغرف (.mjs، تعمل في CI)
+assets/audio/           589 أصلاً صوتياً مصنّفاً
 ```
 
-> **لا يوجد `.github/workflows/` في هذا المستودع** — الفحوص تُشغَّل يدوياً بالأوامر أعلاه.
+> **CI في `.github/workflows/ci.yml`** يعمل عند كل دفع إلى `main` على المستودع الخاص، والفحوص المحلية أعلاه مرآته قبل الدفع.
 
 ### الوثائق المرجعية
 
 | الملف | المحتوى |
 |---|---|
-| `PROJECT_MAP.md` | خريطة المشروع الكاملة: «أريد تغيير ماذا؟» — **وهي المرجع**، ولها نسختان متطابقتان: `خريطة_مشروع_GamePlanet_المرجعية.txt` و`docs/game planet map.txt` |
+| `PROJECT_MAP.md` | خريطة المشروع الكاملة: «أريد تغيير ماذا؟» — **وهي المرجع الوحيد** (حُذفت النسختان المكررتان في المرحلة الثانية) |
 | `دليل نظام الصيانة.md` | نظام الصيانة والتحديث |
 | `دليل_استعداد_إصدار_Play.txt` | متطلبات النشر على Google Play |
 | `tool/game_import/CONTRACT.md` | عقد استيراد الألعاب |
