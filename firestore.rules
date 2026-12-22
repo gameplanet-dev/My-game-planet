@@ -1483,12 +1483,15 @@ service cloud.firestore {
       match /members/{memberId} {
         // يحتاج طالب الغرفة الخاصة إلى قراءة وثيقة عضويته الذاتية فقط كي يعرف
         // هل هو عضو قبل إنشاء طلب دق الباب. لا تمنحه هذه القاعدة سرد أعضاء
-        // الغرفة الخاصة أو قراءة وثائق الأعضاء الآخرين.
-        allow get: if isRoomMember(roomId) ||
-          isPublicRoom(roomId) ||
+        // الغرفة أو قراءة وثائق الأعضاء الآخرين — ولا حتى في غرفة عامة:
+        // كان `isPublicRoom` هنا يسمح لأي مسجَّل بسرد أعضاء أي غرفة عامة
+        // وقراءة وثائقهم (أسماء وحالات اتصال وحظر) قبل الانضمام، وهو
+        // تسريب خصوصية كشفه أول تشغيل CI لاختبارات القواعد. العميل يتعامل
+        // مع الرفض أصلاً: يعرض المالك من وثيقة الغرفة للزائر، ويعيد
+        // الاشتراك في قائمة الأعضاء فور صيرورته عضواً.
+        allow get: if isRoomMember(roomId) || isAdmin() ||
           (signedIn() && request.auth.uid == memberId);
-        allow list: if isRoomOwner(roomId) ||
-          isRoomMember(roomId) || isPublicRoom(roomId);
+        allow list: if isRoomMember(roomId) || isAdmin();
       allow create: if signedIn() &&
           validMemberDocument(memberId) &&
           (
