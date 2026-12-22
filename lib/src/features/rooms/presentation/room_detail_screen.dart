@@ -75,6 +75,7 @@ part 'room_detail/room_detail_ninety_nine.dart';
 part 'room_detail/room_detail_voice.dart';
 part 'room_detail/room_detail_presence.dart';
 part 'room_detail/room_detail_dialogs.dart';
+part 'room_detail/room_detail_people.dart';
 part 'room_detail/room_detail_controls.dart';
 
 class RoomDetailScreen extends ConsumerStatefulWidget {

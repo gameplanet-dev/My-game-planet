@@ -139,8 +139,10 @@ void main() {
       'agora_token_worker/src/imported_games/clash-of-geniuses/match.js';
   const rpsJs =
       'agora_token_worker/src/imported_games/rock-paper-scissors/match.js';
+  // شاشة الغرفة بأجزائها كلها (dialogs + people بعد فصل المرحلة الثانية):
+  // _readSrcWithParts يجمع الأجزاء، فالعقود تقرأ المكتبة كاملة كما كانت.
   const dialogs =
-      'lib/src/features/rooms/presentation/room_detail/room_detail_dialogs.dart';
+      'lib/src/features/rooms/presentation/room_detail_screen.dart';
   const goalballPanel =
       'lib/src/features/rooms/presentation/room_detail/room_detail_goalball.dart';
   const ninetyNinePanel =

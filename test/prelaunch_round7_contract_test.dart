@@ -165,8 +165,10 @@ void main() {
   const presence =
       'lib/src/features/rooms/presentation/room_detail/room_detail_presence.dart';
   const screen = 'lib/src/features/rooms/presentation/room_detail_screen.dart';
+  // شاشة الغرفة بأجزائها كلها (dialogs + people بعد فصل المرحلة الثانية):
+  // _readSrcWithParts يجمع الأجزاء، فالعقود تقرأ المكتبة كاملة كما كانت.
   const dialogs =
-      'lib/src/features/rooms/presentation/room_detail/room_detail_dialogs.dart';
+      'lib/src/features/rooms/presentation/room_detail_screen.dart';
   const goalballUi =
       'lib/src/features/rooms/presentation/room_detail/room_detail_goalball.dart';
   const ninetyNineUi =

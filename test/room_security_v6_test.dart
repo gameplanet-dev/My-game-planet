@@ -70,7 +70,7 @@ void main() {
   );
   test('room authority uses canonical owner ID in participant controls', () {
     final source = File(
-      'lib/src/features/rooms/presentation/room_detail/room_detail_dialogs.dart',
+      'lib/src/features/rooms/presentation/room_detail/room_detail_people.dart',
     ).readAsStringSync();
     expect(source, contains('currentRoom.isOwner(userId)'));
     expect(source, contains('!room.isOwner(member.userId)'));
