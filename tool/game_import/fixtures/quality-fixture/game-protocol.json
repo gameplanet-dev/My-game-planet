@@ -1,0 +1,25 @@
+{
+  "clientToServer": [
+    "join",
+    "move",
+    "replace_player"
+  ],
+  "requiredScenarios": [
+    "member_can_join",
+    "non_member_is_rejected",
+    "out_of_turn_move_is_rejected",
+    "legal_move_changes_state",
+    "round_can_finish",
+    "owner_can_replace_player",
+    "replacement_inherits_authoritative_state",
+    "replacement_rejects_spectator_or_active_member",
+    "replacement_rejects_unsafe_transition"
+  ],
+  "schemaVersion": 1,
+  "serverToClient": [
+    "snapshot",
+    "event",
+    "player_replaced",
+    "error"
+  ]
+}

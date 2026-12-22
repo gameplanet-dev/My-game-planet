@@ -1,0 +1,37 @@
+{
+  "بدأت اللعبة": {
+    "en": "The game has started",
+    "es": "El juego ha comenzado",
+    "fr": "La partie a commencé"
+  },
+  "تم الاستبدال": {
+    "en": "The player was replaced",
+    "es": "El jugador fue reemplazado",
+    "fr": "Le joueur a été remplacé"
+  },
+  "حالة اختبار الجودة": {
+    "en": "Quality test status",
+    "es": "Estado de la prueba de calidad",
+    "fr": "État du test de qualité"
+  },
+  "حالة اللعبة: {status}": {
+    "en": "Game status: {status}",
+    "es": "Estado del juego: {status}",
+    "fr": "État de la partie : {status}"
+  },
+  "حركة": {
+    "en": "Move",
+    "es": "Movimiento",
+    "fr": "Coup"
+  },
+  "حركة اختبار الجودة": {
+    "en": "Quality test move",
+    "es": "Movimiento de prueba de calidad",
+    "fr": "Coup de test de qualité"
+  },
+  "لوحة اختبار الجودة": {
+    "en": "Quality test panel",
+    "es": "Panel de prueba de calidad",
+    "fr": "Panneau de test de qualité"
+  }
+}

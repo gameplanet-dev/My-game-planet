@@ -1,0 +1,70 @@
+{
+  "assets": {
+    "audioDirectory": "assets/audio",
+    "required": [
+      "fixture.wav"
+    ]
+  },
+  "descriptions": {
+    "ar": "حزمة اختبار محلية فقط.",
+    "en": "Local test fixture only.",
+    "es": "Paquete de prueba local solamente.",
+    "fr": "Paquet de test local uniquement."
+  },
+  "features": {
+    "bots": false,
+    "playerReplacement": true,
+    "spectators": true,
+    "teams": false
+  },
+  "flutter": {
+    "client": "flutter/game_live_client.dart",
+    "panel": "flutter/game_panel.dart",
+    "roomActions": "flutter/room_actions.dart",
+    "strings": "flutter/strings.json"
+  },
+  "id": "quality-fixture",
+  "players": {
+    "maximum": 2,
+    "minimum": 2
+  },
+  "qualityGate": {
+    "protocolFile": "game-protocol.json",
+    "requiredLocales": [
+      "ar",
+      "en",
+      "fr",
+      "es"
+    ],
+    "requiredManualChecks": [
+      "two_accounts",
+      "talkback"
+    ],
+    "requiresSemantics": true,
+    "traceabilityFile": "RULES_TRACEABILITY.md"
+  },
+  "roomType": "qualityFixture",
+  "rulesFile": "RULES.ar.md",
+  "schemaVersion": 1,
+  "tests": {
+    "flutter": [
+      "tests/game_panel_test.dart"
+    ],
+    "worker": [
+      "tests/game_rules_test.mjs"
+    ]
+  },
+  "titles": {
+    "ar": "لعبة اختبار الجودة",
+    "en": "Quality Fixture",
+    "es": "Prueba de calidad",
+    "fr": "Test de qualité"
+  },
+  "worker": {
+    "binding": "QUALITY_FIXTURE_MATCH",
+    "className": "QualityFixtureMatchObject",
+    "match": "worker/match.js",
+    "route": "worker/route.js",
+    "routePrefix": "/v1/quality-fixture"
+  }
+}

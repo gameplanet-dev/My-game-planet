@@ -1,0 +1,21 @@
+تنبيه — هذه المطالبة لم تعد مرجعًا
+==================================
+
+المطالبة المعتمدة الوحيدة لتوليد واستيراد الألعاب هي، في المجلد نفسه:
+
+    tool/game_import/GAME_PACKAGE_PROMPT.md
+
+وهي التي يقرأها مولّد الألعاب ويفحص الحزمة على أساسها، وهي التي تُحدَّث عند كل
+تغيير في المعمارية الأمنية. أما هذا الملف فنسخة قديمة: محتواه السابق محفوظ في
+تاريخ git إن احتُجت إليه للمقارنة، ولا يُنسخ منه ولا يُحدَّث.
+
+الأوامر من مولّد واحد:
+
+    node tool/game_generator.mjs new      --id <id> --room-type <roomType> --directory <مجلد>
+    node tool/game_generator.mjs validate --package <مجلد_الحزمة>
+    node tool/game_generator.mjs import   --package <مجلد_الحزمة>
+    node tool/game_generator.mjs update   --package <مجلد_الحزمة>
+    node tool/game_generator.mjs doctor   --id <id>
+    node tool/game_generator.mjs remove   --id <id> [--apply]
+
+وللشرح خطوة بخطوة: دليل_إضافة_لعبة_جديدة.txt في جذر المشروع.
