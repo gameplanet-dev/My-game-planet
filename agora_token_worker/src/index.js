@@ -531,9 +531,12 @@ export default {
     let result;
     try {
       result = await workerCore.fetch(request, env);
-    } catch (_) {
+    } catch (error) {
       // آخر خط دفاع: استثناء غير متوقع في أي مسار يعود JSON نظيفاً
       // برمز معلن، لا صفحة 500 خام من بيئة التشغيل تخفي السبب.
+      // والسجلّ يحمل اسم الخطأ ومساره: 500 بلا أثر في السجلات عطلٌ
+      // يستحيل تشخيصه (حدث في CI مرتين بلا أي دليل).
+      console.error('internal_error', pathname, error?.name, error?.message);
       return response({ error: 'internal_error' }, 500, request, env);
     }
     if (isAdminRoute) {
@@ -1624,15 +1627,19 @@ async function connectNinetyNine(request, env, url) {
 /// تنجح عادةً فيصل الرفض الصحيح (403 لغير المشرف)، وإن فشلت أيضاً
 /// نعيد `null` — فشل مغلق 401، لا صلاحية ولا 500 غير مفسَّر.
 async function verifyFirebaseUser(request, env) {
-  try {
-    return await verifyFirebaseUserOnce(request, env);
-  } catch (_) {
+  // ثلاث محاولات بفاصل قصير: عطل شبكة عابر في بيئة مزدحمة (CI) قد
+  // يصيب محاولتين متتاليتين، والثالثة بعد مهلة تنجح عادةً.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       return await verifyFirebaseUserOnce(request, env);
-    } catch (_) {
-      return null;
+    } catch (error) {
+      console.error('verify_firebase_user_failed', attempt, error?.name, error?.message);
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
+      }
     }
   }
+  return null;
 }
 
 async function verifyFirebaseUserOnce(request, env) {
