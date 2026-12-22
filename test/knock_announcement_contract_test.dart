@@ -102,9 +102,15 @@ void main() {
     final controller = File(
       'lib/src/features/rooms/application/active_room_controller.dart',
     ).readAsStringSync();
-    final dialogs = File(
-      'lib/src/features/rooms/presentation/room_detail/room_detail_dialogs.dart',
-    ).readAsStringSync();
+    // حوارات الغرفة مكتبة بأجزاء: العامة في dialogs والأشخاص في people
+    // (فصل المرحلة الثانية)، والعقد يقرأ الاثنين معاً.
+    final dialogs =
+        File(
+          'lib/src/features/rooms/presentation/room_detail/room_detail_dialogs.dart',
+        ).readAsStringSync() +
+        File(
+          'lib/src/features/rooms/presentation/room_detail/room_detail_people.dart',
+        ).readAsStringSync();
     final repository = _readSrcWithParts('lib/src/features/rooms/data/firestore_rooms_repository.dart');
 
     test('الصوت للجميع والاسم للمالك — الفصل قائم لا محذوف', () {

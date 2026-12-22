@@ -339,7 +339,7 @@ void main() {
       expect(roomActionsSrc.contains("dialogStrings.text('إلغاء')"), isTrue);
 
       final roomDialogsSrc = _stripComments(
-        File('lib/src/features/rooms/presentation/room_detail/room_detail_dialogs.dart')
+        File('lib/src/features/rooms/presentation/room_detail/room_detail_people.dart')
             .readAsStringSync(),
       );
       expect(
