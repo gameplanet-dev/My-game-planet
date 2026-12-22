@@ -49,7 +49,7 @@ let baseUrl;
 
 function startWorker({ firestoreOrigin }) {
   return new Promise((resolve, reject) => {
-    const port = 9400 + Math.floor(Math.random() * 400);
+    const port = 9900 + Math.floor(Math.random() * 400);
     const persistDir = path.resolve(workerRoot, '.wrangler', 'test-state', `ticket_${Date.now().toString(36)}`);
     const overrides = {
       FIREBASE_WEB_API_KEY: 'fake-web-api-key',
@@ -68,6 +68,8 @@ function startWorker({ firestoreOrigin }) {
         WRANGLER,
         'dev',
         '--port', String(port),
+        // منفذ مفتش مميز لكل ملف تكامل: الافتراضي 9229 يتصادم عند التوازي.
+        '--inspector-port', String(port + 2000),
         '--ip', '127.0.0.1',
         '--local',
         // **الإعداد صراحةً** (نفس سبب اختبار جزيرة الظلام): يوجد

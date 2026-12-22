@@ -65,6 +65,8 @@ function startWorker({ firestoreOrigin }) {
         WRANGLER,
         'dev',
         '--port', String(port),
+        // منفذ مفتش مميز لكل ملف تكامل: الافتراضي 9229 يتصادم عند التوازي.
+        '--inspector-port', String(port + 2000),
         '--ip', '127.0.0.1',
         '--local',
         // **الإعداد صراحةً.** يوجد `wrangler.jsonc` في جذر المشروع (عامل الويب

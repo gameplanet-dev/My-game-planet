@@ -50,7 +50,7 @@ let workerOutput = () => '';
 
 function startWorker({ firestoreOrigin }) {
   return new Promise((resolve, reject) => {
-    const port = 8900 + Math.floor(Math.random() * 500);
+    const port = 8900 + Math.floor(Math.random() * 400);
     // ملاحظة: [vars] في wrangler.toml يتقدّم على متغيرات بيئة العملية، لذلك
     // نمرّر تجاوزات الاختبار عبر --var التي لها الأولوية الأعلى.
     const persistDir = path.resolve(workerRoot, '.wrangler', 'test-state', RUN);
@@ -71,6 +71,8 @@ function startWorker({ firestoreOrigin }) {
         WRANGLER,
         'dev',
         '--port', String(port),
+        // منفذ مفتش مميز لكل ملف تكامل: الافتراضي 9229 يتصادم عند التوازي.
+        '--inspector-port', String(port + 2000),
         '--ip', '127.0.0.1',
         '--local',
         // **الإعداد صراحةً — وإلا رُفعت نسخة أخرى بالكامل.**
@@ -173,10 +175,11 @@ class Client {
     this.socket.send(JSON.stringify(payload));
   }
 
-  async waitFor(type, { timeout = 8000, since = 0 } = {}) {
+  async waitFor(type, { timeout = 8000, since = 0, where = null } = {}) {
     const deadline = Date.now() + timeout;
     while (Date.now() < deadline) {
-      const found = this.messages.slice(since).find((m) => m.type === type);
+      const found = this.messages.slice(since)
+        .find((m) => m.type === type && (!where || where(m)));
       if (found) return found;
       await delay(40);
     }
@@ -491,8 +494,11 @@ test('2v2: بدء باختيار زميل وتشكيل الفريقين والم
   assert.deepEqual(serverErrors(owner, before), [], 'بدء الفرق يجب ألا يُنتج server_error');
 
   // لقطة موجهة للزميل: يعرف فريقه وخصمه المباشر في مبارزته.
-  const p2TeamSnap = [...p2.messages].reverse()
-    .find((m) => m.type === 'snapshot' && m.state?.teamMode === 'teams');
+  // ننتظر حدث اللقطة نفسه عند الزميل: وصول game_started إلى المالك لا
+  // يعني أن لقطة الزميل وصلت بعده في الترتيب نفسه عبر مقبس آخر.
+  const p2TeamSnap = await p2.waitFor('snapshot', {
+    where: (m) => m.state?.teamMode === 'teams',
+  });
   assert.ok(p2TeamSnap, 'الزميل يستقبل لقطة بوضع الفرق');
   assert.equal(p2TeamSnap.state.myTeamId, 'team_one');
   assert.equal(p2TeamSnap.state.myOpponentId, TEAM_P4);
