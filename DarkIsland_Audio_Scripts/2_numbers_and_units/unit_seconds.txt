@@ -1,0 +1,13 @@
+=== Audio Generation Script: unit_seconds ===
+
+[العربية / Arabic]
+ثوانٍ
+
+[الإنجليزية / English]
+Seconds
+
+[الفرنسية / French]
+Secondes
+
+[الإسبانية / Spanish]
+Segundos

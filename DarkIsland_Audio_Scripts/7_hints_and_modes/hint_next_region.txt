@@ -1,0 +1,13 @@
+=== Audio Generation Script: hint_next_region ===
+
+[العربية / Arabic]
+للمنطقة التالية
+
+[الإنجليزية / English]
+To the next region
+
+[الفرنسية / French]
+Vers la région suivante
+
+[الإسبانية / Spanish]
+A la siguiente región

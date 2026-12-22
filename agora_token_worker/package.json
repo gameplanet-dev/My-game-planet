@@ -1,0 +1,47 @@
+{
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "workerd@1.20260903.1": true
+  },
+  "dependencies": {
+    "agora-token": "2.0.5"
+  },
+  "devDependencies": {
+    "wrangler": "^4.129.0"
+  },
+  "name": "gameplanet-agora-token-worker",
+  "private": true,
+  "scripts": {
+    "audit:do-entry-points": "python tool/audit_do_entry_points.py",
+    "deploy": "wrangler deploy --config wrangler.toml",
+    "falsify:block-duration": "python tool/falsify_block_duration.py",
+    "falsify:conversation-cleanup": "python tool/falsify_conversation_cleanup.py",
+    "falsify:do-entry-points": "python tool/falsify_do_entry_points.py",
+    "falsify:moderation-outcome": "python tool/falsify_moderation_outcome.py",
+    "simulate:domino-bots": "node tool/simulate_domino_bots.mjs",
+    "test": "npm run test:worker && npm run test:imported-games && npm run test:rooms-security",
+    "test:block-duration": "node test/block_duration_expiry_test.mjs",
+    "test:conversation-delete": "node test/conversation_cleanup_test.mjs && node test/conversation_delete_flow_test.mjs",
+    "test:goalball-bot-timing": "node test/goalball_bot_timing_test.mjs",
+    "test:goalball-bots": "node test/goalball_bot_test.mjs",
+    "test:goalball-deadline": "node test/goalball_deadline_eviction_test.mjs",
+    "test:goalball-defense": "node test/goalball_defense_test.mjs",
+    "test:goalball-lifecycle": "node test/goalball_lifecycle_test.mjs",
+    "test:goalball-tempo": "node src/goalball_tempo.test.js",
+    "test:imported-games": "node tool/run_imported_game_tests.mjs",
+    "test:integration": "node --test test/integration/rps_room_flow_test.mjs test/integration/dark_island_room_flow_test.mjs test/integration/ticket_reply_trigger_test.mjs",
+    "test:knock-door": "node test/knock_open_door_test.mjs",
+    "test:moderation-outcome": "node test/moderation_outcome_test.mjs",
+    "test:ninety-nine": "node test/ninety_nine_rules_test.mjs",
+    "test:ninety-nine-deadline": "node test/ninety_nine_turn_deadline_test.mjs",
+    "test:password-limit": "node test/password_attempt_limit_test.mjs",
+    "test:password-privacy": "node test/password_room_privacy_event_test.mjs",
+    "test:presence-timeline": "node --test test/room_presence_timeline_test.mjs",
+    "test:report-retention": "node test/report_retention_test.mjs",
+    "test:rooms-security": "node --test test/rooms_security_v6_test.mjs && node test/voice_endpoint_v6_test.mjs",
+    "test:support-email": "node test/support_ticket_delivery_test.mjs",
+    "test:user-search": "node test/user_directory_search_test.mjs",
+    "test:worker": "node test/password_attempt_limit_test.mjs && node test/knock_open_door_test.mjs && node test/room_invitation_accept_test.mjs && node src/goalball_tempo.test.js && node test/goalball_defense_test.mjs && node test/goalball_bot_timing_test.mjs && node test/goalball_deadline_eviction_test.mjs && node test/ninety_nine_rules_test.mjs && node test/ninety_nine_turn_deadline_test.mjs && node test/report_retention_test.mjs && node test/universal_bots_contract_test.mjs && node test/goalball_bot_test.mjs && node test/goalball_lifecycle_test.mjs && node test/goalball_orientation_test.mjs && node test/goalball_team_mode_test.mjs && node test/voluntary_leave_bot_replacement_test.mjs && node test/user_directory_presence_test.mjs && node --test test/user_directory_room_summary_test.mjs && node test/application_presence_room_test.mjs && node --test test/room_presence_timeline_test.mjs && node --test test/cron_and_invitations_quota_test.mjs && node test/support_ticket_delivery_test.mjs && node test/user_directory_search_test.mjs && node test/password_room_privacy_event_test.mjs && node test/moderation_outcome_test.mjs && node test/moderation_guards_contract_test.mjs && node test/block_duration_expiry_test.mjs && node test/conversation_cleanup_test.mjs && node test/conversation_delete_flow_test.mjs && node test/app_status_contract_test.mjs && node test/account_deletion_contract_test.mjs && node test/account_deletion_cleanup_test.mjs && node test/banned_owner_exit_test.mjs && node test/voice_messages_delete_test.mjs && node test/voice_call_notification_test.mjs && node --test test/room_move_notification_test.mjs && node --test test/imported_game_binding_test.mjs"
+  },
+  "type": "module"
+}

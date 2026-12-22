@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_invisibility_activated ===
+
+[العربية / Arabic]
+تم تفعيل الإخفاء، المدة دقيقة واحدة
+
+[الإنجليزية / English]
+Invisibility activated, duration one minute
+
+[الفرنسية / French]
+Invisibilité activée, durée une minute
+
+[الإسبانية / Spanish]
+Invisibilidad activada, duración un minuto

@@ -1,0 +1,13 @@
+=== Audio Generation Script: hint_move_forward ===
+
+[العربية / Arabic]
+للتقدم
+
+[الإنجليزية / English]
+To move forward
+
+[الفرنسية / French]
+Pour avancer
+
+[الإسبانية / Spanish]
+Para avanzar

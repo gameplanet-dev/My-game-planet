@@ -1,0 +1,13 @@
+=== Audio Generation Script: region_center ===
+
+[العربية / Arabic]
+المنطقة الوسطى
+
+[الإنجليزية / English]
+Center Region
+
+[الفرنسية / French]
+Région Centre
+
+[الإسبانية / Spanish]
+Región Central

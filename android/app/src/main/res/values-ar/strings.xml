@@ -1,0 +1,8 @@
+<resources>
+    <string name="gameplanet_messages_channel_name">رسائل GamePlanet</string>
+    <string name="gameplanet_messages_channel_description">الرسائل الخاصة ودعوات الغرف</string>
+    <string name="gameplanet_maintenance_channel_name">صيانة GamePlanet</string>
+    <string name="gameplanet_maintenance_channel_description">إعلانات الصيانة والتحديثات المهمة لـ GamePlanet</string>
+    <string name="gameplanet_calls_channel_name">مكالمات GamePlanet الصوتية</string>
+    <string name="gameplanet_calls_channel_description">المكالمات الصوتية الخاصة الواردة من لاعبي GamePlanet</string>
+</resources>

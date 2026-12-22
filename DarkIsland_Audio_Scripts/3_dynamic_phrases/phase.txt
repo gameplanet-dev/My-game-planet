@@ -1,0 +1,13 @@
+=== Audio Generation Script: phase ===
+
+[العربية / Arabic]
+المرحلة
+
+[الإنجليزية / English]
+Phase
+
+[الفرنسية / French]
+Phase
+
+[الإسبانية / Spanish]
+Fase

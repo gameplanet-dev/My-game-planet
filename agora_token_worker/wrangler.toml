@@ -1,0 +1,228 @@
+name = "gameplanet-agora-token"
+main = "src/index.js"
+compatibility_date = "2026-08-18"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+# v6: Enable Co-host Authentication in the Agora Console first, then set:
+# AGORA_COHOST_AUTH_ENABLED = "true"
+# Unset keeps voice available and logs a warning. The flag alone cannot enable
+# Agora service-side publish privilege checks.
+# Optional immediate session removal (store both as Wrangler secrets):
+# AGORA_CUSTOMER_ID, AGORA_CUSTOMER_SECRET
+# ── FIREBASE_WEB_API_KEY ─────────────────────────────────────────────────────
+# **هذا المفتاح عامّ بالتصميم، لا سرّ.** هو مفتاح Firebase Web API يُشحن داخل كل
+# تطبيق عميل، ويظهر في `android/app/google-services.json` (`current_key`) الذي
+# يُوزَّع مع الـAPK نفسه. فإخفاؤه هنا لا يزيد الأمان، لأن من يملك التطبيق يملكه.
+#
+# **ولا يجوز نقله إلى `wrangler secret put`** كما كان يقترح تعليق سابق: القيمة
+# تقرؤها `verifyFirebaseUser` (index.js:1531 و1546)، و`wrangler secret list`
+# يعيد `[]` — أي أنه **غير مضبوط كـ secret**. فنقله بلا ضبطه أولاً يجعل
+# `!env.FIREBASE_WEB_API_KEY` صحيحاً فتعيد الدالة `null` بصمت، فتفشل **٢٦ نقطة
+# نهاية مصادَقة** بلا رسالة خطأ. الترتيب الصحيح: secret أولاً، ثم الحذف من هنا.
+#
+# **والحماية الحقيقية قيود المفتاح في Google Cloud Console** — تقييده بحزمة
+# `com.oussama.gameplanet` وبصمات SHA-1، وتحديد واجهات Firebase المسموحة.
+# وبدون هذه القيود يصبح المفتاح العام قابلاً للاستعمال من أي تطبيق.
+#
+# **والحدّ الثاني أن المستودع خاصّ.** راجع: طلب مجهول إلى
+# `api.github.com/repos/raditouil5-hub/gameplanet` يعيد 404.
+FIREBASE_WEB_API_KEY = "AIzaSyD1j6xMKeXSsffdRZTvEDO7W-5n_UmfypA"
+FIREBASE_PROJECT_ID = "game-planet-20e91"
+
+# ── ما يجب أن يكون سرّاً فعلاً ───────────────────────────────────────────────
+# AGORA_APP_CERTIFICATE هو **السرّ الخطير** في هذا المشروع: من يملكه يستطيع
+# تزوير رموز Agora RTC لأي قناة. ويجب أن يُضبط بـ:
+#     wrangler secret put AGORA_APP_CERTIFICATE
+# ولا يُكتب هنا إطلاقاً. وكذلك AGORA_APP_ID إن أردت إخفاءه.
+GAMEPLAN_MAINTENANCE_MODE = "false"
+# الحدّ الأدنى = 1.0.4: يُقفل كل نسخة أقدم ويرسلها إلى شاشة التحديث.
+# **رُفع بطلب المالك بعد أن نُشِر 1.0.4 فعلاً.**
+#
+# وقرينه `GAMEPLAN_UPDATE_URL` أدناه **فارغ مقصود**: الرابط القديم كان
+# يشير إلى ملف 1.0.3، فإبقاؤه كان سيُرسل من يُقفل إلى **النسخة التي رُفضت**
+# (حلقة مفرغة: يحدّث فيعود إلى 1.0.3 فيُقفل ثانيةً). فالفراغ مقصود حتى
+# يُرفع ملف 1.0.4 ويُوضع رابطه.
+#
+# ⚠️ وأثره المقيس: مع رابط فارغ **لا يظهر زر «فتح صفحة التحديث»** أصلاً
+# (`splash_screen.dart:454` يشترط `isNotEmpty`). فمن على 1.0.3 الآن يرى
+# «يوجد تحديث» بلا مخرج حتى يُملأ الرابط. وهذا مقبول صراحةً من المالك.
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# ⚠️⚠️ تنبيه مقيس (٢٢ سبتمبر ٢٠٢٦): **القيمة التالية لا أثر لها على الخادم الآن.**
+#
+# قِستُ الخادم المنشور بعد `wrangler deploy` مباشرةً، فأعاد:
+#     {"minimumSupportedVersion":"1.0.3","latestVersion":"1.0.4"}
+# أي **1.0.3** رغم أن هذا الملف يقول **1.0.4**.
+#
+# **السبب** في `src/app_status.js:8`:
+#     override.minimumSupportedVersion ||
+#       env.GAMEPLAN_MIN_SUPPORTED_VERSION || '1.0.0'
+# فـ`override` يأتي من **Durable Object محفوظة** (`MaintenanceControlObject`،
+# تُقرأ في `index.js:374 ← readMaintenanceConfig:648`) وهي **تتقدّم على الملف**.
+#
+# **أي أن تعديل هذا السطر وحده لا يكفي** — بل يوهم بأن القفل فُعِّل وهو لم يُفعَّل.
+# ولتفعيله فعلاً: اضبط `minimumSupportedVersion` عبر `POST /v1/admin/maintenance`
+# بـ`MAINTENANCE_ADMIN_TOKEN`، **أو امسح حالة الـDO** (الاحتياطي يعود للملف).
+#
+# **والأثر المقيس للقيمة الحالية `1.0.3`:** لا شيء — اختبرتُ 1.0.3 و1.0.4 و1.0.5
+# فكلها تعيد `status: online`. فلا مستخدم عالق، لكن **القفل المقصود غير مفعَّل**.
+#
+# 🔄 **تحديث مقيس (٢٤ سبتمبر ٢٠٢٦):** القياس أعلاه **لم يعد يصف الواقع**.
+# بعد نشر هذه القيم، سُئل الخادم الحيّ لكل نسخة فأعاد:
+#     1.0.0 ⟶ updateRequired    (أدنى من الأرضية ⇒ يُقفل، كما ينبغي)
+#     1.0.3 ⟶ updateRequired
+#     1.0.4 ⟶ online            ← **وهذا هو المهمّ: من لم يحدّث لم يُقفل**
+#     1.0.5 ⟶ online
+# و`latestVersion` الحيّ = **1.0.5**، أي **مطابق للملف** — فالـ`override` لم
+# يتقدّم على الملف هذه المرة. **فالآلية الموصوفة أعلاه حقيقية، لكنها غير فعّالة
+# حالياً.** والقاعدة تبقى: **قِس الخادم الحيّ بعد كل نشر، لا تفترض من الملف.**
+# ─────────────────────────────────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────────────────────
+# **قاعدتان مختلفتان، لا قاعدة واحدة** — والخلط بينهما يُقفل كل المستخدمين.
+#
+#   GAMEPLAN_LATEST_VERSION    = النسخة المنشورة **بالضبط** (يساوي).
+#   GAMEPLAN_MIN_SUPPORTED_VERSION = **أرضية**: يساوي النسخة أو يقلّ عنها،
+#                                    **ولا يتجاوزها أبداً**.
+#
+# والدليل من `src/app_status.js:30`:
+#     const updateRequired = compareVersions(appVersion, minimumSupportedVersion) < 0;
+# فالقفل يقع على من كان **أدنى** من الأرضية. فرفع الأرضية إلى النسخة الجديدة
+# في نفس لحظة الإصدار يُقفل **كل من لم يحدّث بعد** — وهو عكس الغرض من الإصدار.
+#
+# **والحالة الآن:** المنشور `1.0.5`، والأرضية باقية `1.0.4` عن قصد ⇒ لا يُقفل
+# أحد، ويستمر من لم يحدّث في العمل. **ولا تُرفع الأرضية إلا إن أردتَ إجبار
+# الجميع على التحديث** — وعندها لا بدّ من رابط غير فارغ في `GAMEPLAN_UPDATE_URL`،
+# وإلا انتهى المُقفَل إلى شاشة بلا زرّ (انظر التنبيه أدناه).
+#
+# **وكان حارسٌ في `test/app_version_contract_test.dart` يشترط التساوي** بين
+# الأرضية والمنشور، أي أنه كان **يفرض** القفل الجماعي عند كل إصدار. صار يشترط
+# `<=` وهو الاتجاه الصحيح.
+# ─────────────────────────────────────────────────────────────────────────────
+GAMEPLAN_MIN_SUPPORTED_VERSION = "1.0.4"
+GAMEPLAN_LATEST_VERSION = "1.0.6"
+GAMEPLAN_UPDATE_URL = ""
+GAMEPLAN_MAINTENANCE_MESSAGE = "الخادم تحت الصيانة. يرجى الخروج من التطبيق والمحاولة بعد اكتمال التحديث."
+GAMEPLAN_UPDATE_MESSAGE = "يوجد تحديث جديد. حدّث التطبيق إلى آخر إصدار لاستخدام GamePlanet."
+
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[durable_objects.bindings]]
+name = "GOALBALL_MATCH"
+class_name = "GoalballMatchObject"
+
+[[durable_objects.bindings]]
+name = "NOTIFICATION_DELIVERY"
+class_name = "NotificationDeliveryObject"
+
+[[durable_objects.bindings]]
+name = "ROOM_PASSWORD_GUARD"
+class_name = "RoomPasswordGuardObject"
+
+[[durable_objects.bindings]]
+name = "NINETY_NINE_MATCH"
+class_name = "NinetyNineMatchObject"
+
+[[durable_objects.bindings]]
+name = "ROOM_PRESENCE"
+class_name = "RoomPresenceObject"
+
+[[durable_objects.bindings]]
+name = "APPLICATION_PRESENCE"
+class_name = "ApplicationPresenceObject"
+
+[[durable_objects.bindings]]
+name = "MAINTENANCE_CONTROL"
+class_name = "MaintenanceControlObject"
+
+[[durable_objects.bindings]]
+name = "ROCK_PAPER_SCISSORS_MATCH"
+class_name = "RockPaperScissorsMatchObject"
+
+[[durable_objects.bindings]]
+name = "VOICE_MESSAGES"
+class_name = "VoiceMessagesObject"
+
+# **مستقل عن VOICE_MESSAGES عن قصد:** ذاك يمسح كل شيء بعد ٧ أيام، ودليل البلاغ
+# يجب أن يبقى ما بقيت التذكرة. وقراءته للمشرف وحده لا لكل من عرف المعرّف.
+[[durable_objects.bindings]]
+name = "REPORT_EVIDENCE"
+class_name = "ReportEvidenceStore"
+
+[[durable_objects.bindings]]
+name = "DARK_ISLAND_MATCH"
+class_name = "DarkIslandMatchObject"
+[[durable_objects.bindings]]
+name = "CLASH_OF_GENIUSES_MATCH"
+class_name = "ClashOfGeniusesMatchObject"
+[[durable_objects.bindings]]
+name = "DOMINO_MATCH"
+class_name = "DominoMatchObject"
+# GAME_IMPORT:DO_BINDINGS
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GoalballMatchObject"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["NotificationDeliveryObject"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["RoomPasswordGuardObject"]
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["NinetyNineMatchObject"]
+
+[[migrations]]
+tag = "v5"
+new_sqlite_classes = ["RoomPresenceObject"]
+
+[[migrations]]
+tag = "v6"
+new_sqlite_classes = ["ApplicationPresenceObject"]
+
+[[migrations]]
+tag = "v7"
+new_sqlite_classes = ["MaintenanceControlObject"]
+
+# **v8 وv9 كانا أثراً لمُهاجرة أُضيفت ثم حُذفت في الوقت نفسه، ولم يُنشر منهما شيء.**
+# أُزيل السطران لأن اسم الصنف فيهما كان يجعل فحص التضارب في مولّد استيراد الألعاب
+# يرفض إعادة استخدام الاسم نفسه، لأنه يقرأ نصّ الملف **كلّه** بما فيه التعليقات
+# (ولهذا لا يُكتب الاسم هنا). ولا يظهر ذلك الصنف في أي binding حيّ ولا في `src/`.
+#
+# ملاحظة تشغيلية: لو كانت هذه النسخة قد نُشرت فعلاً بـ`wrangler deploy` فحذف
+# السطرين يُنتج تصادماً عند أول نشر. والحلّ حينها إعادة تسمية الصنف في الحزمة
+# (`worker.className`) لا إعادة كتابة تاريخ المُهاجرات.
+
+[[migrations]]
+tag = "v10"
+new_sqlite_classes = ["RockPaperScissorsMatchObject"]
+
+[[migrations]]
+tag = "v11"
+new_sqlite_classes = ["VoiceMessagesObject"]
+
+[[migrations]]
+tag = "v12"
+new_sqlite_classes = ["ReportEvidenceStore"]
+
+[[migrations]]
+tag = "v13"
+new_sqlite_classes = ["DarkIslandMatchObject"]
+[[migrations]]
+tag = "v14"
+new_sqlite_classes = ["ClashOfGeniusesMatchObject"]
+[[migrations]]
+tag = "v15"
+new_sqlite_classes = ["DominoMatchObject"]
+# GAME_IMPORT:MIGRATIONS

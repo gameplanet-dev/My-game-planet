@@ -1,0 +1,13 @@
+=== Audio Generation Script: item_speed_card ===
+
+[العربية / Arabic]
+بطاقة سرعة مضاعفة
+
+[الإنجليزية / English]
+Double speed card
+
+[الفرنسية / French]
+Carte de vitesse double
+
+[الإسبانية / Spanish]
+Carta de doble velocidad

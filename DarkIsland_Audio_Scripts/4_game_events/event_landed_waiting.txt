@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_landed_waiting ===
+
+[العربية / Arabic]
+تم الهبوط بنجاح، بانتظار اكتمال هبوط باقي الهاربين
+
+[الإنجليزية / English]
+Landed successfully, waiting for the rest of the runners
+
+[الفرنسية / French]
+Atterrissage réussi, en attente des autres fuyards
+
+[الإسبانية / Spanish]
+Aterrizaje exitoso, esperando al resto de los fugitivos

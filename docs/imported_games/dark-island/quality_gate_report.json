@@ -1,0 +1,83 @@
+{
+  "accessibility": {
+    "requiredLocales": [
+      "ar",
+      "en",
+      "fr",
+      "es"
+    ],
+    "requiresSemantics": true,
+    "staticSemanticsCheck": "passed"
+  },
+  "implementation": {
+    "clientTransportCheck": "passed",
+    "placeholderCheck": "passed",
+    "staticIntegrationCheck": "passed",
+    "testsShapeCheck": "passed",
+    "workerAuthorityCheck": "passed",
+    "workerAuthorizationCheck": "passed"
+  },
+  "protocol": {
+    "clientToServer": [
+      "join",
+      "start",
+      "add_bot",
+      "kick_bot",
+      "ban_bot",
+      "unban_bot",
+      "replace_player",
+      "move",
+      "use_card",
+      "query_guardian",
+      "query_runners",
+      "query_effect_time",
+      "claim_encounter",
+      "jump_from_plane",
+      "claim_airdrop"
+    ],
+    "requiredScenarios": [
+      "member_can_join",
+      "pending_member_cannot_move_before_start",
+      "owner_selects_exactly_one_guardian",
+      "non_owner_cannot_start",
+      "non_member_is_rejected",
+      "spectator_cannot_move",
+      "legal_move_changes_state",
+      "wall_collision_is_rejected",
+      "region_transition_is_ordered",
+      "guardian_query_returns_runner_view",
+      "runner_query_returns_guardian_view",
+      "hidden_guardian_query_returns_hidden",
+      "attack_requires_same_region_direction_and_range",
+      "friendly_fire_is_rejected",
+      "one_attack_is_locked_at_a_time",
+      "out_of_cards_is_rejected",
+      "rescue_moves_runner_to_safe_region",
+      "self_rescue_is_rejected",
+      "engagement_disables_defense",
+      "speed_expires_after_two_minutes",
+      "invisibility_expires_after_one_minute",
+      "phase_transition_preserves_damage",
+      "guardian_defeated_advances_phase",
+      "all_runners_defeated_ends_match",
+      "unknown_message_is_rejected",
+      "duplicate_request_is_rejected",
+      "connection_restore_returns_snapshot",
+      "owner_can_add_bot",
+      "bot_locale_and_difficulty_are_persisted",
+      "bot_can_be_guardian_or_runner",
+      "unadded_bot_is_not_selectable"
+    ],
+    "serverToClient": [
+      "snapshot",
+      "event",
+      "error"
+    ]
+  },
+  "requiredManualChecks": [
+    "two_accounts",
+    "talkback",
+    "legal_and_illegal_moves",
+    "connection_loss_and_restore"
+  ]
+}

@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_engagement_started ===
+
+[العربية / Arabic]
+بدأ الاشتباك، وضع الدفاع معطل
+
+[الإنجليزية / English]
+Engagement started, defense mode disabled
+
+[الفرنسية / French]
+Affrontement commencé, mode défense désactivé
+
+[الإسبانية / Spanish]
+Enfrentamiento iniciado, modo defensa desactivado

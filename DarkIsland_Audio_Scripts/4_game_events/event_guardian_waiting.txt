@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_guardian_waiting ===
+
+[العربية / Arabic]
+أنت حارس الجزيرة، بانتظار هبوط الهاربين
+
+[الإنجليزية / English]
+You are the island guardian, waiting for runners to land
+
+[الفرنسية / French]
+Vous êtes le gardien de l'île, en attente des fuyards
+
+[الإسبانية / Spanish]
+Eres el guardián de la isla, esperando a los fugitivos

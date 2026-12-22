@@ -1,0 +1,13 @@
+=== Audio Generation Script: item_attack_card ===
+
+[العربية / Arabic]
+بطاقة هجوم إضافية
+
+[الإنجليزية / English]
+Extra attack card
+
+[الفرنسية / French]
+Carte d'attaque supplémentaire
+
+[الإسبانية / Spanish]
+Carta de ataque adicional

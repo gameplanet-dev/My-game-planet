@@ -1,0 +1,13 @@
+=== Audio Generation Script: hint_move_backward ===
+
+[العربية / Arabic]
+للتقهقر
+
+[الإنجليزية / English]
+To move backward
+
+[الفرنسية / French]
+Pour reculer
+
+[الإسبانية / Spanish]
+Para retroceder

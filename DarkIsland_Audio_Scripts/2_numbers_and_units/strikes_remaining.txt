@@ -1,0 +1,13 @@
+=== Audio Generation Script: strikes_remaining ===
+
+[العربية / Arabic]
+الضربات المتبقية
+
+[الإنجليزية / English]
+Strikes remaining
+
+[الفرنسية / French]
+Coups restants
+
+[الإسبانية / Spanish]
+Golpes restantes

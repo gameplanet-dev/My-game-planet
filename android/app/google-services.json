@@ -1,0 +1,92 @@
+{
+  "client": [
+    {
+      "api_key": [
+        {
+          "current_key": "AIzaSyD1j6xMKeXSsffdRZTvEDO7W-5n_UmfypA"
+        }
+      ],
+      "client_info": {
+        "android_client_info": {
+          "package_name": "com.example.gameplanet"
+        },
+        "mobilesdk_app_id": "1:972748159573:android:acddbd3e4c288c78d132dc"
+      },
+      "oauth_client": [
+        {
+          "android_info": {
+            "certificate_hash": "aa0ca61e13a062ab3e2960b784f64a28c30b5aeb",
+            "package_name": "com.example.gameplanet"
+          },
+          "client_id": "972748159573-gv0deohd80loth3qivqqmc2ladehiukb.apps.googleusercontent.com",
+          "client_type": 1
+        },
+        {
+          "client_id": "972748159573-1e89m53ggvi5oi0l45gdgdglav6s17s8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "972748159573-1e89m53ggvi5oi0l45gdgdglav6s17s8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "api_key": [
+        {
+          "current_key": "AIzaSyD1j6xMKeXSsffdRZTvEDO7W-5n_UmfypA"
+        }
+      ],
+      "client_info": {
+        "android_client_info": {
+          "package_name": "com.oussama.gameplanet"
+        },
+        "mobilesdk_app_id": "1:972748159573:android:8b520f58649a46aed132dc"
+      },
+      "oauth_client": [
+        {
+          "android_info": {
+            "certificate_hash": "aa0ca61e13a062ab3e2960b784f64a28c30b5aeb",
+            "package_name": "com.oussama.gameplanet"
+          },
+          "client_id": "972748159573-fejgjfn3n25916urs0nptq0fepfrpeum.apps.googleusercontent.com",
+          "client_type": 1
+        },
+        {
+          "android_info": {
+            "certificate_hash": "04ca3318552c70a4d57590ff454a6af5204293d2",
+            "package_name": "com.oussama.gameplanet"
+          },
+          "client_id": "972748159573-ru5m55e2l7eojg41t9c7n9sva0ft408l.apps.googleusercontent.com",
+          "client_type": 1
+        },
+        {
+          "client_id": "972748159573-1e89m53ggvi5oi0l45gdgdglav6s17s8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "972748159573-1e89m53ggvi5oi0l45gdgdglav6s17s8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1",
+  "project_info": {
+    "project_id": "game-planet-20e91",
+    "project_number": "972748159573",
+    "storage_bucket": "game-planet-20e91.firebasestorage.app"
+  }
+}

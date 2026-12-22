@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فاحص معرّف الحزمة</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #14171c;
+    --muted: #5b636e;
+    --line: #d7dce3;
+    --bad: #b3261e;
+    --bad-bg: #fdecea;
+    --ok: #146c2e;
+    --ok-bg: #e8f5ec;
+    --warn: #8a5a00;
+    --warn-bg: #fdf3e0;
+    --accent: #1a56db;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 20px 60px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 22px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  label { display: block; font-weight: 600; margin-bottom: 8px; }
+  textarea {
+    width: 100%;
+    min-height: 78px;
+    padding: 12px 14px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 17px;
+    direction: ltr;
+    text-align: left;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    resize: vertical;
+    background: #fff;
+    color: var(--ink);
+  }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  .verdict {
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-weight: 700;
+    margin-top: 14px;
+    border: 1px solid transparent;
+  }
+  .verdict.ok { background: var(--ok-bg); color: var(--ok); border-color: #b7dfc4; }
+  .verdict.bad { background: var(--bad-bg); color: var(--bad); border-color: #f2c2be; }
+  .verdict.warn { background: var(--warn-bg); color: var(--warn); border-color: #f0d9a8; }
+  .verdict .detail { display: block; font-weight: 400; margin-top: 6px; font-size: 15px; }
+  h2 { font-size: 17px; margin: 22px 0 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 7px 10px;
+    text-align: right;
+    vertical-align: middle;
+  }
+  th { background: #eef1f5; font-weight: 600; }
+  td.mono { font-family: Consolas, "Courier New", monospace; direction: ltr; text-align: left; }
+  tr.flagged td { background: var(--bad-bg); }
+  .chip {
+    display: inline-block;
+    font-size: 13px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--bad);
+    color: #fff;
+    margin-inline-start: 6px;
+  }
+  .chip.soft { background: var(--warn); }
+  .clean {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 18px;
+    direction: ltr;
+    text-align: left;
+    background: #eef4ff;
+    border: 1px dashed var(--accent);
+    border-radius: 8px;
+    padding: 12px 14px;
+    word-break: break-all;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  button:hover { filter: brightness(1.08); }
+  .hint { color: var(--muted); font-size: 14px; margin-top: 10px; }
+  .legend { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>فاحص معرّف الحزمة</h1>
+  <p class="sub">
+    الصق معرّف الحزمة في الحقل أدناه. الأداة تُظهر <strong>كل محرف</strong> برمزه،
+    وتكشف المحارف غير المرئية التي لا تُظهرها الشاشة ولا الصور.
+  </p>
+
+  <div class="card">
+    <label for="input">معرّف الحزمة (الصقه هنا كما نسخته)</label>
+    <textarea id="input" spellcheck="false" autocomplete="off"
+      placeholder="com.oussama.gameplanet"></textarea>
+    <div id="verdict" class="verdict warn">
+      لم يُلصق شيء بعد.
+      <span class="detail">الصق القيمة وستظهر النتيجة فورًا.</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>النسخة النظيفة — انسخها من هنا</h2>
+    <div id="clean" class="clean">—</div>
+    <button id="copy" type="button">انسخ النسخة النظيفة</button>
+    <p class="hint" id="copyHint"></p>
+    <p class="legend">
+      النسخة النظيفة تُبقي الحروف والأرقام والشرطة السفلية والنقاط فقط،
+      وتحذف كل ما عداها. إن اختلفت عن ما لصقته فمعناه أن في أصلك محرفًا زائدًا.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>تفصيل المحارف</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:60px">#</th>
+          <th style="width:110px">المحرف</th>
+          <th style="width:120px">الرمز</th>
+          <th>الحالة</th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        <tr><td colspan="4" class="legend">لا شيء بعد.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var INVISIBLE = {
+    0x200B: 'مسافة بعرض صفر',
+    0x200C: 'مانع وصل بعرض صفر',
+    0x200D: 'واصل بعرض صفر',
+    0x200E: 'علامة اتجاه من اليسار إلى اليمين',
+    0x200F: 'علامة اتجاه من اليمين إلى اليسار',
+    0x202A: 'بدء تضمين من اليسار',
+    0x202B: 'بدء تضمين من اليمين',
+    0x202C: 'إنهاء التضمين',
+    0x202D: 'تجاوز من اليسار',
+    0x202E: 'تجاوز من اليمين',
+    0x2066: 'بدء عزل من اليسار',
+    0x2067: 'بدء عزل من اليمين',
+    0x2068: 'عزل أول قوي',
+    0x2069: 'إنهاء العزل',
+    0xFEFF: 'علامة ترتيب البايتات / مسافة بعرض صفر'
+  };
+
+  // نقاط تشبه النقطة اللاتينية وليست هي.
+  var DOT_LOOKALIKES = {
+    0x066B: 'فاصلة عشرية عربية — تشبه النقطة وليست هي',
+    0x066C: 'فاصلة آلاف عربية',
+    0x2024: 'نقطة قائدة',
+    0x2025: 'نقطتان قائدتان',
+    0x2026: 'علامة حذف',
+    0xFE52: 'نقطة صغيرة كاملة العرض',
+    0xFF0E: 'نقطة كاملة العرض',
+    0x3002: 'نقطة صينية'
+  };
+
+  var DASH_LOOKALIKES = {
+    0x2010: 'شرطة',
+    0x2011: 'شرطة غير فاصلة',
+    0x2012: 'شرطة أرقام',
+    0x2013: 'شرطة قصيرة',
+    0x2014: 'شرطة طويلة',
+    0x2212: 'إشارة ناقص'
+  };
+
+  var input = document.getElementById('input');
+  var verdict = document.getElementById('verdict');
+  var rows = document.getElementById('rows');
+  var cleanBox = document.getElementById('clean');
+  var copyBtn = document.getElementById('copy');
+  var copyHint = document.getElementById('copyHint');
+
+  function hex(n) {
+    return 'U+' + n.toString(16).toUpperCase().padStart(4, '0');
+  }
+
+  function describe(ch) {
+    var c = ch.codePointAt(0);
+
+    if (INVISIBLE[c]) {
+      return { flagged: true, label: 'محرف غير مرئي — ' + INVISIBLE[c] };
+    }
+    if (DOT_LOOKALIKES[c]) {
+      return { flagged: true, label: 'نقطة مزيّفة — ' + DOT_LOOKALIKES[c] };
+    }
+    if (DASH_LOOKALIKES[c]) {
+      return { flagged: true, label: 'شرطة مزيّفة — ' + DASH_LOOKALIKES[c] };
+    }
+    if (c === 0x20) {
+      return { flagged: true, label: 'مسافة عادية — ممنوعة في المعرّف' };
+    }
+    if (c === 0x09) {
+      return { flagged: true, label: 'جدولة — ممنوعة' };
+    }
+    if (c === 0x0A || c === 0x0D) {
+      return { flagged: true, label: 'سطر جديد — ممنوع' };
+    }
+    if (c === 0x00A0) {
+      return { flagged: true, label: 'مسافة غير فاصلة — تشبه المسافة العادية' };
+    }
+    if (c >= 0x30 && c <= 0x39) {
+      return { flagged: false, label: 'رقم — مسموح' };
+    }
+    if (c >= 0x61 && c <= 0x7A) {
+      return { flagged: false, label: 'حرف لاتيني صغير — مسموح' };
+    }
+    if (c >= 0x41 && c <= 0x5A) {
+      return { flagged: false, label: 'حرف لاتيني كبير — مسموح (يُنصح بالصغير)' };
+    }
+    if (c === 0x5F) {
+      return { flagged: false, label: 'شرطة سفلية — مسموحة' };
+    }
+    if (c === 0x2E) {
+      return { flagged: false, label: 'نقطة ASCII — الفاصل الصحيح' };
+    }
+    if (c > 0x7F) {
+      return {
+        flagged: true,
+        label: 'محرف غير لاتيني — ممنوع. قد يكون حرفًا يشبه اللاتيني'
+      };
+    }
+    return { flagged: true, label: 'محرف ممنوع' };
+  }
+
+  function sanitize(text) {
+    var out = '';
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charCodeAt(i);
+      var keep =
+        (c >= 0x30 && c <= 0x39) ||
+        (c >= 0x61 && c <= 0x7A) ||
+        (c >= 0x41 && c <= 0x5A) ||
+        c === 0x5F ||
+        c === 0x2E;
+      if (keep) {
+        out += text[i];
+      }
+    }
+    return out;
+  }
+
+  function checkShape(text) {
+    if (!text) {
+      return 'المعرّف فارغ.';
+    }
+    if (text.startsWith('.') || text.endsWith('.')) {
+      return 'المعرّف يبدأ أو ينتهي بنقطة — ممنوع.';
+    }
+    if (text.indexOf('..') !== -1) {
+      return 'المعرّف فيه نقطتان متتاليتان — قسم فارغ، ممنوع.';
+    }
+    var parts = text.split('.');
+    if (parts.length < 2) {
+      return 'المعرّف فيه قسم واحد — يلزم قسمان على الأقل يفصل بينهما نقطة.';
+    }
+    for (var i = 0; i < parts.length; i++) {
+      if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(parts[i])) {
+        return 'القسم «' + parts[i] + '» غير صالح: يبدأ بحرف وبه حروف وأرقام وشرطات سفلية فقط.';
+      }
+    }
+    return null;
+  }
+
+  function render() {
+    var raw = input.value;
+    rows.innerHTML = '';
+    copyHint.textContent = '';
+
+    if (!raw) {
+      verdict.className = 'verdict warn';
+      verdict.innerHTML = 'لم يُلصق شيء بعد.' +
+        '<span class="detail">الصق القيمة وستظهر النتيجة فورًا.</span>';
+      cleanBox.textContent = '—';
+      rows.innerHTML = '<tr><td colspan="4" class="legend">لا شيء بعد.</td></tr>';
+      return;
+    }
+
+    var chars = Array.from(raw);
+    var suspects = [];
+
+    chars.forEach(function (ch, index) {
+      var info = describe(ch);
+      if (info.flagged) {
+        suspects.push({ index: index + 1, ch: ch, code: ch.codePointAt(0), label: info.label });
+      }
+
+      var tr = document.createElement('tr');
+      if (info.flagged) {
+        tr.className = 'flagged';
+      }
+
+      var tdIndex = document.createElement('td');
+      tdIndex.textContent = String(index + 1);
+
+      var tdChar = document.createElement('td');
+      tdChar.className = 'mono';
+      tdChar.textContent = info.flagged && ch.codePointAt(0) < 0x21 ? '(لا يُرى)' : ch;
+
+      var tdCode = document.createElement('td');
+      tdCode.className = 'mono';
+      tdCode.textContent = hex(ch.codePointAt(0));
+
+      var tdLabel = document.createElement('td');
+      tdLabel.textContent = info.label;
+
+      tr.appendChild(tdIndex);
+      tr.appendChild(tdChar);
+      tr.appendChild(tdCode);
+      tr.appendChild(tdLabel);
+      rows.appendChild(tr);
+    });
+
+    var cleaned = sanitize(raw);
+    cleanBox.textContent = cleaned || '—';
+
+    var shapeError = checkShape(cleaned);
+    var changed = cleaned !== raw;
+
+    if (suspects.length === 0 && !shapeError) {
+      verdict.className = 'verdict ok';
+      verdict.innerHTML = 'المعرّف سليم — لا محرف زائد ولا خلل في الشكل.' +
+        '<span class="detail">عدد المحارف: ' + chars.length +
+        ' · الأقسام: ' + cleaned.split('.').length + '</span>';
+      return;
+    }
+
+    var lines = [];
+    if (suspects.length) {
+      lines.push('عدد المحارف الزائدة أو الممنوعة: ' + suspects.length);
+      suspects.slice(0, 6).forEach(function (s) {
+        lines.push('الموضع ' + s.index + ' — ' + hex(s.code) + ' — ' + s.label);
+      });
+      if (suspects.length > 6) {
+        lines.push('و' + (suspects.length - 6) + ' غيرها.');
+      }
+    }
+    if (shapeError) {
+      lines.push(shapeError);
+    }
+
+    verdict.className = 'verdict bad';
+    verdict.innerHTML = 'المعرّف مرفوض.' +
+      '<span class="detail">' + lines.join('<br>') + '</span>';
+
+    if (changed) {
+      copyHint.textContent =
+        'النسخة النظيفة تختلف عن ما لصقته — استعملها بدلًا من إعادة الكتابة.';
+    }
+  }
+
+  input.addEventListener('input', render);
+
+  copyBtn.addEventListener('click', function () {
+    var text = cleanBox.textContent;
+    if (!text || text === '—') {
+      copyHint.textContent = 'لا شيء لنسخه.';
+      return;
+    }
+    function done() { copyHint.textContent = 'نُسخت. الصقها في حقل Firebase.'; }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch (e) { copyHint.textContent = 'انسخها يدويًّا من الصندوق الأزرق.'; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

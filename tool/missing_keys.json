@@ -1,0 +1,430 @@
+[
+  {
+    "ar": "تم طرد البوت من الغرفة.",
+    "files": [
+      "lib/src/features/games/imported/rock-paper-scissors/game_panel.dart",
+      "lib/src/features/rooms/presentation/room_detail/room_detail_presence.dart"
+    ],
+    "kind": "message",
+    "uses": 3
+  },
+  {
+    "ar": "تم حظر البوت من هذه الغرفة.",
+    "files": [
+      "lib/src/features/games/imported/rock-paper-scissors/game_panel.dart",
+      "lib/src/features/rooms/presentation/room_detail/room_detail_presence.dart"
+    ],
+    "kind": "message",
+    "uses": 3
+  },
+  {
+    "ar": "أُلغي تسجيل الدخول عبر Google.",
+    "files": [
+      "lib/src/features/auth/presentation/splash_screen.dart",
+      "lib/src/features/auth/presentation/system_lock_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 2
+  },
+  {
+    "ar": "هذا الجهاز غير مصرح له بالدخول إلى مركز الإدارة.",
+    "files": [
+      "lib/src/features/auth/presentation/splash_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 2
+  },
+  {
+    "ar": "هذا الحساب غير مصرح له بالدخول إلى مركز الإدارة.",
+    "files": [
+      "lib/src/features/auth/presentation/system_lock_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 2
+  },
+  {
+    "ar": "فقط مالك الغرفة يمكنه بدء المباراة.",
+    "files": [
+      "lib/src/features/games/imported/rock-paper-scissors/game_panel.dart",
+      "lib/src/features/rooms/presentation/room_detail/room_detail_presence.dart"
+    ],
+    "kind": "message",
+    "uses": 2
+  },
+  {
+    "ar": "تعذر إرسال الرسالة. يرجى المحاولة لاحقاً.",
+    "files": [
+      "lib/src/features/messages/presentation/direct_chat_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 2
+  },
+  {
+    "ar": "تم طردك من الغرفة.",
+    "files": [
+      "lib/src/features/rooms/application/active_room_controller.dart"
+    ],
+    "kind": "message",
+    "uses": 2
+  },
+  {
+    "ar": "يرجى كتابة رسالة الصيانة أولاً لإرسالها للاعبين.",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "إرسال تنبيه الصيانة لجميع اللاعبين",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "title",
+    "uses": 1
+  },
+  {
+    "ar": "هل تريد إرسال هذا التنبيه الآن لجميع المستخدمين (إشعار خارجي بالهاتف، وتنبيه فوري داخل التطبيق، ورسالة في الغرف) دون تفعيل وضع الصيانة؟\\n\\nنص التنبيه:\\n\"{message}\"",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "label",
+    "uses": 1
+  },
+  {
+    "ar": "إرسال التنبيه الآن",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "title",
+    "uses": 1
+  },
+  {
+    "ar": "تم إرسال تنبيه الصيانة لجميع اللاعبين بنجاح 📢",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "label",
+    "uses": 1
+  },
+  {
+    "ar": "تأكيد تفعيل وضع الصيانة",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "title",
+    "uses": 1
+  },
+  {
+    "ar": "تحذير: تفعيل وضع الصيانة سيقوم فوراً بطرد جميع اللاعبين من التطبيق والغرف والمحادثات الصوتية ونقلهم لشاشة الصيانة، ولن يستطيع الدخول سوى المشرف. هل تريد الاستمرار؟",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "نعم، طرد الجميع وتفعيل الصيانة",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "button",
+    "uses": 1
+  },
+  {
+    "ar": "تم حفظ الإعدادات وحذف تنبيه الصيانة بنجاح",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "label",
+    "uses": 1
+  },
+  {
+    "ar": "جارِ إرسال التنبيه...",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "إرسال تنبيه الصيانة لجميع اللاعبين الآن (بدون إغلاق التطبيق)",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "label",
+    "uses": 1
+  },
+  {
+    "ar": "تلميح: أرسل التنبيه لتحذير اللاعبين قبل تفعيل الصيانة بدقائق حتى ينهوا ألعابهم.",
+    "files": [
+      "lib/src/features/admin/presentation/admin_maintenance_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "تم التحقق من بصمة جهاز المدير بنجاح. جاري الدخول لمركز الإدارة.",
+    "files": [
+      "lib/src/features/auth/presentation/splash_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "دخول مركز الإدارة ببصمة الجهاز",
+    "files": [
+      "lib/src/features/auth/presentation/splash_screen.dart"
+    ],
+    "kind": "title",
+    "uses": 1
+  },
+  {
+    "ar": "تم التحقق من حساب المشرف بنجاح. جاري الدخول لمركز الإدارة.",
+    "files": [
+      "lib/src/features/auth/presentation/system_lock_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "دخول المشرف إلى مركز الإدارة",
+    "files": [
+      "lib/src/features/auth/presentation/system_lock_screen.dart"
+    ],
+    "kind": "title",
+    "uses": 1
+  },
+  {
+    "ar": "اللعبة ليست نشطة حالياً.",
+    "files": [
+      "lib/src/features/games/imported/rock-paper-scissors/game_panel.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "أنت في وضع المتفرج.",
+    "files": [
+      "lib/src/features/games/imported/rock-paper-scissors/game_panel.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "فقط المالك يمكنه طرد البوت.",
+    "files": [
+      "lib/src/features/games/imported/rock-paper-scissors/game_panel.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "المنافس",
+    "files": [
+      "lib/src/features/games/imported/rock-paper-scissors/game_panel.dart"
+    ],
+    "kind": "label",
+    "uses": 1
+  },
+  {
+    "ar": "• مواجهة 1 ضد 1 حماسية وسريعة.\\n",
+    "files": [
+      "lib/src/features/games/imported/rock-paper-scissors/room_actions.dart"
+    ],
+    "kind": "label",
+    "uses": 1
+  },
+  {
+    "ar": "تعذر بدء اللعبة، يرجى المحاولة مرة أخرى.",
+    "files": [
+      "lib/src/features/games/imported/rock-paper-scissors/room_actions.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "{status}. اضغط للتتبع، أو اضغط مطولاً لفتح الملف الشخصي.",
+    "files": [
+      "lib/src/features/home/presentation/online_friends_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "{status}. اضغط لفتح الملف الشخصي.",
+    "files": [
+      "lib/src/features/home/presentation/online_friends_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "الملف الشخصي لـ {name}",
+    "files": [
+      "lib/src/features/home/presentation/online_friends_screen.dart"
+    ],
+    "kind": "hint",
+    "uses": 1
+  },
+  {
+    "ar": "{name} متصل في الرئيسية وليس في غرفة حالياً.",
+    "files": [
+      "lib/src/features/home/presentation/online_friends_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "غرفة خاصة. تم دق الباب، يرجى انتظار المالك ريثما يفتح لك الباب.",
+    "files": [
+      "lib/src/features/home/presentation/online_friends_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "جارٍ تسجيل رسالة صوتية...",
+    "files": [
+      "lib/src/features/messages/presentation/direct_chat_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "تعذر إرسال طلب الصداقة. يرجى المحاولة لاحقاً.",
+    "files": [
+      "lib/src/features/profile/presentation/public_profile_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "تم حظرك من الغرفة.",
+    "files": [
+      "lib/src/features/rooms/application/active_room_controller.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "طلب الانضمام (الاستئذان)",
+    "files": [
+      "lib/src/features/rooms/presentation/create_room_screen.dart"
+    ],
+    "kind": "title",
+    "uses": 1
+  },
+  {
+    "ar": "أدخل كلمة المرور",
+    "files": [
+      "lib/src/features/rooms/presentation/create_room_screen.dart"
+    ],
+    "kind": "hint",
+    "uses": 1
+  },
+  {
+    "ar": "انتهت مهلة دق الباب (دقيقتان) دون رد من المالك.",
+    "files": [
+      "lib/src/features/rooms/presentation/rooms_screen.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "إنشاء غرفة {name}",
+    "files": [
+      "lib/src/features/rooms/presentation/rooms_screen.dart"
+    ],
+    "kind": "label",
+    "uses": 1
+  },
+  {
+    "ar": "طلبات الانضمام المعلقة ({count})",
+    "files": [
+      "lib/src/features/rooms/presentation/room_detail/room_detail_dialogs.dart"
+    ],
+    "kind": "label",
+    "uses": 1
+  },
+  {
+    "ar": "تمت إضافة بوت إلى الغرفة.",
+    "files": [
+      "lib/src/features/rooms/presentation/room_detail/room_detail_presence.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "تم فك حظر البوت من هذه الغرفة.",
+    "files": [
+      "lib/src/features/rooms/presentation/room_detail/room_detail_presence.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "الغرفة مكتملة بالفعل.",
+    "files": [
+      "lib/src/features/rooms/presentation/room_detail/room_detail_presence.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "فقط مالك الغرفة يمكنه إضافة بوت.",
+    "files": [
+      "lib/src/features/rooms/presentation/room_detail/room_detail_presence.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "هذا البوت محظور من الغرفة.",
+    "files": [
+      "lib/src/features/rooms/presentation/room_detail/room_detail_presence.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "خرجت من الغرفة {room}.",
+    "files": [
+      "lib/src/features/rooms/presentation/room_detail/room_detail_presence.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "تم استبعادك من الغرفة بسبب عدم النشاط أو فقدان الاتصال.",
+    "files": [
+      "lib/src/features/rooms/presentation/room_detail/room_detail_presence.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "تنبيه: أنت في وضع الصمت أو خارج المحادثة الصوتية منذ 4 دقائق. سيتم إخراجك وإغلاق الغرفة بعد دقيقة واحدة إذا استمر الصمت.",
+    "files": [
+      "lib/src/features/rooms/presentation/room_detail/room_detail_voice.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "تم استبعادك وإغلاق الغرفة بسبب عدم النشاط والتزام الصمت لمدة 5 دقائق.",
+    "files": [
+      "lib/src/features/rooms/presentation/room_detail/room_detail_voice.dart"
+    ],
+    "kind": "message",
+    "uses": 1
+  },
+  {
+    "ar": "مسح",
+    "files": [
+      "lib/src/features/users/presentation/online_users_screen.dart"
+    ],
+    "kind": "hint",
+    "uses": 1
+  }
+]

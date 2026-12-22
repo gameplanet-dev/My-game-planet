@@ -1,0 +1,13 @@
+=== Audio Generation Script: item_extra_gear ===
+
+[العربية / Arabic]
+عتاد إضافي
+
+[الإنجليزية / English]
+Extra gear
+
+[الفرنسية / French]
+Équipement supplémentaire
+
+[الإسبانية / Spanish]
+Equipo adicional

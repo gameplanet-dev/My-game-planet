@@ -1,0 +1,13 @@
+=== Audio Generation Script: error_no_attack_target ===
+
+[العربية / Arabic]
+لا يوجد هدف للهجوم
+
+[الإنجليزية / English]
+No target for attack
+
+[الفرنسية / French]
+Aucune cible à attaquer
+
+[الإسبانية / Spanish]
+Sin objetivo para atacar

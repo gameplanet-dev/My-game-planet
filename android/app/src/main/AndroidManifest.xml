@@ -1,0 +1,117 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!--
+      صلاحيتان لا يطلبهما التطبيق ولا يحتاجهما، تأتيان مدموجتين من
+      `agora_rtc_engine`:
+        · CAMERA            — التطبيق صوتي بحت: لا معاينة فيديو ولا بثّ كاميرا.
+        · READ_PHONE_STATE  — Agora تطلبها لحالة الشبكة/التوجيه، والعمل يستمر
+                              بغيابها.
+      وحذف الصلاحية وحده لا يكفي: كل صلاحية بمعنى عتاد تُنتج `uses-feature`
+      **مطلوباً**، والمطلوب غير الموجود يمنع التثبيت أصلاً
+      (INSTALL_FAILED_MISSING_FEATURE) على جهاز بلا كاميرا أو بلوتوث.
+      فتُعلن غير مطلوبة صراحةً أدناه — التطبيق يعمل كاملاً بلا هذا العتاد.
+      (MODIFY_AUDIO_SETTINGS تُترك: التطبيق يضبط مسار الصوت فعلاً.)
+    -->
+    <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+
+    <application
+        android:label="GamePlanet"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:alwaysRetainTaskState="true"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:screenOrientation="portrait"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Intent filter to open email verification links directly in GamePlanet -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="game-planet-20e91.firebaseapp.com"
+                    android:pathPrefix="/__/auth/action" />
+                <data
+                    android:scheme="https"
+                    android:host="game-planet-20e91.web.app"
+                    android:pathPrefix="/__/auth/action" />
+            </intent-filter>
+        </activity>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="gameplanet_messages" />
+        <!-- خدمة flutter_foreground_task مخصصة للمحادثة الصوتية (microphone فقط).
+             أما مشاركة صوت الهاتف (MediaProjection) فتديرها Agora بخدمتها
+             المستقلة LocalScreenSharingService المعلَنة بنوع mediaProjection
+             داخل حزمة io.agora.rtc:full-screen-sharing نفسها — فلا نعلن النوع
+             هنا ولا نطلب تصريحه، وهو ما يخفّف مراجعة Play.
+             و`dataSync` أُزيل أيضاً: الخدمة لا تزامن بيانات، ومهمتها إبقاء
+             المحادثة حيّة. والأنواع هنا يجب أن تطابق ما يمرّره Dart في
+             lib/src/core/voice/voice_foreground_service.dart حرفياً. -->
+        <service
+            android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
+            android:foregroundServiceType="microphone"
+            android:exported="false"
+            android:stopWithTask="false" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- يلزم ليتعرّف محرّك النطق على محرّكات TTS المثبّتة على Android 11+،
+             وهو المسؤول عن إعلانات اللعب عندما يكون قارئ الشاشة مُطفأً. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <!-- يلزم لفتح روابط الخصوصية والشروط والتحديث في المتصفح على Android 11+. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <category android:name="android.intent.category.BROWSABLE"/>
+            <data android:scheme="https"/>
+        </intent>
+    </queries>
+</manifest>

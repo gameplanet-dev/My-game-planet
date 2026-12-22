@@ -1,0 +1,13 @@
+=== Audio Generation Script: end_you_lose ===
+
+[العربية / Arabic]
+لقد خسرت
+
+[الإنجليزية / English]
+You lose
+
+[الفرنسية / French]
+Vous avez perdu
+
+[الإسبانية / Spanish]
+Has perdido

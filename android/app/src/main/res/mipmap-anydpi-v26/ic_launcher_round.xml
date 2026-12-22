@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  الأيقونة المستديرة — يطلبها بعض المُطلِقات عبر `android:roundIcon`.
+
+  **وهي ليست نسخة «مقصوصة دائرياً» من الأيقونة العادية.** هذا مفهوم خاطئ
+  شائع: في النظام التكيّفي **لا نقصّ شيئاً بأنفسنا**. نُعلن الطبقتين كما هي،
+  و**النظام** هو من يطبّق القناع المناسب (دائرة هنا، ومربّع مُدوَّر في
+  الملف الآخر) حسب المُطلِق وطرازه. فالملفان يتطابقان في محتواهما ويختلفان
+  في القناع الذي يُقصده Android — وهذا هو الصواب، لأن المُطلِق قد يتغيّر
+  أو يسمح للمستخدم باختيار شكل الأيقونة، فنبقي القرار له.
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>

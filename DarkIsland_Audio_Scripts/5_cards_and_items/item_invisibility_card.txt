@@ -1,0 +1,13 @@
+=== Audio Generation Script: item_invisibility_card ===
+
+[العربية / Arabic]
+بطاقة اختفاء نادرة
+
+[الإنجليزية / English]
+Rare invisibility card
+
+[الفرنسية / French]
+Carte d'invisibilité rare
+
+[الإسبانية / Spanish]
+Carta de invisibilidad rara

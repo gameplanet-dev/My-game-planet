@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_runner_rescued ===
+
+[العربية / Arabic]
+تم الإنقاذ، انتقلت إلى المنطقة الآمنة
+
+[الإنجليزية / English]
+Rescued, moved to the safe zone
+
+[الفرنسية / French]
+Sauvé, déplacé vers la zone de sécurité
+
+[الإسبانية / Spanish]
+Rescatado, movido a la zona segura

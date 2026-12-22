@@ -1,0 +1,13 @@
+=== Audio Generation Script: error_no_rescue_target ===
+
+[العربية / Arabic]
+لا يوجد هارب مشتبك يحتاج إلى الإنقاذ
+
+[الإنجليزية / English]
+No engaged runner needs rescue
+
+[الفرنسية / French]
+Aucun fuyard engagé n'a besoin d'aide
+
+[الإسبانية / Spanish]
+Ningún fugitivo comprometido necesita rescate

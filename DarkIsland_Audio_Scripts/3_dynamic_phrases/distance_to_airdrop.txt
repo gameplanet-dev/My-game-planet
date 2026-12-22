@@ -1,0 +1,13 @@
+=== Audio Generation Script: distance_to_airdrop ===
+
+[العربية / Arabic]
+المسافة إلى الصندوق
+
+[الإنجليزية / English]
+Distance to airdrop
+
+[الفرنسية / French]
+Distance jusqu'au largage
+
+[الإسبانية / Spanish]
+Distancia al suministro

@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_airdrop_phase ===
+
+[العربية / Arabic]
+مرحلة الإنزال الجوي، الهاربون يهبطون من الطائرة
+
+[الإنجليزية / English]
+Airdrop phase, runners are landing
+
+[الفرنسية / French]
+Phase de largage, les fuyards atterrissent
+
+[الإسبانية / Spanish]
+Fase de lanzamiento, los fugitivos están aterrizando

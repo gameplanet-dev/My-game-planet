@@ -1,0 +1,13 @@
+=== Audio Generation Script: error_cannot_rescue_self ===
+
+[العربية / Arabic]
+لا يمكنك إنقاذ نفسك
+
+[الإنجليزية / English]
+You cannot rescue yourself
+
+[الفرنسية / French]
+Vous ne pouvez pas vous sauver vous-même
+
+[الإسبانية / Spanish]
+No puedes rescatarte a ti mismo

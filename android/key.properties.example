@@ -1,0 +1,10 @@
+# انسخ هذا الملف إلى android/key.properties على جهازك فقط.
+# لا تضع key.properties أو ملف JKS داخل المستودع.
+storePassword=ضع_كلمة_مرور_المخزن_هنا
+keyPassword=ضع_كلمة_مرور_المفتاح_هنا
+keyAlias=اسم_المفتاح
+storeFile=مسار/إلى/upload-keystore.jks
+
+# أنشئ ملف key.properties الحقيقي محليًا قبل flutter build apk --release.
+# يجب أن تكون بصمات هذا المفتاح مضافة إلى Firebase قبل اختبار Google Sign-In وFCM.
+

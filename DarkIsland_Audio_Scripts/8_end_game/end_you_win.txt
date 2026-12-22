@@ -1,0 +1,13 @@
+=== Audio Generation Script: end_you_win ===
+
+[العربية / Arabic]
+لقد فزت
+
+[الإنجليزية / English]
+You win
+
+[الفرنسية / French]
+Vous avez gagné
+
+[الإسبانية / Spanish]
+Has ganado

@@ -1,0 +1,13 @@
+=== Audio Generation Script: error_no_cards_left ===
+
+[العربية / Arabic]
+لم يتبق لديك بطاقات من هذا النوع
+
+[الإنجليزية / English]
+No cards of this type left
+
+[الفرنسية / French]
+Plus de cartes de ce type
+
+[الإسبانية / Spanish]
+No quedan cartas de este tipo

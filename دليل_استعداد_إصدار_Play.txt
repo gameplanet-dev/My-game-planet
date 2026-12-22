@@ -1,0 +1,58 @@
+استعداد GamePlanet لإصدار Google Play لاحقاً
+=============================================
+
+هذه ليست تعليمات نشر فورية ولا أمر بناء الآن. لا تنشئ هذه الخطوات AAB ولا ترفع شيئاً إلى Play. تستعمل فقط عندما تقول إنك جاهز للإصدار النهائي بعد اختبار APK debug ونشر Worker.
+
+الحالة التي فُحصت في المصدر
+---------------------------
+1. تحليل Flutter والاختبارات المحلية نجحت في آخر فحص.
+2. إعداد Google Services موجود داخل android/app/google-services.json.
+3. لا يوجد key.properties داخل android.
+4. ملف التوقيع Release موجود خارج android في release-signing-secrets/ 
+   (key.properties + gameplanet-release.jks). هذا المجلد مستثنى في .gitignore 
+   ويجب ألا يدخل أي مستودع أو أرشيف يُشارك.
+5. build.gradle.kts يقرأ key.properties من release-signing-secrets/ ويوقع release به 
+   إن وُجد. تأكد أن الملف موجود قبل بناء AAB.
+6. applicationId صار com.oussama.gameplanet (كان com.example.gameplanet،
+   وغُيّر في 2026-09-16 في كل المواضع المصدرية). **الباقي عليك:** إضافة
+   التطبيق الجديد في Firebase Console وتنزيل google-services.json الجديد
+   وإضافة بصمتَي SHA-1. حتى ذلك الحين يبقى مانع «تطابق Firebase» قائماً
+   عن قصد، والتفصيل في دليل_تغيير_applicationId.txt.
+
+تطابق رقم الإصدار (فحص إلزامي قبل أي Release)
+---------------------------------------------
+رقم الإصدار يجب أن يكون واحداً في أربعة أماكن، وإلا ظهرت رسالة تحديث خاطئة:
+1. version في pubspec.yaml (مثال: 1.0.2+3 يعني 1.0.2).
+2. gamePlanetPublishedVersion في lib/src/core/network/app_status_client.dart.
+3. GAMEPLAN_LATEST_VERSION في agora_token_worker/wrangler.toml.
+4. --dart-define=APP_VERSION في أمر البناء.
+
+للفحص السريع:
+
+dart run tool/check_version_consistency.dart
+
+يجب أن يظهر: "كل أرقام الإصدار متطابقة".
+
+قبل طلب أمر Release
+-------------------
+1. اختر applicationId نهائياً وفريداً، ولا تغيره بعد إنشاء التطبيق في Play Console.
+2. أنشئ أو وفّر مفتاح Release يحتفظ به المالك في مكان آمن. لا ترسله في الدردشة ولا ترفعه في أرشيف المصدر.
+3. أنشئ android/key.properties محلياً خارج Git أو الأرشيف العام، ليشير إلى مكان المفتاح وبياناته.
+4. حدّث إعداد signing في android/app/build.gradle.kts ليقرأ key.properties بدلاً من signingConfigs.debug.
+5. تأكد من أن رقم version في pubspec.yaml أكبر من أي إصدار تم رفعه سابقاً.
+6. انشر Worker الجديد أولاً بعد اجتياز اختبارات Worker، ثم اختبر التطبيق على هاتفين إن كانت اللعبة أو الحضور أو الصوت جزءاً من الإصدار.
+7. جهز سياسة خصوصية عامة ومعلومات الدعم والصور ووصف المتجر من بيانات تملكها أنت.
+
+بعد إتمام هذه المتطلبات فقط
+-----------------------------
+عند طلبك التالي، أراجع إعداد التوقيع الموجود محلياً من دون كشف كلمة المرور، ثم أعطيك أمر بناء AAB المناسب مع كل dart-define الحالية. لا تستعمل flutter build appbundle الآن قبل التأكد من:
+1. وجود release-signing-secrets/key.properties و gameplanet-release.jks.
+2. أن applicationId ليس com.example.gameplanet.
+3. أن dart run tool/check_version_consistency.dart ينجح.
+4. أن Worker المنشور يحمل نفس رقم الإصدار.
+
+ملاحظة عن متغيرات البيئة
+------------------------
+إن ظهر "flutter test" بصمت أو برسالة %PROGRAMFILES(X86)% environment variable not found، فالسبب أن متغير PROGRAMFILES(X86) غائب من البيئة. شغّل:
+  env "PROGRAMFILES(X86)=C:\Program Files (x86)" flutter test
+أو استعمل أداة Dart CLI للتحقق بدلاً منه.

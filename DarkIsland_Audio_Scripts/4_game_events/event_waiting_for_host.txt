@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_waiting_for_host ===
+
+[العربية / Arabic]
+بانتظار بدء المباراة واختيار الحارس من مالك الغرفة
+
+[الإنجليزية / English]
+Waiting for the match to start and guardian selection by the host
+
+[الفرنسية / French]
+En attente du début du match et de la sélection du gardien
+
+[الإسبانية / Spanish]
+Esperando a que comience la partida y la selección del guardián

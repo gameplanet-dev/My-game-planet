@@ -1,0 +1,13 @@
+=== Audio Generation Script: mode_attack ===
+
+[العربية / Arabic]
+وضع الهجوم
+
+[الإنجليزية / English]
+Attack mode
+
+[الفرنسية / French]
+Mode attaque
+
+[الإسبانية / Spanish]
+Modo ataque

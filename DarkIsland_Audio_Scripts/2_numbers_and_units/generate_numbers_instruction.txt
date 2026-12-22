@@ -1,0 +1,13 @@
+=== Audio Generation Script: generate_numbers_instruction ===
+
+[العربية / Arabic]
+قم بتوليد الأرقام من 0 إلى 100 كل رقم في ملف منفصل (0, 1, 2...)
+
+[الإنجليزية / English]
+Generate numbers 0 to 100 separately
+
+[الفرنسية / French]
+Générez les nombres de 0 à 100
+
+[الإسبانية / Spanish]
+Genera los números del 0 al 100

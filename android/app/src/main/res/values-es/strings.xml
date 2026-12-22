@@ -1,0 +1,8 @@
+<resources>
+    <string name="gameplanet_messages_channel_name">Mensajes de GamePlanet</string>
+    <string name="gameplanet_messages_channel_description">Mensajes privados e invitaciones a salas</string>
+    <string name="gameplanet_maintenance_channel_name">Mantenimiento de GamePlanet</string>
+    <string name="gameplanet_maintenance_channel_description">Anuncios importantes de mantenimiento y actualizaciones de GamePlanet</string>
+    <string name="gameplanet_calls_channel_name">Llamadas de voz de GamePlanet</string>
+    <string name="gameplanet_calls_channel_description">Llamadas de voz privadas entrantes de jugadores de GamePlanet</string>
+</resources>

@@ -1,0 +1,13 @@
+=== Audio Generation Script: hint_invisibility ===
+
+[العربية / Arabic]
+للإخفاء
+
+[الإنجليزية / English]
+For invisibility
+
+[الفرنسية / French]
+Pour l'invisibilité
+
+[الإسبانية / Spanish]
+Para invisibilidad

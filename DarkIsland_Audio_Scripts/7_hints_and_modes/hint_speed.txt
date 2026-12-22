@@ -1,0 +1,13 @@
+=== Audio Generation Script: hint_speed ===
+
+[العربية / Arabic]
+للسرعة
+
+[الإنجليزية / English]
+For speed
+
+[الفرنسية / French]
+Pour la vitesse
+
+[الإسبانية / Spanish]
+Para la velocidad

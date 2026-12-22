@@ -1,0 +1,13 @@
+=== Audio Generation Script: located_in ===
+
+[العربية / Arabic]
+متواجد في
+
+[الإنجليزية / English]
+Located in
+
+[الفرنسية / French]
+Situé dans
+
+[الإسبانية / Spanish]
+Ubicado en

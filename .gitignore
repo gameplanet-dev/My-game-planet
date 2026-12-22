@@ -1,0 +1,190 @@
+build/
+.dart_tool/
+.idea/
+*.iml
+node_modules/
+
+# نواتج مُصرِّف Kotlin: ملفات جلسة تُولَّد عند كل بناء Android ولا قيمة لها في git
+android/.kotlin/
+.kotlin/
+
+# أسرار التوقيع: لا تُرفع أبداً إلى أي مستودع
+release-signing-secrets/
+/release-signing-secrets/
+android/key.properties
+android/app/key.properties
+*.jks
+*.keystore
+android/app/gameplanet-release.jks
+**/key.properties
+
+# أسرار Firebase وWorker المحلية
+**/service-account*.json
+.env
+.env.*
+agora_token_worker/.dev.vars
+agora_token_worker/.wrangler/
+
+# سجلات التشخيص الكبيرة (ليست مصدراً)
+*.log
+logcat_*.txt
+firestore-debug.log
+tools/*.log
+tools/*.err
+
+# اسم متغيّر التصق في الجذر: `flutter pub get > $log` حيث لم يكن `$log` معرَّفاً،
+# فأنشأ الصدف اسمَ ملفٍ بهذا الشكل. كان متعقَّباً في المستودع ويحمل مخرَج
+# `pub get` و`build apk` — ناتج آلة لا مصدر. أُزيل ٢٠٢٦-١٠-٠٧، وهذا السطر
+# يمنع عودته إن تكرّر الأمر نفسه.
+$log
+
+# ملاحظات الذكاء الاصطناعي المحلية
+.workbuddy-ai/memory/
+
+# مُشغّلات وملفات مؤقّتة: لا تُرفع، فبعضها وُلد ليحمل سرّاً نصّاً صريحاً.
+# (`run_publish_temp.ps1` و`temp_run_publish.ps1` كانا يحملان قيمة
+# MAINTENANCE_ADMIN_TOKEN نصّاً، وهو ما تنهى عنه `دليل نظام الصيانة.md`.)
+*_temp.ps1
+temp_*.ps1
+temp_secret.txt
+**/temp_secret.txt
+
+# نسخ الاستيراد الاحتياطية: يحفظها المولّد قبل تعديل أي ملف مشترك، وهي
+# نسخة كاملة من ملفات المصدر لحظة الاستيراد — لا مكان لها في المستودع.
+.game-import-backups/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+
+# مخرجات `wrangler` المؤقّتة: كان `tmp/` يُنتج نسخ بناء كاملة (index.js
+# وحزمة خرائط المصدر `index.js.map`) عند كل تشغيل تجريبي، وتُرفع إلى
+# المستودع بلا داعٍ — ٩ ملفات بـ٣٫٤٥ ميغابايت أغلبها `*.js.map`.
+# وملف README داخل أحدها يقول بنفسه إنه «built output assets … generated
+# at <وقت>»، أي أن هذه نواتج آلة لا مصدر يحرّره إنسان.
+# ونصّها مختوم بوقت التوليد فيتغيّر كل مرة فيُنتج فرقاً وهمياً في git.
+agora_token_worker/tmp/
+**/tmp/wrangler/
+*.js.map
+
+# مخرجات البناء ونواتج التوزيع: ليست مصدراً، وحجمها يكسر المستودع.
+# (ناتج `flutter build`، ونسخ APK المنشورة، ونسخ التوزيع على الاستضافة.)
+releases/
+firebase_public/
+*.apk
+*.aab
+*.ipa
+
+# نسخ احتياطية كاملة للمشروع: تُحفظ خارج المستودع.
+#
+# **و`*.tar.gz` معها عمداً.** كان المستبعد `*.zip` وحدها، ونسخة `tar`
+# المكافئة تمرّ: أرشيف «754MB» كان يدخل المستودع بلا اعتراض. والقاعدة
+# أن ما يُستبعد يُستبعد **بكل صيغه**، وإلا كان الاستبعاد أملاً لا حارساً.
+GamePlanet_Backup_Complete_*.zip
+*.zip
+*.tar.gz
+*.tgz
+
+# نسخ احتياطية ثقيلة بقيت داخل المجلد من حادثتين حقيقيتين: تشوّه ترميز
+# (‎.backup-mojibake-*‎) وتلف في مخزن git (‎.git.damaged-*‎).
+#
+# **بقاؤها على القرص حكمة — ودخولها المستودع خطأ.** نسخة `.git` تالفة لا
+# تُقرأ ولا تُراجَع، وتُثقل التاريخ إلى الأبد. والقاعدة أعلاه تنطبق عليها
+# حرفياً: النسخ الاحتياطية تُحفظ خارج المستودع.
+#
+# **وكانت الثغرة قائمة:** المجلدان لم يكونا محجوبين، فكان `git add -A` عابر
+# يُدخل ~٦٤٩ كيلوبايت من نسخ لا قيمة لها. القاعدة كانت معلنة والحارس غائباً.
+.backup-*/
+.git.damaged-*/
+
+# نواتج أدوات Dart المؤقتة
+*.dill
+
+# نواتج أدوات الفحص المؤقتة — شبكة أمان لا حلّاً.
+#
+# **الحلّ في الأداة نفسها:** `tool/falsify_firestore_rules.py` صار يكتب نسخته
+# المؤقّتة في مجلد النظام المؤقّت لا في جذر المستودع (قياس ٢٠٢٦-١٠-٠٧: تشغيل
+# المكذّب في الخلفية ثم `git add -A` في أثنائه أدخل نسخة قواعد مُطفَّرة ٦١
+# كيلوبايت في الالتزام). هذا السطر يبقى **احتياطاً** لأي أداة تُكتب مستقبلاً
+# وتُسمّي ملفها المؤقّت هكذا — فالقاعدة أعلاه (`ما ليس من المستودع لا يُكتب
+# فيه`) لا تُفرض على أداة لم تُكتب بعد إلا بحارس.
+tmp_falsify.rules
+
+# نواتج Python المؤقتة — ظهرت مع أدوات تفريغ الصوت في tools/ambient/
+# (‎__pycache__‎ و‎.pyc‎ تُنتَج عند كل تشغيل، وليست أصولاً.)
+# متكرّرة عمداً مرة واحدة فقط: كانت مكتوبة مرتين بنفس النصّ، والتكرار في
+# ملف حرّاس يُضعف القراءة ولا يزيد الحماية (القاعدة تُطبَّق مرة واحدة).
+__pycache__/
+*.pyc
+
+# ملفات استماع مراجعة (أداة make_preview.py) — لا تُشحن مع التطبيق
+#
+# **و`previews_real` و`previews_deliver` و`previews_rejected` معها.** هذه
+# نواتج استماع بشري لا أصول تطبيق: مجلد `assets/audio/` هو ما يُشحن، وهذه
+# تحته في `tools/` أصلاً فلا تُحزَّم — لكنها تُلوّث `git status` بعدد كبير من
+# ملفات WAV غايتها أن تُسمع مرة ثم تُنسى. وإبقاؤها يعني أن كل استماع يترك
+# أثراً في المستودع بلا سبب.
+#
+# **القاعدة العملية:** في `tools/goalball/` تُودَع **السكربتات** (`.py`) فقط،
+# لأنها قابلة لإعادة التشغيل ومصدر الحقيقة. أما `.wav`/`.mp3` المولّدة فهي
+# نواتج وسيطة (~٢١ ميجابايت) تُعاد بالتشغيل ولا قيمة لها في المستودع.
+# والمرشّح لكل مجلد جديد: `find tools/goalball/<dir> -name "*.py"` إن عاد صفراً
+# فالمجلد نواتج لا أداة ⇒ يُضاف هنا.
+tools/goalball/preview/
+tools/goalball/previews_real/
+tools/goalball/previews_deliver/
+tools/goalball/previews_rejected/
+tools/goalball/coming/
+tools/goalball/coming2/
+tools/goalball/coming3/
+tools/goalball/composite/
+tools/goalball/dose/
+tools/goalball/from_generic/
+tools/goalball/from_heavy/
+tools/goalball/generated/
+tools/goalball/previews_throw/
+
+# ============================================================================
+# أدوات التشخيص (`.audit/`) — تُودَع **الأدوات** لا **بيانات اللاعبين**.
+# ============================================================================
+#
+# **لماذا هذا الفصل:** `.audit/users.json` يحوي ٣٣ حساباً حقيقياً ببريدهم
+# الإلكتروني واسمهم ومعرّفهم. المستودع مرفوع إلى GitHub، فأي `git add .` عابر
+# يجعل هذه البيانات جزءاً من **التاريخ** — ولا تُحذف منه لاحقاً إلا بإعادة
+# كتابة التاريخ كاملاً. أما السكربتات فقيمتها عالية: تعيد إنتاج الفحص في أي وقت.
+#
+# **القاعدة العملية:** في `.audit/` تُودَع `.py` و`.sh` و`.rules` فقط.
+# كل مخرجات التشغيل (`.json` · `.log` · `.txt`) تبقى محلية بلا استثناء.
+.audit/*.json
+.audit/*.log
+.audit/*.txt
+.audit/output/
+.audit/captures/
+
+# ============================================================================
+# إضافات المرحلة صفر (2026-12-22): حرّاس كانت ناقصة عند إنشاء خط الأساس النظيف
+# من نسخة Drive. كل بند هنا يقابل نفايات مولّدة/محلية وُجدت فعليًا في النسخة.
+# ============================================================================
+.firebase/
+.gradle/
+android/.gradle/
+ios/Flutter/ephemeral/
+ios/Pods/
+.flutter-plugins-dependencies
+android/local.properties
+.DS_Store
+Thumbs.db
+*.tmp
+**/failures/*.png
+tools/_temp_*.png
+*.p12
+*.pfx
+id_rsa*
+**/service_account*.json
+**/service_account_key.pem
+# استثناء وحيد موثّق: حساب خدمة وهمي مولّد للاختبار فقط (مشروع fake)،
+# تعتمد عليه اختبارات التكامل. أي حساب خدمة حقيقي يبقى محجوبًا بالقاعدة أعلاه.
+!agora_token_worker/test/integration/fixtures/service_account.json
+!agora_token_worker/test/integration/fixtures/service_account_key.pem

@@ -1,0 +1,92 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# GamePlanet CI — فحوص مستمرة عند كل push و pull_request
+#
+# يفحص:
+#   1. Flutter: pub get → analyze → test
+#   2. Worker: npm ci → npm run test:worker
+#   3. حراس الجودة: l10n key collisions + version consistency
+# ─────────────────────────────────────────────────────────────────────────────
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+# إلغاء تشغيلات سابقة لنفس الفرع لتوفير الوقت.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter-tests:
+    name: Flutter analyze & test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze lib and test
+        run: flutter analyze lib test
+
+      - name: Run Flutter tests
+        run: flutter test
+
+  worker-tests:
+    name: Worker tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: agora_token_worker
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: agora_token_worker/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Worker tests
+        run: npm run test:worker
+
+  quality-guards:
+    name: Quality guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check l10n key collisions
+        run: node tool/check_l10n_key_collisions.mjs --baseline=tool/l10n_collision_baseline.json
+
+      - name: Check version consistency
+        run: dart run tool/check_version_consistency.dart

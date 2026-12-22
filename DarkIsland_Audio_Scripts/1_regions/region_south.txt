@@ -1,0 +1,13 @@
+=== Audio Generation Script: region_south ===
+
+[العربية / Arabic]
+المنطقة الجنوبية
+
+[الإنجليزية / English]
+South Region
+
+[الفرنسية / French]
+Région Sud
+
+[الإسبانية / Spanish]
+Región Sur

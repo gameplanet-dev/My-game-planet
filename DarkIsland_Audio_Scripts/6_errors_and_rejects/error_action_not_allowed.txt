@@ -1,0 +1,13 @@
+=== Audio Generation Script: error_action_not_allowed ===
+
+[العربية / Arabic]
+هذا الفعل غير متاح لك الآن
+
+[الإنجليزية / English]
+This action is not available right now
+
+[الفرنسية / French]
+Cette action n'est pas disponible pour le moment
+
+[الإسبانية / Spanish]
+Esta acción no está disponible ahora mismo

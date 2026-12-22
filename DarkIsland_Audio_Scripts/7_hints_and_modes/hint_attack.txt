@@ -1,0 +1,13 @@
+=== Audio Generation Script: hint_attack ===
+
+[العربية / Arabic]
+للهجوم
+
+[الإنجليزية / English]
+To attack
+
+[الفرنسية / French]
+Pour attaquer
+
+[الإسبانية / Spanish]
+Para atacar

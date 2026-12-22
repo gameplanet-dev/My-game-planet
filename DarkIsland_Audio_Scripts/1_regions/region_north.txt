@@ -1,0 +1,13 @@
+=== Audio Generation Script: region_north ===
+
+[العربية / Arabic]
+المنطقة الشمالية
+
+[الإنجليزية / English]
+North Region
+
+[الفرنسية / French]
+Région Nord
+
+[الإسبانية / Spanish]
+Región Norte

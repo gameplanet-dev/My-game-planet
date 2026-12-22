@@ -1,0 +1,13 @@
+=== Audio Generation Script: end_runners_win ===
+
+[العربية / Arabic]
+انتهت اللعبة، فاز الهاربون
+
+[الإنجليزية / English]
+Game over, Runners win
+
+[الفرنسية / French]
+Fin du jeu, les fuyards gagnent
+
+[الإسبانية / Spanish]
+Fin del juego, los fugitivos ganan

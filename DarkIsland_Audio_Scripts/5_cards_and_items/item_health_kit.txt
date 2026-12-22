@@ -1,0 +1,13 @@
+=== Audio Generation Script: item_health_kit ===
+
+[العربية / Arabic]
+حقيبة إسعاف وشفاء
+
+[الإنجليزية / English]
+Healing medkit
+
+[الفرنسية / French]
+Trousse de soins
+
+[الإسبانية / Spanish]
+Botiquín de curación

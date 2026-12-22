@@ -1,0 +1,116 @@
+{
+  "id": "clash-of-geniuses",
+  "importedAt": "2026-10-02T13:52:10.563Z",
+  "mode": "update",
+  "nextSteps": [
+    "dart format lib/src/features/games/imported",
+    "flutter analyze",
+    "flutter test",
+    "cd agora_token_worker && npm run test:imported-games",
+    "أكمل قائمة check_before_deploy.ar.md ثم راجع التغييرات وانفذ npx wrangler deploy يدوياً."
+  ],
+  "qualityGate": {
+    "accessibility": {
+      "requiredLocales": [
+        "ar",
+        "en",
+        "fr",
+        "es"
+      ],
+      "requiresSemantics": true,
+      "staticSemanticsCheck": "passed"
+    },
+    "implementation": {
+      "clientTransportCheck": "passed",
+      "placeholderCheck": "passed",
+      "staticIntegrationCheck": "passed",
+      "testsShapeCheck": "passed",
+      "workerAuthorityCheck": "passed",
+      "workerAuthorizationCheck": "passed"
+    },
+    "protocol": {
+      "clientToServer": [
+        "join",
+        "start_game",
+        "submit_answer",
+        "pause_game",
+        "resume_game",
+        "stop_game",
+        "add_bot",
+        "remove_bot",
+        "replace_player",
+        "remove_player"
+      ],
+      "requiredScenarios": [
+        "member_can_join",
+        "non_member_is_rejected",
+        "unauthenticated_is_rejected",
+        "client_supplied_owner_id_is_ignored",
+        "empty_member_list_does_not_grant_ownership",
+        "owner_can_start_match",
+        "non_owner_cannot_start_match",
+        "legal_answer_submitted",
+        "illegal_answer_rejected",
+        "correct_answer_keeps_survival_score",
+        "wrong_answer_costs_one_survival_point",
+        "reaching_zero_eliminates_player_and_broadcasts_event",
+        "round_timeout_evaluates_answers",
+        "round_is_not_evaluated_twice",
+        "disconnected_player_does_not_stall_the_round",
+        "owner_can_pause_and_resume",
+        "answers_are_rejected_while_paused",
+        "resume_rearms_round_alarm_with_remaining_time",
+        "pause_flag_is_cleared_when_match_starts_or_stops",
+        "match_finishes_with_winner",
+        "tie_has_no_winner",
+        "owner_can_replace_player",
+        "replacement_inherits_authoritative_state",
+        "replacement_inherits_eliminated_flag",
+        "replacement_rejects_spectator_or_active_member",
+        "replacement_rejects_unsafe_transition",
+        "replacement_rejected_while_round_result_is_revealed",
+        "bot_can_be_added_and_makes_move",
+        "bots_are_locked_while_match_is_running",
+        "owner_can_start_languages_category_with_target_language",
+        "owner_can_restart_match_while_in_progress_and_switch_category",
+        "option_shuffle_is_a_fair_permutation",
+        "question_bank_is_usable",
+        "owner_can_remove_member_and_round_resolves_without_them",
+        "removing_a_member_broadcasts_player_removed",
+        "non_owner_cannot_remove_another_member",
+        "member_can_remove_itself",
+        "removing_a_member_without_id_is_rejected",
+        "removing_a_non_player_is_silent",
+        "removing_the_last_player_returns_match_to_waiting",
+        "removing_a_member_leaves_the_sole_survivor_as_winner"
+      ],
+      "serverToClient": [
+        "snapshot",
+        "game_started",
+        "game_stopped",
+        "new_round",
+        "answer_submitted",
+        "round_result",
+        "player_eliminated",
+        "player_removed",
+        "game_paused",
+        "game_resumed",
+        "match_won",
+        "player_replaced",
+        "bot_added",
+        "bot_removed",
+        "error"
+      ]
+    },
+    "requiredManualChecks": [
+      "two_accounts",
+      "talkback",
+      "legal_and_illegal_moves",
+      "connection_loss_and_restore"
+    ]
+  },
+  "roomType": "clashOfGeniuses",
+  "workerBinding": "CLASH_OF_GENIUSES_MATCH",
+  "workerClass": "ClashOfGeniusesMatchObject",
+  "workerRoute": "/v1/clash-of-geniuses"
+}

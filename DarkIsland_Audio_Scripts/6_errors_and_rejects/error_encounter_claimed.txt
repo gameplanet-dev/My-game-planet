@@ -1,0 +1,13 @@
+=== Audio Generation Script: error_encounter_claimed ===
+
+[العربية / Arabic]
+المواجهة محجوزة لهارب آخر
+
+[الإنجليزية / English]
+Encounter is claimed by another runner
+
+[الفرنسية / French]
+L'affrontement est réservé à un autre fuyard
+
+[الإسبانية / Spanish]
+El enfrentamiento está reservado por otro fugitivo

@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_game_paused ===
+
+[العربية / Arabic]
+تم إيقاف اللعبة مؤقتاً من قِبل المالك
+
+[الإنجليزية / English]
+Game paused by the host
+
+[الفرنسية / French]
+Jeu mis en pause par l'hôte
+
+[الإسبانية / Spanish]
+Juego pausado por el anfitrión

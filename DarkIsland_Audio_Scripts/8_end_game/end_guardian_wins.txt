@@ -1,0 +1,13 @@
+=== Audio Generation Script: end_guardian_wins ===
+
+[العربية / Arabic]
+انتهت اللعبة، فاز الحارس
+
+[الإنجليزية / English]
+Game over, Guardian wins
+
+[الفرنسية / French]
+Fin du jeu, le gardien gagne
+
+[الإسبانية / Spanish]
+Fin del juego, el guardián gana

@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_runner_arrived ===
+
+[العربية / Arabic]
+لقد وصلت إلى الجزيرة، يرجى النزول من الطائرة فوراً
+
+[الإنجليزية / English]
+You have reached the island, please land immediately
+
+[الفرنسية / French]
+Vous avez atteint l'île, atterrissez immédiatement
+
+[الإسبانية / Spanish]
+Has llegado a la isla, por favor aterriza de inmediato

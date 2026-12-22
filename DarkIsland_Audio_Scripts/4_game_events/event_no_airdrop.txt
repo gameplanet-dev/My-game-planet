@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_no_airdrop ===
+
+[العربية / Arabic]
+لا يوجد صندوق إمداد في منطقتك
+
+[الإنجليزية / English]
+No airdrop in your region
+
+[الفرنسية / French]
+Aucun largage dans votre région
+
+[الإسبانية / Spanish]
+No hay suministro en tu región

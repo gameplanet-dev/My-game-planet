@@ -1,0 +1,13 @@
+=== Audio Generation Script: region_unknown ===
+
+[العربية / Arabic]
+منطقة غير معروفة
+
+[الإنجليزية / English]
+Unknown Region
+
+[الفرنسية / French]
+Région Inconnue
+
+[الإسبانية / Spanish]
+Región Desconocida

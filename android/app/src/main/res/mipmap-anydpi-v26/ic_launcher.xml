@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  الأيقونة التكيّفية — Android 8.0 (API 26) وما بعده.
+
+  **غاية هذا الملف:** أن يمنح النظام **طبقتين منفصلتين** بدل صورة مسطّحة
+  واحدة، فيقصّ هو من الطبقة الأمامية ما يشاء بلا أن يفقد الرسم شيئاً مهماً.
+  وقبله كان النظام يقصّ أيقونة PNG المسطّحة مباشرةً، فتُقطع حلقات الإشارة
+  في الشعار.
+
+  **العقد الذي يحترمه هذا الملف:**
+    • `background` لون صلب يملأ 108dp كاملة — لا يُقصّ لأنه لا تفاصيل فيه.
+    • `foreground` الرسم داخل دائرة قطرها 66dp موسّطة — وهي المنطقة الآمنة
+      التي يضمن Android عدم قصّها بأي قناع (دائري أو مربّع مُدوَّر أو غيره).
+  والمقاس الفعلي للطبقة الأمامية يُختار تلقائياً من `mipmap-*/` حسب كثافة
+  الشاشة (108dp@mdpi حتى 432dp@xxxhdpi) — ولهذا وُلِّدت بخمس كثافات.
+
+  **وهذا اسمه `mipmap-anydpi-v26` لا `mipmap-anydpi`:** اللاحقة `-v26`
+  تحصر استعماله في API 26+، فيتجاهله Android الأقدم ويستعمل `ic_launcher.png`
+  المسطّح بدلاً منه — وهو مُولَّد أيضاً في هذا المشروع ضماناً للتوافق.
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>

@@ -1,0 +1,13 @@
+=== Audio Generation Script: region_west ===
+
+[العربية / Arabic]
+المنطقة الغربية
+
+[الإنجليزية / English]
+West Region
+
+[الفرنسية / French]
+Région Ouest
+
+[الإسبانية / Spanish]
+Región Oeste

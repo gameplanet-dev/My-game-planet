@@ -1,0 +1,172 @@
+{
+  "audioProblems": [],
+  "audioReferenceProblems": [],
+  "commands": [
+    {
+      "command": "flutter analyze --no-pub",
+      "note": "",
+      "ok": true,
+      "output": "Analyzing GamePlanet_v12_full_structure...                      \nNo issues found! (ran in 25.6s)\n"
+    },
+    {
+      "command": "flutter test test/imported_games/domino",
+      "note": "",
+      "ok": true,
+      "output": "Resolving dependencies...\nDownloading packages...\n  _flutterfire_internals 1.3.77 (1.4.0 available)\n  cloud_firestore 6.10.0 (7.2.0 available)\n  cloud_firestore_platform_interface 8.0.7 (8.2.0 available)\n  cloud_firestore_web 5.7.3 (5.9.0 available)\n  code_assets 2.1.0 (2.2.0 available)\n  connectivity_plus 6.1.5 (7.3.2 available)\n  crypto 3.0.7 (3.0.8 available)\n  cupertino_icons 1.0.9 (2.0.0 available)\n  dbus 0.7.15 (0.8.1 available)\n  device_info_plus 13.2.0 (13.3.0 available)\n  firebase_auth 6.7.0 (7.1.0 available)\n  firebase_auth_platform_interface 9.1.0 (9.2.0 available)\n  firebase_auth_web 6.3.0 (6.4.0 available)\n  firebase_core 4.15.0 (5.2.0 available)\n  firebase_core_platform_interface 8.1.1 (8.2.0 available)\n  firebase_core_web 3.12.0 (4.2.0 available)\n  firebase_crashlytics 5.4.0 (6.1.0 available)\n  firebase_crashlytics_platform_interface 3.9.0 (3.10.0 available)\n  firebase_messaging 16.7.0 (17.1.0 available)\n  firebase_messaging_platform_interface 4.10.0 (4.12.0 available)\n  firebase_messaging_web 4.2.5 (4.4.0 available)\n  flutter_riverpod 3.4.3 (3.5.0 available)\n  go_router 17.5.0 (18.1.5 available)\n  google_sign_in_android 7.2.17 (7.2.20 available)\n  google_sign_in_ios 6.3.3 (6.4.0 available)\n  jni 1.0.3 (1.2.1 available)\n  jni_flutter 1.0.3 (1.1.0 available)\n  js 0.6.7 (0.7.2 available)\n  material_color_utilities 0.13.0 (0.13.1 available)\n  nm 0.5.0 (0.6.0 available)\n  objective_c 9.6.0 (9.6.4 available)\n  permission_handler 12.0.3 (13.0.2 available)\n  permission_handler_android 13.0.1 (14.1.1 available)\n  permission_handler_apple 9.6.1 (9.6.5 available)\n  permission_handler_platform_interface 4.4.1 (4.5.0 available)\n  permission_handler_windows 0.2.2 (0.2.6 available)\n  petitparser 7.0.2 (7.3.0 available)\n  record 7.1.1 (7.2.0 available)\n  record_android 2.2.0 (2.3.0 available)\n  record_linux 2.1.1 (2.2.0 available)\n  record_platform_interface 2.1.0 (2.2.0 available)\n  record_web 2.1.3 (2.2.0 available)\n  record_windows 2.3.0 (2.4.0 available)\n  riverpod 3.4.3 (3.5.0 available)\n  shared_preferences 2.5.5 (2.5.6 available)\n  shared_preferences_android 2.4.28 (2.5.5 available)\n  shared_preferences_foundation 2.5.7 (2.6.2 available)\n  synchronized 3.4.2 (3.6.1+1 available)\n  test_api 0.7.12 (0.7.15 available)\n  url_launcher 6.3.2 (6.3.3 available)\n  url_launcher_android 6.3.33 (6.3.35 available)\n  url_launcher_windows 3.1.6 (3.1.7 available)\n  vm_service 15.3.0 (15.4.0 available)\n  web 1.1.1 (1.1.2 available)\n  xml 7.0.1 (7.2.0 available)\nGot dependencies!\n55 packages have newer versions incompatible with dependency constraints.\nTry `flutter pub outdated` for more information.\n00:00 +0: loading C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/domino/game_panel_test.dart\n00:00 +0: مسك القطع الطرفان المتساويان يعطيان جهتين — والخادم يرفض بلا جهة\n00:00 +1: مسك القطع الطاولة الفارغة لا تقبل شيئاً — لا تُفترض جهة\n00:00 +2: مسك القطع قيمة الطرف بعد اللعب هي الرقم الآخر من القطعة\n00:00 +3: مسك القطع مجموع نقاط اليد هو مجموع عيون القطع\n00:00 +4: مسك القطع قراءة القطعة من JSON ترفض الشكل الناقص بلا استثناء\n00:00 +5: إعدادات البدء الافتراضي ١٠٠ نقطة مع احتساب الجولة المقفلة وبلا وضع ثلاثي\n00:00 +6: إعدادات البدء المدى المسموح ٥..١٠٠٠ مطابق لحدّي الخادم\n00:00 +7: إعدادات البدء الوضع الثلاثي وطريقة البداية يصلان في الحمولة\n00:00 +8: لوحة الدومينو حالة الانتظار لا تعرض قطعاً ولا طاولة\n00:00 +9: لوحة الدومينو القطع تُعرض كأزرار بأرقامها، والنقاط أرقام لا زخرفة\n00:00 +10: لوحة الدومينو نقرة على قطعة تُبلّغ بالقطعة نفسها\n00:01 +11: لوحة الدومينو وسم القطعة عقدة واحدة تحمل الاسم والتلميح والفعل\n00:01 +12: لوحة الدومينو طرفا الطاولة يُقرآن في وسم واحد\n00:01 +13: لوحة الدومينو نتيجة المباراة النهائية تُعرض ككتلة واحدة\n00:01 +14: لوحة الدومينو نتيجة الجولة تبقى معروضة أثناء الجولة التالية\n00:01 +15: لوحة الدومينو الانتظار لا يمحو نتيجةً محفوظة\n00:01 +16: اللوحة الحقيقية تُبنى وتُعلن منطقتها بلا اتصال\n00:01 +17: عقود المصدر (setUpAll)\n00:01 +17: عقود المصدر صوت بدء اللعبة المشترك يُشغَّل على game_started لا صوت خاص\n00:01 +18: عقود المصدر المتفرّج لا يرسل حركة: البوابة قبل كل إرسال\n00:01 +19: عقود المصدر النقاط النهائية من حدث match_won لا من لقطة سابقة\n00:01 +20: عقود المصدر نتيجة الجولة تُحفظ وتُعرض بالنصّ نفسه الذي يُنطق\n00:01 +21: عقود المصدر الرفض يشرح ويقرأ الطاولة في السطر نفسه\n00:01 +22: عقود المصدر «لم تبدأ المباراة» تُقال في موضع واحد يفرّق المنتهية\n00:01 +23: عقود المصدر نتيجة المباراة مقترنة بالهوية لا متتالية\n00:01 +24: عقود المصدر كل نافذة منبثقة تمنع الحاجز القابل للرفض\n00:01 +25: عقود المصدر إعدادات البدء تُرسل إلى الخادم ولا تُغيّر الحالة محلياً\n00:01 +26: عقود المصدر الوضع الثلاثي لا يُفعَّل إلا بثلاثة مشاركين\n00:01 +27: عقود المصدر معاملات الإعلان تقبل قيم الأحداث غير النصّية\n00:01 +28: عقود المصدر اللوحة لا تنشئ غلاف غرفة ولا ميكروفوناً بديلاً\n00:01 +29: عقود المصدر (tearDownAll)\n00:01 +29: All tests passed!\n"
+    },
+    {
+      "command": "node --check agora_token_worker/src/imported_games/domino/match.js",
+      "note": "",
+      "ok": true,
+      "output": ""
+    },
+    {
+      "command": "node --check agora_token_worker/src/imported_games/domino/route.js",
+      "note": "",
+      "ok": true,
+      "output": ""
+    },
+    {
+      "command": "npm run test:imported-games -- --id domino",
+      "note": "",
+      "ok": true,
+      "output": "\n> test:imported-games\n> node tool/run_imported_game_tests.mjs --id domino\n\nTAP version 13\n# Subtest: buildTileSet يعطي ٢٨ قطعة دومينو قياسية\nok 1 - buildTileSet يعطي ٢٨ قطعة دومينو قياسية\n  ---\n  duration_ms: 2.6007\n  type: 'test'\n  ...\n# Subtest: dealRound يوزّع ٧ لاثنين و٩ لثلاثة مع قطعة بداية على الطاولة\nok 2 - dealRound يوزّع ٧ لاثنين و٩ لثلاثة مع قطعة بداية على الطاولة\n  ---\n  duration_ms: 0.6269\n  type: 'test'\n  ...\n# Subtest: dealRound لا يكرّر قطعة بين الأيدي والمخزون\nok 3 - dealRound لا يكرّر قطعة بين الأيدي والمخزون\n  ---\n  duration_ms: 0.2045\n  type: 'test'\n  ...\n# Subtest: normalizeStartSettings يرفض هدفاً خارج ٥..١٠٠٠ بلا تصحيح صامت\nok 4 - normalizeStartSettings يرفض هدفاً خارج ٥..١٠٠٠ بلا تصحيح صامت\n  ---\n  duration_ms: 0.1889\n  type: 'test'\n  ...\n# Subtest: normalizeStartSettings يجبر البداية ٠-٠ في غرفة الاثنين\nok 5 - normalizeStartSettings يجبر البداية ٠-٠ في غرفة الاثنين\n  ---\n  duration_ms: 0.1853\n  type: 'test'\n  ...\n# Subtest: blockedWinner يختار أقل النقاط ثم أقل القطع\nok 6 - blockedWinner يختار أقل النقاط ثم أقل القطع\n  ---\n  duration_ms: 0.1905\n  type: 'test'\n  ...\n# Subtest: member_can_join\nok 7 - member_can_join\n  ---\n  duration_ms: 2.1348\n  type: 'test'\n  ...\n# Subtest: non_member_is_rejected\nok 8 - non_member_is_rejected\n  ---\n  duration_ms: 44.8743\n  type: 'test'\n  ...\n# Subtest: owner_can_start_game\nok 9 - owner_can_start_game\n  ---\n  duration_ms: 2.1287\n  type: 'test'\n  ...\n# Subtest: non_owner_start_is_rejected\nok 10 - non_owner_start_is_rejected\n  ---\n  duration_ms: 0.9418\n  type: 'test'\n  ...\n# Subtest: start_requires_two_players\nok 11 - start_requires_two_players\n  ---\n  duration_ms: 0.4815\n  type: 'test'\n  ...\n# Subtest: invalid_target_score_is_rejected\nok 12 - invalid_target_score_is_rejected\n  ---\n  duration_ms: 0.2841\n  type: 'test'\n  ...\n# Subtest: three_player_mode_deals_nine_tiles\nok 13 - three_player_mode_deals_nine_tiles\n  ---\n  duration_ms: 0.5751\n  type: 'test'\n  ...\n# Subtest: three_player_mode_required_when_three_players\nok 14 - three_player_mode_required_when_three_players\n  ---\n  duration_ms: 0.2288\n  type: 'test'\n  ...\n# Subtest: out_of_turn_move_is_rejected\nok 15 - out_of_turn_move_is_rejected\n  ---\n  duration_ms: 0.5675\n  type: 'test'\n  ...\n# Subtest: legal_move_changes_state\nok 16 - legal_move_changes_state\n  ---\n  duration_ms: 0.7155\n  type: 'test'\n  ...\n# Subtest: side_is_required_when_both_ends_match\nok 17 - side_is_required_when_both_ends_match\n  ---\n  duration_ms: 1.0779\n  type: 'test'\n  ...\n# Subtest: illegal_move_is_rejected\nok 18 - illegal_move_is_rejected\n  ---\n  duration_ms: 0.2892\n  type: 'test'\n  ...\n# Subtest: round_can_finish\nok 19 - round_can_finish\n  ---\n  duration_ms: 0.5214\n  type: 'test'\n  ...\n# Subtest: duplicate_move_is_rejected\nok 20 - duplicate_move_is_rejected\n  ---\n  duration_ms: 0.3476\n  type: 'test'\n  ...\n# Subtest: unknown_message_is_rejected\nok 21 - unknown_message_is_rejected\n  ---\n  duration_ms: 0.0945\n  type: 'test'\n  ...\n# Subtest: spectator_cannot_move\nok 22 - spectator_cannot_move\n  ---\n  duration_ms: 0.2269\n  type: 'test'\n  ...\n# Subtest: draw_rules_allow_drawing_when_blocked\nok 23 - draw_rules_allow_drawing_when_blocked\n  ---\n  duration_ms: 0.3838\n  type: 'test'\n  ...\n# Subtest: draw_without_draw_rules_is_rejected\nok 24 - draw_without_draw_rules_is_rejected\n  ---\n  duration_ms: 0.1981\n  type: 'test'\n  ...\n# Subtest: blocked_round_awards_lowest_hand\nok 25 - blocked_round_awards_lowest_hand\n  ---\n  duration_ms: 0.4374\n  type: 'test'\n  ...\n# Subtest: blocked_round_without_scoring_awards_nothing\nok 26 - blocked_round_without_scoring_awards_nothing\n  ---\n  duration_ms: 0.3594\n  type: 'test'\n  ...\n# Subtest: target_score_ends_match\nok 27 - target_score_ends_match\n  ---\n  duration_ms: 0.3659\n  type: 'test'\n  ...\n# Subtest: finished_result_survives_player_departure\nok 28 - finished_result_survives_player_departure\n  ---\n  duration_ms: 0.348\n  type: 'test'\n  ...\n# Subtest: dropSeat_ends_running_match_when_seats_run_out\nok 29 - dropSeat_ends_running_match_when_seats_run_out\n  ---\n  duration_ms: 0.1841\n  type: 'test'\n  ...\n# Subtest: bot_plays_its_turn\nok 30 - bot_plays_its_turn\n  ---\n  duration_ms: 0.2674\n  type: 'test'\n  ...\n# Subtest: snapshot_hand_is_personal\nok 31 - snapshot_hand_is_personal\n  ---\n  duration_ms: 0.2675\n  type: 'test'\n  ...\n# Subtest: game_manager_can_start_game\nok 32 - game_manager_can_start_game\n  ---\n  duration_ms: 0.1985\n  type: 'test'\n  ...\n# Subtest: owner_can_replace_player\nok 33 - owner_can_replace_player\n  ---\n  duration_ms: 0.4595\n  type: 'test'\n  ...\n# Subtest: replacement_inherits_authoritative_state\nok 34 - replacement_inherits_authoritative_state\n  ---\n  duration_ms: 0.311\n  type: 'test'\n  ...\n# Subtest: replacement_rejects_spectator_or_active_member\nok 35 - replacement_rejects_spectator_or_active_member\n  ---\n  duration_ms: 0.9712\n  type: 'test'\n  ...\n# Subtest: replacement_rejects_unsafe_transition\nok 36 - replacement_rejects_unsafe_transition\n  ---\n  duration_ms: 0.244\n  type: 'test'\n  ...\n1..36\n# tests 36\n# suites 0\n# pass 36\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 196.8691\n"
+    }
+  ],
+  "deployProblems": [],
+  "generatedAt": "2026-12-06T20:46:32.280Z",
+  "id": "domino",
+  "importMode": "update",
+  "manualChecks": [
+    "two_accounts",
+    "talkback",
+    "legal_and_illegal_moves",
+    "connection_loss_and_restore"
+  ],
+  "mode": "run",
+  "qualityGate": {
+    "accessibility": {
+      "requiredLocales": [
+        "ar",
+        "en",
+        "fr",
+        "es"
+      ],
+      "requiresSemantics": true,
+      "staticSemanticsCheck": "passed"
+    },
+    "implementation": {
+      "botsGameplayCheck": "passed",
+      "clientTransportCheck": "passed",
+      "placeholderCheck": "passed",
+      "staticIntegrationCheck": "passed",
+      "testsShapeCheck": "passed",
+      "workerAuthorityCheck": "passed",
+      "workerAuthorizationCheck": "passed"
+    },
+    "protocol": {
+      "clientToServer": [
+        "join",
+        "start_game",
+        "stop_game",
+        "pause_game",
+        "resume_game",
+        "add_bot",
+        "remove_bot",
+        "ban_bot",
+        "unban_bot",
+        "move",
+        "replace_player",
+        "remove_player",
+        "set_spectator",
+        "transfer_ownership"
+      ],
+      "requiredScenarios": [
+        "member_can_join",
+        "non_member_is_rejected",
+        "owner_can_start_game",
+        "game_manager_can_start_game",
+        "non_owner_start_is_rejected",
+        "start_requires_two_players",
+        "invalid_target_score_is_rejected",
+        "three_player_mode_deals_nine_tiles",
+        "three_player_mode_required_when_three_players",
+        "out_of_turn_move_is_rejected",
+        "legal_move_changes_state",
+        "side_is_required_when_both_ends_match",
+        "illegal_move_is_rejected",
+        "round_can_finish",
+        "duplicate_move_is_rejected",
+        "unknown_message_is_rejected",
+        "spectator_cannot_move",
+        "draw_rules_allow_drawing_when_blocked",
+        "draw_without_draw_rules_is_rejected",
+        "blocked_round_awards_lowest_hand",
+        "blocked_round_without_scoring_awards_nothing",
+        "target_score_ends_match",
+        "bot_plays_its_turn",
+        "snapshot_hand_is_personal",
+        "owner_can_replace_player",
+        "replacement_inherits_authoritative_state",
+        "replacement_rejects_spectator_or_active_member",
+        "replacement_rejects_unsafe_transition"
+      ],
+      "serverToClient": [
+        "snapshot",
+        "event",
+        "game_started",
+        "game_stopped",
+        "game_paused",
+        "game_resumed",
+        "bot_added",
+        "bot_removed",
+        "bot_room_banned",
+        "bot_room_unbanned",
+        "player_replaced",
+        "player_removed",
+        "ownership_transferred",
+        "error"
+      ]
+    },
+    "requiredManualChecks": [
+      "two_accounts",
+      "talkback",
+      "legal_and_illegal_moves",
+      "connection_loss_and_restore"
+    ]
+  },
+  "roomActions": {
+    "integrationHooks": [
+      "ensureConnection",
+      "events",
+      "announcementFor",
+      "liveStatus",
+      "isPlayingMatch",
+      "disposeForRoom",
+      "showGameHowToPlay",
+      "showGameStartGame",
+      "showGameAddBot",
+      "botParticipants",
+      "bannedBots",
+      "banBot",
+      "unbanBot",
+      "kickBot",
+      "handleMemberRemoved",
+      "handleVoluntaryLeave",
+      "setMemberSpectator",
+      "transferOwnership",
+      "stopGame",
+      "pauseGame",
+      "resumeGame",
+      "roomIcon",
+      "wrapControls"
+    ],
+    "path": "lib/src/features/games/imported/domino/room_actions.dart",
+    "requiredFunctions": [
+      "showGameHowToPlay",
+      "showGameStartGame",
+      "activePlayerIds",
+      "replacePlayer"
+    ]
+  }
+}

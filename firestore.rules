@@ -1,0 +1,1854 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && (
+        // مسار أساسي: حقل role في مستند المستخدم (يضبطه مسؤول موجود من شاشة الإدارة).
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.keys().hasAll(['role']) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+        // مسار تمهيدي (bootstrap): بريد المالكين الأساسي لتفادي مشكلة الدجاجة والبيضة،
+        // لأن ضبط role='admin' يتطلب مسؤولاً موجوداً أصلاً.
+        // لتقليله لاحقاً: اضبط role='admin' لهؤلاء الحسابات ثم احذف هذا الشرط وانشر القواعد.
+        // v9: البريد وحده لا يكفي — لا بدّ أن يكون موثَّقاً (`email_verified`)،
+        // وإلا فمن سجّل حساباً ببريد مالك دون إثبات ملكيته صار مشرفاً.
+        (request.auth.token.keys().hasAll(['email', 'email_verified']) &&
+          request.auth.token.email_verified == true &&
+          request.auth.token.email is string &&
+          request.auth.token.email.lower() in [
+            'oussammatouil@gmail.com',
+            'andersonwiliam280@gmail.com'
+          ])
+      );
+    }
+
+    function userDocument(userId) {
+      return get(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isRoomOwner(roomId) {
+      return signedIn() &&
+        get(/databases/$(database)/documents/rooms/$(roomId)).data.ownerId == request.auth.uid;
+    }
+
+    function isRoomGameManager(roomId) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/rooms/$(roomId)) &&
+        get(/databases/$(database)/documents/rooms/$(roomId)).data.keys().hasAll(['gameManagerId']) &&
+        get(/databases/$(database)/documents/rooms/$(roomId)).data.gameManagerId == request.auth.uid;
+    }
+
+    function isRoomMember(roomId) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid));
+    }
+
+    function isHumanRoomMember(roomId, userId) {
+      return exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(userId)) &&
+        (!get(/databases/$(database)/documents/rooms/$(roomId)/members/$(userId)).data.keys().hasAll(['isBot']) ||
+          get(/databases/$(database)/documents/rooms/$(roomId)/members/$(userId)).data.isBot == false);
+    }
+
+    function validMemberDocument(memberId) {
+      return request.resource.data.keys().hasOnly([
+          'userId', 'displayName', 'handle', 'role', 'isBot',
+          'isVoiceMutedByOwner', 'isTextBlocked', 'isGameListener',
+          'isGameListenerForcedByOwner', 'voiceConnectionStatus',
+          'roomConnectionStatus', 'joinedAt'
+        ]) &&
+        request.resource.data.userId == memberId &&
+        request.resource.data.displayName is string &&
+        request.resource.data.displayName.size() > 0 &&
+        request.resource.data.displayName.size() <= 100 &&
+        request.resource.data.handle is string &&
+        request.resource.data.handle.size() <= 100 &&
+        request.resource.data.role in ['owner', 'host', 'member', 'listener'] &&
+        request.resource.data.isBot == false &&
+        request.resource.data.isVoiceMutedByOwner is bool &&
+        request.resource.data.isTextBlocked is bool &&
+        request.resource.data.isGameListener is bool &&
+        request.resource.data.isGameListenerForcedByOwner is bool &&
+        request.resource.data.voiceConnectionStatus in ['disconnected', 'connected', 'connectionLost'] &&
+        request.resource.data.roomConnectionStatus in ['connected', 'connectionLost'] &&
+        request.resource.data.joinedAt is timestamp;
+    }
+
+    function validSelfRoomMember(roomId, memberId) {
+      let room = get(/databases/$(database)/documents/rooms/$(roomId)).data;
+      let profile = get(/databases/$(database)/documents/users/$(memberId)).data;
+      let statePath = /databases/$(database)/documents/rooms/$(roomId)/moderationStates/$(memberId);
+      let state = exists(statePath) ? get(statePath).data : {};
+      let currentPolicy = state.get('ownerId', '') == room.ownerId;
+      // **قائمة المتفرجين المفروضين انتقلت إلى `state/moderation`** (وثيقة
+      // يقرؤها الأعضاء فقط — انظر كتلة `match /state`). الغرف القديمة تحمل
+      // القائمة على وثيقة الغرفة نفسها، فالقاعدة تقرأ الموضع الجديد أولاً
+      // وتسقط على القديم حتى تُهاجَر كل الغرف.
+      let moderationPath = /databases/$(database)/documents/rooms/$(roomId)/state/moderation;
+      let forcedList = exists(moderationPath)
+        ? get(moderationPath).data.get('forcedSpectatorIds', [])
+        : room.get('forcedSpectatorIds', []);
+      let forced = memberId in forcedList;
+      return request.resource.data.role == 'member' &&
+        request.resource.data.displayName == profile.displayName &&
+        request.resource.data.handle == profile.get('handle', '') &&
+        request.resource.data.isVoiceMutedByOwner ==
+          (room.get('muteAllMembers', false) || (currentPolicy && state.get('isVoiceMutedByOwner', false))) &&
+        request.resource.data.isTextBlocked ==
+          (room.get('blockAllText', false) || (currentPolicy && state.get('isTextBlocked', false))) &&
+        request.resource.data.isGameListener == forced &&
+        request.resource.data.isGameListenerForcedByOwner == forced &&
+        request.resource.data.joinedAt == request.time;
+    }
+
+    function validKnockData(roomId, userId) {
+      let profile = get(/databases/$(database)/documents/users/$(userId)).data;
+      return request.resource.data.keys().hasOnly([
+          'requesterName', 'requesterHandle', 'requestedAt', 'respondedAt', 'status'
+        ]) &&
+        request.resource.data.requesterName == profile.displayName &&
+        request.resource.data.requesterHandle == profile.get('handle', '') &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.requestedAt == request.time;
+    }
+
+    function validKnockAnnouncement(roomId) {
+      let event = request.resource.data.lastModerationEvent;
+      let path = /databases/$(database)/documents/rooms/$(roomId)/joinRequests/$(request.auth.uid);
+      let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return existsAfter(path) &&
+        (event.type == 'joinRequestWithdrawn' || event.memberDisplayName == profile.displayName) &&
+        (event.type == 'joinRequestKnocked'
+          ? (getAfter(path).data.status == 'pending' &&
+              getAfter(path).data.requestedAt == request.time &&
+              (!exists(path) || get(path).data.requestedAt <= request.time - duration.value(10, 's')))
+          : (exists(path) && get(path).data.status == 'pending' &&
+              getAfter(path).data.status == 'cancelled'));
+    }
+
+    function isPublicRoom(roomId) {
+      return signedIn() &&
+        get(/databases/$(database)/documents/rooms/$(roomId)).data.privacy == 'public';
+    }
+
+    function isFriend(userId, friendId) {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(userId)/friends/$(friendId));
+    }
+
+    function friendshipDocumentId(firstUserId, secondUserId) {
+      return firstUserId < secondUserId
+        ? firstUserId + '__' + secondUserId
+        : secondUserId + '__' + firstUserId;
+    }
+
+    // **معرّف المحادثة مشتقّ من الطرفين، لا مدخل حر.** العميل يبنيه
+    // (`socialConversationId` في `social_repository.dart`) بترتيب المعرّفين
+    // أبجدياً وربطهما بـ`__`. تثبيت هذا الاشتقاق في القواعد هو ما يجعل
+    // «محادثة شخصين آخرين» عنواناً لا يستطيع ثالث الكتابة إليه: معرّف
+    // المحادثة الذي يملكه الطرفان لا يمكن أن يطابق اشتقاق طرفٍ واحد مع
+    // نفسه، ولا أن يدّعي كاتبٌ أن أحد الطرفين غير نفسه (`senderId` مثبّت
+    // على `request.auth.uid` في قاعدة إنشاء الرسالة).
+    function socialConversationDocumentId(firstUserId, secondUserId) {
+      return firstUserId < secondUserId
+        ? firstUserId + '__' + secondUserId
+        : secondUserId + '__' + firstUserId;
+    }
+
+    // v12: طرفا الصداقة. `requestedBy` و`requestedTo` اثنان مختلفان وكلاهما
+    // من `participants`. بلا هذا الشرط يستطيع أي حساب كتابة وثيقة صداقة يكون
+    // فيها هو `requestedTo` ونفسه `requestedBy` (أو تبديل الحقلين عند إعادة
+    // الطلب)، ثم «يقبل» طلباً لم يُرسل إليه أحد، فيُنشئ وثيقتَي
+    // `users/{uid}/friends` لنفسه ولضحيته — فيتجاوز خصوصية الرسائل
+    // «الأصدقاء فقط» وشرط الدعوة وخصوصية دخول الغرف.
+    function validFriendshipParties(d) {
+      return d.participants.size() == 2 &&
+        d.requestedBy in d.participants &&
+        d.requestedTo in d.participants &&
+        d.requestedBy != d.requestedTo;
+    }
+
+    function friendshipDocument(firstUserId, secondUserId) {
+      return /databases/$(database)/documents/friendships/$(friendshipDocumentId(firstUserId, secondUserId));
+    }
+
+    function friendshipAcceptedBefore(firstUserId, secondUserId) {
+      return exists(friendshipDocument(firstUserId, secondUserId)) &&
+        get(friendshipDocument(firstUserId, secondUserId)).data.status == 'accepted';
+    }
+
+    function friendshipAcceptedAfter(firstUserId, secondUserId) {
+      return existsAfter(friendshipDocument(firstUserId, secondUserId)) &&
+        getAfter(friendshipDocument(firstUserId, secondUserId)).data.status == 'accepted';
+    }
+
+    function roomAllowsJoin(roomId, userId) {
+      let ownerId = get(/databases/$(database)/documents/rooms/$(roomId)).data.ownerId;
+      let ownerProfile = userDocument(ownerId);
+      return userId == ownerId ||
+        !exists(/databases/$(database)/documents/users/$(ownerId)) ||
+        !ownerProfile.data.keys().hasAll(['roomJoinPrivacy']) ||
+        ownerProfile.data.roomJoinPrivacy != 'friendsOnly' ||
+        isFriend(ownerId, userId);
+    }
+
+    function canWriteMessage(roomId) {
+      let room = get(/databases/$(database)/documents/rooms/$(roomId)).data;
+      return isRoomMember(roomId) &&
+        (room.ownerId == request.auth.uid ||
+          ((!room.keys().hasAll(['blockAllText']) || room.blockAllText != true) &&
+           get(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)).data.isTextBlocked != true));
+    }
+
+    // `changed` يُحسب مرة واحدة في `isAllowedRoomUpdate` ويُمرَّر إلى كل
+    // حارس: حساب `diff` على وثيقة الغرفة الكبيرة هو أغلى تعبير في القاعدة،
+    // وتكراره في كل فرع كان يقرّب الطلب من سقف الألف تعبير في المحرّك.
+    function isSelfJoinOrLeaveCounterUpdate(roomId, changed) {
+      // **حالة العضوية قبل العملية وبعدها — لا يُستغنى عنهما.**
+      // كان الفحص يقرأ `existsAfter` وحده في الفرعين. والنتيجة ثغرتان:
+      //   • **المغادرة:** أي مستخدم غير عضو يكتب على وثيقة الغرفة، فيكون
+      //     `existsAfter` كاذباً، ويُقبل منه `memberCount == 0` — فيصفّر
+      //     العدّاد لغرفة مليئة، ثم يحذفها بـ`canDeleteRoom`.
+      //   • **الانضمام:** عضو حالي يزيد `memberCount` بلا حدّ، لأن الفرع لم
+      //     يسأل: هل كنتَ عضواً من قبل؟
+      // والسؤال «هل كان عضواً؟» لا يُجاب بـ`existsAfter`، بل بـ`exists`.
+      //
+      // **ولا `let` لهاتين القراءتين عمداً:** الربط في القواعد يُقيَّم دائماً
+      // ولو لم يُستعمل، فيدفع كل طلب — ولو كان تعديل موضوع أو كتم — ثمن
+      // قراءتين قبل أن يُرفض شكله. ووضعهما داخل الفروع يجعلهما تُقرأ فقط حين
+      // يكون الشكل صحيحاً فعلاً.
+      return signedIn() &&
+        // **`roomLogSeq` مُدرَج هنا لأن الانضمام والمغادرة يسجّلان حدثاً.**
+        // وهذا هو التبويب الافتراضي في السجل، فإسقاطه كان يُفشل الانضمام
+        // نفسه — لا السجل وحده — لأن الحدث يُكتب في معاملة العضوية نفسها.
+        //
+        // **وحقول الإشراف الثلاثة مُدرجة للحذف وحده** (انظر الفرع الثاني):
+        // المغادر قد يكون مدير المباريات أو مشارك صوت الهاتف، وبقاء المعرّف
+        // بعده يُقفل الغرفة على غائب. والسماح بها هنا مقترن بشرط ألّا تُكتب
+        // بقيمة — أي أن الطريق الوحيد هو الحذف، وفي فرع المغادرة وحده.
+        changed.hasOnly([
+          'memberCount', 'roomLogSeq', 'updatedAt',
+          'gameManagerId', 'phoneAudioSharerId', 'phoneAudioRequest'
+        ]) &&
+        (
+          !changed.hasAny(['roomLogSeq']) ||
+          (request.resource.data.roomLogSeq is int &&
+            request.resource.data.roomLogSeq >= 1)
+        ) &&
+        (
+          // ١. انضمام فعلي جديد: لم يكن عضواً وأصبح عضواً ⇒ +١ بالضبط.
+          //    **ولا حذف لحقول الإشراف هنا:** منعها في هذا الفرع هو ما يمنع
+          //    عضواً جديداً من أن يكتب `gameManagerId` = نفسه في صكّ انضمامه.
+          (
+            !exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)) &&
+            existsAfter(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)) &&
+            !changed.hasAny(['gameManagerId', 'phoneAudioSharerId', 'phoneAudioRequest']) &&
+            (
+              (resource.data.keys().hasAll(['memberCount']) && request.resource.data.memberCount == resource.data.memberCount + 1 &&
+                request.resource.data.memberCount <= 10) ||
+              (!resource.data.keys().hasAll(['memberCount']) && request.resource.data.memberCount == 1)
+            )
+          ) ||
+          // ٢. مغادرة فعلية: كان عضواً ولم يعد ⇒ −١ بالضبط، أو صفر إن كان
+          //    الأخير. وشرط `exists` هو ما يمنع الغريب من تصفير العدّاد.
+          //    **والحقول الثلاثة إن تغيّرت فلا تُغيَّر إلا بالحذف.**
+          (
+            exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)) &&
+            !existsAfter(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)) &&
+            (!changed.hasAny(['gameManagerId']) ||
+              !request.resource.data.keys().hasAll(['gameManagerId'])) &&
+            (!changed.hasAny(['phoneAudioSharerId']) ||
+              !request.resource.data.keys().hasAll(['phoneAudioSharerId'])) &&
+            (!changed.hasAny(['phoneAudioRequest']) ||
+              !request.resource.data.keys().hasAll(['phoneAudioRequest'])) &&
+            (
+              !changed.hasAny(['memberCount']) ||
+              (resource.data.keys().hasAll(['memberCount']) &&
+                request.resource.data.memberCount == (resource.data.memberCount > 1 ? resource.data.memberCount - 1 : 0))
+            )
+          ) ||
+          // ٣. عضو حاضر يسجّل حدث اتصاله في السجل دون أن يمسّ العدّاد.
+          //    **وهذا الفرع كان غائباً فعطّل `appendRoomLogEvents` على كل
+          //    الأعضاء غير المالكين:** الحدث يُكتب في معاملة تحدّث `roomLogSeq`
+          //    و`updatedAt` وحدهما، فلم يكن أي فرع يقبله ⇒ `permission-denied`
+          //    صامت على `memberConnectionLost` و`memberConnectionRestored`.
+          (
+            exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)) &&
+            existsAfter(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)) &&
+            !changed.hasAny(['memberCount']) &&
+            !changed.hasAny(['gameManagerId', 'phoneAudioSharerId', 'phoneAudioRequest']) &&
+            changed.hasAny(['roomLogSeq'])
+          )
+        );
+    }
+
+    // ── حالة الإشراف: `rooms/{roomId}/state/moderation` ─────────────────
+    // `lastModerationEvent` و`forcedSpectatorIds` كانا على وثيقة الغرفة
+    // التي يقرؤها **كل مستخدم سجّل دخوله** (`allow read: if signedIn()`):
+    // فيرى الغريب من طُرد ومن فُرض عليه التفرج في كل غرفة يعرف معرّفها.
+    // انتقلا إلى وثيقة يقرؤها الأعضاء فقط. والكتابة ثلاثية كما كانت: المالك
+    // لكل حدث، ومدير المباريات للمتفرج وحده، والداقّ لإعلانه وحده.
+    //
+    // **وفي v7 لا يكتب العميل الحقلين على وثيقة الغرفة أصلاً** — إصدار v7
+    // يُشحن مع قواعد v7 معاً (آلية التحديث الإجباري في التطبيق تغلق نافذة
+    // الاختلاط)، فلا مسار كتابة قديم يبقى مفتوحاً.
+
+    // الإنشاء: مع إنشاء الغرفة نفسها (معاملة واحدة)، أو أول كتابة إشرافية
+    // في غرفة قديمة سبقت v7. المالك وحده، والغرفة يجب أن توجد بنهاية
+    // المعاملة ويكون هو مالكها.
+    function isSafeModerationStateCreate(roomId) {
+      let roomPath = /databases/$(database)/documents/rooms/$(roomId);
+      return signedIn() &&
+        (
+          // إنشاء الغرفة (وثيقة الحالة تولد معها في المعاملة نفسها).
+          (existsAfter(roomPath) &&
+            getAfter(roomPath).data.ownerId == request.auth.uid) ||
+          // غرفة قائمة سبقت v7: أول كتابة إشرافية لمالكها — وقد تكون
+          // نقلَ ملكية، فيصير `getAfter` باسم المالك الجديد بينما الكاتب
+          // هو القديم. القراءة قبل المعاملة تُثبت أنه المالك الحالي.
+          (exists(roomPath) &&
+            get(roomPath).data.ownerId == request.auth.uid)
+        ) &&
+        request.resource.data.keys().hasOnly([
+          'lastModerationEvent', 'forcedSpectatorIds', 'updatedAt'
+        ]) &&
+        (!request.resource.data.keys().hasAll(['forcedSpectatorIds']) ||
+          (request.resource.data.forcedSpectatorIds is list &&
+            request.resource.data.forcedSpectatorIds.size() <= 500)) &&
+        (!request.resource.data.keys().hasAll(['lastModerationEvent']) ||
+          validModerationEventMap(request.resource.data.lastModerationEvent)) &&
+        (!request.resource.data.keys().hasAll(['updatedAt']) ||
+          request.resource.data.updatedAt is timestamp);
+    }
+
+    function isSafeModerationStateOwnerUpdate(roomId, changed) {
+      return (isRoomOwner(roomId) || isAdmin()) &&
+        changed.hasOnly(['lastModerationEvent', 'forcedSpectatorIds', 'updatedAt']) &&
+        (!changed.hasAny(['forcedSpectatorIds']) ||
+          (request.resource.data.forcedSpectatorIds is list &&
+            request.resource.data.forcedSpectatorIds.size() <= 500)) &&
+        validModerationEventChange(changed);
+    }
+
+    // **مدير المباريات يدير اللعبة لا الغرفة** — وهنا النسخة الخاصة بوثيقة
+    // الحالة: لا المالك في قائمة المتفرجين، ولا نوع خارج نوعَي المتفرج،
+    // ولا استهداف للمالك في الحدث. القرائات مؤجَّلة إلى الآخر.
+    function isSafeModerationStateGameManagerUpdate(roomId, changed) {
+      let room = get(/databases/$(database)/documents/rooms/$(roomId)).data;
+      return isRoomGameManager(roomId) &&
+        changed.hasOnly(['forcedSpectatorIds', 'lastModerationEvent', 'updatedAt']) &&
+        (!changed.hasAny(['forcedSpectatorIds']) ||
+          (request.resource.data.forcedSpectatorIds is list &&
+            request.resource.data.forcedSpectatorIds.size() <= 500 &&
+            !(room.ownerId in request.resource.data.forcedSpectatorIds))) &&
+        validModerationEventChange(changed) &&
+        (!changed.hasAny(['lastModerationEvent']) ||
+          (request.resource.data.lastModerationEvent.type in ['spectatorEnabled', 'spectatorDisabled'] &&
+            request.resource.data.lastModerationEvent.memberId != room.ownerId));
+    }
+
+    // **الدقّ يكتبه الداقّ لا المالك** — نسخة وثيقة الحالة. الشروط نفسها
+    // التي كانت على وثيقة الغرفة: غرفة استئذان خاصة، ونوعا الدقّ والسحب
+    // فقط، والحدث باسم صاحبه، والمحظور والمحجوب لا يُعلنان. والشروط
+    // المحلية أولاً والقراءات الشبكية في الآخر.
+    function isSafeKnockStateUpdate(roomId, changed) {
+      let event = request.resource.data.lastModerationEvent;
+      let room = get(/databases/$(database)/documents/rooms/$(roomId)).data;
+      return signedIn() &&
+        room.privacy == 'private' &&
+        (!room.keys().hasAll(['accessMode']) || room.accessMode == 'knock') &&
+        changed.hasOnly(['lastModerationEvent', 'updatedAt']) &&
+        changed.hasAny(['lastModerationEvent']) &&
+        validModerationEventMap(event) &&
+        event.type in ['joinRequestKnocked', 'joinRequestWithdrawn'] &&
+        event.memberId == request.auth.uid &&
+        validKnockAnnouncement(roomId) &&
+        // الدقّ يحمل اسماً يُعلَن، والسحب لا يحمل اسماً بطبيعته (يُكتب فارغاً).
+        (event.type != 'joinRequestKnocked' || event.memberDisplayName.size() > 0) &&
+        !isBannedFromRoom(roomId, request.auth.uid) &&
+        !isBlockedByRoomOwner(roomId, request.auth.uid);
+    }
+
+    // **الدقّ على غرفة قديمة ينشئ الوثيقة أيضاً.** غرفة سبقت v7 لم يكتب
+    // مالكها وثيقة حالة بعد؛ فلو اقتصر الإنشاء على المالك لرفضت القواعد
+    // أول دقّ يصلها — أي كسر باب الاستئذان في كل غرفة قديمة حتى يكتب
+    // مالكها إجراءً إشرافياً. الشروط هي شروط تحديث الدقّ نفسها، على
+    // `request.resource` وحدها (لا `resource` في الإنشاء).
+    function isSafeModerationStateKnockCreate(roomId) {
+      let event = request.resource.data.lastModerationEvent;
+      let room = get(/databases/$(database)/documents/rooms/$(roomId)).data;
+      return signedIn() &&
+        room.privacy == 'private' &&
+        (!room.keys().hasAll(['accessMode']) || room.accessMode == 'knock') &&
+        request.resource.data.keys().hasOnly(['lastModerationEvent', 'updatedAt']) &&
+        validModerationEventMap(event) &&
+        event.type in ['joinRequestKnocked', 'joinRequestWithdrawn'] &&
+        event.memberId == request.auth.uid &&
+        validKnockAnnouncement(roomId) &&
+        (event.type != 'joinRequestKnocked' || event.memberDisplayName.size() > 0) &&
+        !isBannedFromRoom(roomId, request.auth.uid) &&
+        !isBlockedByRoomOwner(roomId, request.auth.uid);
+    }
+
+    // **ومدير المباريات كذلك:** أول قرار متفرج في غرفة قديمة لا يجوز أن
+    // ينتظر كتابة مالكية. الشروط هي شروط تحديثه نفسها على `request.resource`.
+    function isSafeModerationStateGameManagerCreate(roomId) {
+      let room = get(/databases/$(database)/documents/rooms/$(roomId)).data;
+      return isRoomGameManager(roomId) &&
+        request.resource.data.keys().hasOnly([
+          'forcedSpectatorIds', 'lastModerationEvent', 'updatedAt'
+        ]) &&
+        (!request.resource.data.keys().hasAll(['forcedSpectatorIds']) ||
+          (request.resource.data.forcedSpectatorIds is list &&
+            request.resource.data.forcedSpectatorIds.size() <= 500 &&
+            !(room.ownerId in request.resource.data.forcedSpectatorIds))) &&
+        (!request.resource.data.keys().hasAll(['lastModerationEvent']) ||
+          (validModerationEventMap(request.resource.data.lastModerationEvent) &&
+            request.resource.data.lastModerationEvent.type in
+              ['spectatorEnabled', 'spectatorDisabled'] &&
+            request.resource.data.lastModerationEvent.memberId != room.ownerId)) &&
+        (!request.resource.data.keys().hasAll(['updatedAt']) ||
+          request.resource.data.updatedAt is timestamp);
+    }
+
+    // الموزّع الواحد: يحسب `diff` مرة ويمرّره للحراس الثلاثة.
+    function isSafeModerationStateUpdate(roomId) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return isSafeModerationStateOwnerUpdate(roomId, changed) ||
+        isSafeModerationStateGameManagerUpdate(roomId, changed) ||
+        isSafeKnockStateUpdate(roomId, changed);
+    }
+
+    // ── موزّع تحديث وثيقة الغرفة (إصلاح سقف الألف تعبير) ───────────────
+    // **المشكلة:** كل حارس كان يحسب `diff(وثيقة الغرفة)` من جديد — وهو
+    // أغلى تعبير في القاعدة — وكل فرع كان يُقيَّم على كل تحديث. ومحاكي
+    // القواعد أثبت بلوغ سقف «١٠٠٠ تعبير» في v6 على تحديثات مرفوضة.
+    // **والحل طبقتان:** `diff` يُحسب مرة هنا ويُمرَّر جاهزاً، وكل فرع
+    // يسبقه بوابة شكل حقول رخيصة لا تقرأ شيئاً — فالتحديث الذي لا يطابق
+    // شكل الفرع لا يدفع ثمن قراءاته أبداً. والبوابة أوسع من الحارس قليلاً
+    // بلا ضرر: التفصيل يبقى للحارس نفسه.
+    function isAllowedRoomUpdate(roomId) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return signedIn() &&
+        (
+          (
+            // صوت الهاتف أولاً: مجموعة حقوله أضيق، فيُرفض غيره بلا قراءات.
+            changed.hasOnly(['phoneAudioRequest', 'phoneAudioSharerId', 'updatedAt']) &&
+            changed.hasAny(['phoneAudioRequest', 'phoneAudioSharerId']) &&
+            isSafeMemberPhoneAudioUpdate(roomId, changed)
+          ) ||
+          (
+            changed.hasOnly([
+              'memberCount', 'roomLogSeq', 'updatedAt',
+              'gameManagerId', 'phoneAudioSharerId', 'phoneAudioRequest'
+            ]) &&
+            isSelfJoinOrLeaveCounterUpdate(roomId, changed)
+          ) ||
+          isSafeRoomOwnerUpdate(roomId, changed) ||
+          isAdmin()
+        );
+    }
+
+    function validCountryAndJoinedAt() {
+      return request.resource.data.country is string &&
+        request.resource.data.country.size() > 0 &&
+        request.resource.data.country.size() <= 50 &&
+        request.resource.data.joinedAt is timestamp;
+    }
+
+    function preservesOrInitializesJoinedAt() {
+      return
+        (!resource.data.keys().hasAll(['joinedAt']) &&
+          request.resource.data.joinedAt == request.time) ||
+        (resource.data.keys().hasAll(['joinedAt']) &&
+          request.resource.data.joinedAt == resource.data.joinedAt);
+    }
+
+    // **شكل حدث الإشراف — الموضع الوحيد الذي يُعرّفه.** القيد على
+    // **الأنواع والحجم والدلالة** لا على قائمة مفاتيح داخلية تنكسر بأول
+    // حقل يُضاف. `details` يكتبها العميل **دائماً** (`RoomModerationEvent
+    // .toData()` تُدرج المفتاح ولو فارغة) فنسمح بالخريطة ونحدّ حجمها فقط.
+    // **وعند إضافة كاتب جديد، أضف نوعه هنا** وإلا فشلت كتابته صامتةً
+    // (`permission-denied` لا يظهر في أي سجل خادمي). الأنواع أدناه هي كل
+    // ما يكتبه العميل فعلاً من `firestore_rooms_repository`. ونوعان لا
+    // يظهران عمداً لأنهما يُكتبان من العامل عبر Admin SDK الذي يتجاوز هذه
+    // القواعد أصلاً: `privacyMadePassword` (password_rooms.js) و
+    // `memberRemovedConnectionLost` (room_presence.js).
+    function validModerationEventMap(event) {
+      return event is map &&
+        event.keys()
+          .hasOnly(['id', 'type', 'memberId', 'memberDisplayName', 'details']) &&
+        event.id is string &&
+        event.id.size() > 0 &&
+        event.id.size() <= 200 &&
+        event.memberId is string &&
+        event.memberDisplayName is string &&
+        event.memberDisplayName.size() <= 100 &&
+        (!event.keys().hasAll(['details']) ||
+          (event.details is map && event.details.size() <= 8)) &&
+        event.type in [
+          'memberKicked',
+          'memberBanned',
+          'ownershipTransferred',
+          'gameManagerGranted',
+          'gameManagerRevoked',
+          'spectatorEnabled',
+          'spectatorDisabled',
+          'joinRequestKnocked',
+          'joinRequestWithdrawn',
+          'privacyMadePrivate',
+          'privacyMadePublic'
+        ];
+    }
+
+    // الحدث اختياري في التحديث: لا يُتحقق من شكله إلا إذا تغيّر فعلاً.
+    // `changed` يُمرَّر من المتّصل حتى لا يُعاد حساب `diff` في كل حارس
+    // (سقف الألف تعبير في محرّك القواعد — انظر `isAllowedRoomUpdate`).
+    function validModerationEventChange(changed) {
+      return !changed.hasAny(['lastModerationEvent']) ||
+        validModerationEventMap(request.resource.data.lastModerationEvent);
+    }
+
+    // ── سجل الغرفة: قيد النوع والحجم والدلالة ───────────────────────────
+    // نفس مبدأ `validModerationEvent` أعلاه: القيد على **الأنواع والحجم
+    // والدلالة** لا على قائمة أسماء مبهمة.
+    //
+    // **والأنواع مذكورة صراحةً** — وهذا هو الموضع الوحيد الذي نُسمّي فيه
+    // الأنواع: لو تُركت حرّة لاستطاع عضو أن يزوّر «طُرد فلان» في السجل، وهو
+    // أسوأ من غياب السجل. **فعند إضافة حدث جديد، أضف نوعه هنا** وإلا رُفض
+    // حدثه صامتاً. والقائمة الحالية هي كل ما يكتبه العميل فعلاً.
+    //
+    // **و`occurredAt` طابع زمني لا نصّ** — وهذه كانت العلة التي أعمت
+    // الميزة كلها بلا أثر: العميل يكتب
+    // `occurredAt.toUtc().toIso8601String()` وهي صيغة RFC3339، **والمحرّك
+    // يفسّرها `timestamp` لا `string`**. فشرط `is string` كان كاذباً على
+    // **كل** حدث ⇒ رُفض السجل كله في الإنتاج رفضاً صامتاً (لا
+    // `permission-denied` في أي سجل خادمي)، والسجل يظهر فارغاً أبداً.
+    // **والقياس بالحجم لا يصلح هنا أصلاً:** `timestamp.size()` تُنتج
+    // «Function not found» — أي **خطأً** لا `false` — فالقيد بالحجم على حقل
+    // زمني وهمٌ لا حارس. ولذلك نُثبت النوع ولا نقيسه.
+    function validRoomLogEvent(roomId) {
+      return request.resource.data.keys().hasOnly([
+          'seq', 'type', 'actorId', 'actorName', 'targetId', 'targetName',
+          'occurredAt', 'details'
+        ]) &&
+        request.resource.data.seq is int &&
+        request.resource.data.seq >= 1 &&
+        request.resource.data.type in [
+          'memberJoined',
+          'memberLeft',
+          'memberKicked',
+          'memberBanned',
+          'memberUnbanned',
+          'memberVoiceMuted',
+          'memberVoiceUnmuted',
+          'memberTextBlocked',
+          'memberTextUnblocked',
+          'memberConnectionLost',
+          'memberConnectionRestored',
+          'ownershipTransferred',
+          'privacyMadePublic',
+          'privacyMadePrivate',
+          'privacyMadePassword'
+        ] &&
+        request.resource.data.actorId is string &&
+        request.resource.data.actorId.size() <= 128 &&
+        request.resource.data.actorName is string &&
+        request.resource.data.actorName.size() <= 100 &&
+        request.resource.data.targetId is string &&
+        request.resource.data.targetId.size() <= 128 &&
+        request.resource.data.targetName is string &&
+        request.resource.data.targetName.size() <= 100 &&
+        (
+          (request.resource.data.occurredAt is timestamp &&
+            request.resource.data.occurredAt is int == false) ||
+          (request.resource.data.occurredAt is string &&
+            request.resource.data.occurredAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*'))
+        ) &&
+        // ── من يكتب ماذا في السجل ─────────────────────────────────────────
+        // **السجل مرجع للثقة، فكاتبه جزء من صحّته.** القيد السابق كان يخصّ
+        // حدثَي الاتصال وحدهما، فبقي كل حدث آخر مفتوحاً لكل عضو: يستطيع عضو
+        // عادي أن يكتب «طُرد فلان» أو «حُظر فلان» أو «نُقلت الملكية» بنداء
+        // واحد، فيصير السجل أداة تشويه بدل أداة توثيق — وهو أسوأ من غيابه.
+        //
+        // والقسمة بحسب **من يملك الفعل فعلاً**:
+        //   • الإشراف والخصوصية (طرد، حظر، كتم، نقل ملكية، تغيير خصوصية):
+        //     يكتبها المالك أو المشرف وحدهما، لأنها أفعال سلطة لا أفعال ذات.
+        //   • الدخول والخروج وحالة الاتصال: يكتبها العضو عن **نفسه** فقط —
+        //     `actorId` هو المتصل، و`targetId` إمّا فارغ أو هو نفسه. وهذا
+        //     يمنع انتحال حدث عضو آخر، ويُبقي الأحداث الذاتية تعمل بلا مالك.
+        (
+          (isRoomOwner(roomId) || isAdmin()) ||
+          (
+            request.resource.data.type in [
+              'memberJoined',
+              'memberLeft',
+              'memberConnectionLost',
+              'memberConnectionRestored'
+            ] &&
+            request.resource.data.actorId == request.auth.uid &&
+            (request.resource.data.targetId == '' ||
+              request.resource.data.targetId == request.auth.uid)
+          )
+        ) &&
+        // التفاصيل خريطة حرّة محدودة الحجم — نفس منطق `details` في حدث
+        // الإشراف: القيمة تُقرأ للعرض فقط ولا توجّه أي قرار.
+        request.resource.data.details is map &&
+        request.resource.data.details.size() <= 8;
+    }
+
+    function isSafeRoomOwnerUpdate(roomId, changed) {
+      return (isRoomOwner(roomId) || isAdmin()) &&
+        changed.hasOnly([
+          'name',
+          'ownerId',
+          'ownerDisplayName',
+          'privacy',
+          'requiresKnock',
+          'accessMode',
+          'topic',
+          'memberCount',
+          'muteAllMembers',
+          'blockAllText',
+          'isGameActive',
+          'updatedAt',
+          // **`lastModerationEvent` و`forcedSpectatorIds` لم يعودا هنا:**
+          // انتقلا إلى `rooms/{id}/state/moderation` التي يقرؤها الأعضاء
+          // فقط، فلا يطّلع عليهما كل مستخدم سجّل دخوله. انظر كتلة
+          // `match /state` أدناه.
+          'gameManagerId',
+          'phoneAudioSharerId',
+          'phoneAudioRequest',
+          // **عدّاد سجل الغرفة.** يكتبه أي عضو في معاملته الإشرافية (طرد،
+          // حظر، كتم، مغادرة، انضمام) ليشتقّ منه رقم تسلسل الحدث. وإسقاطه من
+          // هنا كان يُسقط **كل حدث سجل** بلا استثناء: تُرفض المعاملة كلها فيفشل
+          // الطرد نفسه، لا السجل وحده.
+          'roomLogSeq'
+        ]) &&
+        (!changed.hasAny(['roomLogSeq']) ||
+          (request.resource.data.roomLogSeq is int &&
+            request.resource.data.roomLogSeq >= 1)) &&
+        (!changed.hasAny(['name']) || (request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60)) &&
+        request.resource.data.ownerId is string &&
+        request.resource.data.ownerDisplayName is string &&
+        request.resource.data.topic is string &&
+        request.resource.data.topic.size() <= 30 &&
+        request.resource.data.privacy in ['public', 'private'] &&
+        (!request.resource.data.keys().hasAll(['accessMode']) ||
+          !resource.data.keys().hasAll(['accessMode']) ||
+          request.resource.data.accessMode == resource.data.accessMode ||
+          request.resource.data.accessMode == 'knock') &&
+        request.resource.data.requiresKnock ==
+          (request.resource.data.privacy == 'private' &&
+            request.resource.data.get('accessMode', 'knock') == 'knock') &&
+        request.resource.data.memberCount is int &&
+        request.resource.data.memberCount >= 0 &&
+        (!changed.hasAny(['muteAllMembers']) || request.resource.data.muteAllMembers is bool) &&
+        (!changed.hasAny(['blockAllText']) || request.resource.data.blockAllText is bool) &&
+        (!changed.hasAny(['isGameActive']) || request.resource.data.isGameActive is bool) &&
+        (
+          !changed.hasAny(['memberCount']) ||
+          (resource.data.keys().hasAll(['memberCount']) && (
+            request.resource.data.memberCount == resource.data.memberCount + 1 ||
+            request.resource.data.memberCount == resource.data.memberCount - 1
+          )) ||
+          (!resource.data.keys().hasAll(['memberCount']) && request.resource.data.memberCount >= 0)
+        ) &&
+        (
+          !changed.hasAny(['ownerId']) ||
+          isHumanRoomMember(roomId, request.resource.data.ownerId)
+        ) &&
+        (!changed.hasAny(['role']) ||
+          request.resource.data.role in ['owner', 'host', 'member', 'listener']) &&
+        (!changed.hasAny(['isVoiceMutedByOwner']) ||
+          request.resource.data.isVoiceMutedByOwner is bool) &&
+        (!changed.hasAny(['isTextBlocked']) ||
+          request.resource.data.isTextBlocked is bool) &&
+        (!changed.hasAny(['isGameListener']) ||
+          request.resource.data.isGameListener is bool) &&
+        (!changed.hasAny(['isGameListenerForcedByOwner']) ||
+          request.resource.data.isGameListenerForcedByOwner is bool) &&
+        (!changed.hasAny(['gameManagerId']) ||
+          !('gameManagerId' in request.resource.data) ||
+          (request.resource.data.gameManagerId is string &&
+            isHumanRoomMember(roomId, request.resource.data.gameManagerId))) &&
+        (!changed.hasAny(['phoneAudioSharerId']) ||
+          !('phoneAudioSharerId' in request.resource.data) ||
+          request.resource.data.phoneAudioSharerId is string) &&
+        (!changed.hasAny(['phoneAudioRequest']) ||
+          !('phoneAudioRequest' in request.resource.data) ||
+          request.resource.data.phoneAudioRequest is map);
+    }
+
+    // ── صوت الهاتف: ما يكتبه **العضو** لا المالك ─────────────────────────
+    // `requestPhoneAudioSharing` و`revokePhoneAudioSharing` في
+    // `firestore_rooms_repository` يكتبهما العضو العادي، لكن الحقلين
+    // (`phoneAudioRequest` و`phoneAudioSharerId`) كانا مقصورين على
+    // `isSafeRoomOwnerUpdate` ⇒ كل طلب مشاركة من عضو يُردّ
+    // `permission-denied` صامتاً، والميزة لا تعمل لغير المالك أبداً.
+    //
+    // والقيد هنا بالحقول والاتجاه، لا بالثقة: العضو يطلب **لنفسه** فقط
+    // (`userId == request.auth.uid`)، والاسم محدود الطول، ولا يستطيع منح
+    // نفسه المشاركة — بل يوقف مشاركته الممنوحة له، والمنح يبقى للمالك.
+    function isSafeMemberPhoneAudioUpdate(roomId, changed) {
+      return isRoomMember(roomId) &&
+        (
+          // ١. عضو يطلب مشاركة صوت هاتفه أو يسحب طلبه.
+          (
+            changed.hasOnly(['phoneAudioRequest', 'updatedAt']) &&
+            (
+              !request.resource.data.keys().hasAll(['phoneAudioRequest']) ||
+              (request.resource.data.phoneAudioRequest is map &&
+                request.resource.data.phoneAudioRequest.keys().hasOnly(['userId', 'displayName', 'requestedAt']) &&
+                request.resource.data.phoneAudioRequest.userId == request.auth.uid &&
+                request.resource.data.phoneAudioRequest.displayName is string &&
+                request.resource.data.phoneAudioRequest.displayName.size() <= 100)
+            )
+          ) ||
+          // ٢. العضو المصرّح له بمشاركة الصوت يوقف مشاركته بنفسه.
+          (
+            resource.data.keys().hasAll(['phoneAudioSharerId']) &&
+            resource.data.phoneAudioSharerId == request.auth.uid &&
+            changed.hasOnly(['phoneAudioSharerId', 'phoneAudioRequest', 'updatedAt']) &&
+            !request.resource.data.keys().hasAll(['phoneAudioSharerId'])
+          )
+        );
+    }
+
+    // ملاحظة توثيقية: فرع مدير المباريات الخاص بوثيقة الغرفة حُذف في v7 —
+    // `forcedSpectatorIds` و`lastModerationEvent` انتقلا إلى وثيقة الحالة
+    // (`isSafeModerationStateGameManagerUpdate` أعلاه)، ولم يبقَ لمدير
+    // المباريات ما يكتبه على وثيقة الغرفة نفسها.
+
+    // تحديث وثيقة المحادثة من طرفيها. **القائمة هنا هي ما يكتبه العميل
+    // فعلاً** (`sendDirectMessage` · `sendVoiceMessage` في `social_repository`)،
+    // ونقصان مفتاح منها يعني رفضاً **صامتاً** لكل رسالة:
+    //   * `recentMessages` كانت ناقصة ⇒ **كل رسالة نصية بعد الأولى تُرفض**،
+    //     لأن الأولى إنشاء (وقاعدة الإنشاء بلا قائمة) وما بعدها تحديث.
+    //     والرسالة الصوتية لا تكتبها ⇒ تعمل. (مُثبت بمحرّك القواعد.)
+    //   * ولا نكتفي بإضافة الاسم: نُقيّد **النوع والحجم** لا المفاتيح، لأن
+    //     قائمة مفاتيح داخلية تنكسر بأول حقل يُضاف (وهو ما سبّب عطل وثيقة
+    //     الغرفة). والقيد هنا: قائمة ≤ عنصرين، والعنصر **الجديد** (المؤشر ٠)
+    //     نصّه ≤ ٣٠٠ وختمه زمني — والعناصر القديمة تُترك كما هي فلا ينكسر
+    //     مخزون سابق.
+    function isSafeConversationUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'lastMessage', 'updatedAt', 'unreadFor', 'profiles', 'participants',
+          'recentMessages'
+        ]) &&
+        (!request.resource.data.keys().hasAll(['lastMessage']) || (request.resource.data.lastMessage is string && request.resource.data.lastMessage.size() <= 300)) &&
+        (!request.resource.data.keys().hasAll(['unreadFor']) || request.resource.data.unreadFor is map) &&
+        (!request.resource.data.keys().hasAll(['profiles']) || request.resource.data.profiles is map) &&
+        (!request.resource.data.keys().hasAll(['recentMessages']) ||
+          (request.resource.data.recentMessages is list &&
+            request.resource.data.recentMessages.size() <= 2 &&
+            (request.resource.data.recentMessages.size() == 0 ||
+              (request.resource.data.recentMessages[0] is map &&
+                request.resource.data.recentMessages[0].body is string &&
+                request.resource.data.recentMessages[0].body.size() <= 300 &&
+                request.resource.data.recentMessages[0].senderId is string &&
+                request.resource.data.recentMessages[0].sentAt is timestamp))));
+    }
+
+    /// **حظر ساري — والوجود وحده ليس حظراً.**
+    ///
+    /// `blockExpiresAt` يجعل الحظر مؤقتاً (ساعة، يوم، أسبوع)، والوثيقة تبقى
+    /// بعد انتهاء المدة حتى تُنظّفها دورة الكنس. فقراءة `exists` وحدها كانت
+    /// تجعل «حظر ساعة» حظراً دائماً: من انتهت مدته يبقى ممنوعاً من المراسلة
+    /// والدعوة والدخول إلى أن يُحذف المستند — وقد لا يُحذف أبداً إن فشل الكنس.
+    ///
+    /// وغياب الحقل يعني حظراً بلا حدّ زمني (السلوك القديم)، فيبقى سارياً.
+    function isActiveBlock(blockPath) {
+      return exists(blockPath) &&
+        (!get(blockPath).data.keys().hasAll(['blockExpiresAt']) ||
+          get(blockPath).data.blockExpiresAt > request.time);
+    }
+
+    function isBlockedByRoomOwner(roomId, userId) {
+      let ownerId = get(/databases/$(database)/documents/rooms/$(roomId)).data.ownerId;
+      return isActiveBlock(/databases/$(database)/documents/users/$(ownerId)/blockedUsers/$(userId)) ||
+        isActiveBlock(/databases/$(database)/documents/users/$(userId)/blockedUsers/$(ownerId));
+    }
+
+    function isBannedFromRoom(roomId, userId) {
+      return exists(/databases/$(database)/documents/rooms/$(roomId)/bannedMembers/$(userId));
+    }
+
+    function isGloballyBlocked(firstUserId, secondUserId) {
+      return isActiveBlock(/databases/$(database)/documents/users/$(firstUserId)/blockedUsers/$(secondUserId)) ||
+        isActiveBlock(/databases/$(database)/documents/users/$(secondUserId)/blockedUsers/$(firstUserId));
+    }
+
+    function canMessageRecipient(recipientId) {
+      // الحسابات التي سبقت إضافة إعداد الخصوصية تعامل كـ «الجميع» ولا تُرفض
+      // رسالتها الأولى بسبب حقل غير موجود. لا علاقة لذلك بحالة اتصال المستلم.
+      let recipientProfile = userDocument(recipientId);
+      return !exists(/databases/$(database)/documents/users/$(recipientId)) ||
+        !recipientProfile.data.keys().hasAll(['messagePrivacy']) ||
+        recipientProfile.data.messagePrivacy != 'friendsOnly' ||
+        isFriend(recipientId, request.auth.uid);
+    }
+
+    function canCallRecipient(calleeId) {
+      let calleeProfile = userDocument(calleeId);
+      return exists(/databases/$(database)/documents/users/$(calleeId)) &&
+        (
+          (calleeProfile.data.keys().hasAll(['callPrivacy']) &&
+            calleeProfile.data.callPrivacy == 'everyone') ||
+          ((!calleeProfile.data.keys().hasAll(['callPrivacy']) ||
+            calleeProfile.data.callPrivacy == 'friendsOnly') &&
+            isFriend(calleeId, request.auth.uid))
+        );
+    }
+
+    function isValidConversationParticipantList(participants) {
+      return participants.size() == 2 && request.auth.uid in participants &&
+        (
+          (request.auth.uid == participants[0] &&
+            canMessageRecipient(participants[1]) &&
+            !isGloballyBlocked(participants[0], participants[1])) ||
+          (request.auth.uid == participants[1] &&
+            canMessageRecipient(participants[0]) &&
+            !isGloballyBlocked(participants[0], participants[1]))
+        );
+    }
+
+    // **سجلّ تفرّد المعرّفات @handle.** معرّف الوثيقة هو المعرّف المطبَّع
+    // نفسه، فالتفرّد مفروض بنيوياً: لا يمكن أن توجد وثيقتان بالمعرّف نفسه.
+    // والعميل يحجز معرّفه هنا قبل كتابة ملفه (`_ensureHandleAvailable`)،
+    // بدل استعلام `where('handle' == …)` على `users` الذي كان يفرض إبقاء
+    // `list` مفتوحاً للجميع — وهو الثغرة التي أُغلقت أدناه.
+    //
+    // **والقراءة `get` فقط بلا `list`:** معرفة «هل هذا المعرّف محجوز؟»
+    // مشروعة لكل مسجّل (هي جوهر الفحص)، وسرد السجل كله ليس كذلك.
+    // والحقلان فقط: `uid` المالك و`updatedAt` — لا نسخة ثانية من الملف هنا.
+    // v9: استعلام المشرف على كل الوثائق الخاصة (`collectionGroup('private')`)
+    // لعرض البريد في مركز الإدارة. للمشرف وحده، وللقراءة فقط.
+    match /{path=**}/private/{docId} {
+      allow list: if isAdmin();
+    }
+
+    match /handles/{handleId} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() &&
+        handleId.size() >= 1 &&
+        handleId.size() <= 64 &&
+        request.resource.data.keys().hasOnly(['uid', 'updatedAt']) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.updatedAt == request.time;
+      // التحديث لتجديد الختم فقط، والمالك وحده — نقل الملكية يمرّ بحذف
+      // القديم وإنشاء الجديد في معاملة العميل، لا بتعديل وثيقة الغير.
+      allow update: if signedIn() &&
+        resource.data.uid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt']) &&
+        request.resource.data.uid == resource.data.uid &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      // **القراءة مفصولة: `get` لكل مسجّل، و`list` للمشرف فقط.**
+      //
+      // كانت `allow read: if signedIn()` تسمح بالأمرين معاً، فأي حساب مسجّل
+      // — أو عميل مُعدَّل — يستطيع سحب **مجموعة المستخدمين كاملة**: البريد
+      // وتاريخ الميلاد وبصمة الجهاز والحضور والغرفة النشطة لكل لاعب. ونقاط
+      // الـWorker (`/v1/users/online` · `/v1/users/search`) تعرض بالفعل
+      // المجموعة الآمنة نفسها عبر Admin SDK، فلا حاجة للعميل إلى السرد الخام.
+      //
+      // **وما يحتاجه العميل فعلاً هو `get`:** وثيقته الذاتية، وملفات لاعبين
+      // أفراد (ملف صديق، ملف مالك غرفة أثناء معاملات الانضمام) — وثيقةً
+      // بوثيقة وبمعرّف معلوم. أما السرد فيقتصر على شاشة المسؤول
+      // (`watchAllUsers`). وفحص تفرّد المعرّف انتقل إلى مجموعة `handles`
+      // (أعلاه) حتى لا يحتاج حساب عادي إلى أي استعلام على `users`.
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      // **الإنشاء يفرض نفس قائمة الحقول، وهو إصلاح ثغرة لا تجميل.**
+      //
+      // كان هذا السطر شرطين فقط (`uid` و`joinedAt`)، بلا `hasOnly`. أي أن
+      // حساباً جديداً **قبل** أن تُنشأ وثيقته يستطيع أن يرسل `create` يحمل
+      // `role: 'admin'` مع `country` و`joinedAt` — فتقبله القواعد. وبمجرد
+      // كتابة الحقل يصير `isAdmin()` صحيحاً هنا، و`verifyFirebaseUser` في
+      // الـWorker يقرأ الحقل نفسه — أي مشرف كامل بطلب واحد.
+      //
+      // والقائمة هي **بالضبط** ما يكتبه `save` في `user_profile_repository`
+      // عند أول حفظ (وهو `set(..., merge: true)`، فيُنشئ الوثيقة إن لم توجد).
+      // و`role` و`isAdmin` و`isBanned` ليست منها عمداً: الأول يمرّ بمسار
+      // المسؤول في فرع التحديث، والآخران يكتبهما الخادم وحده (Admin SDK
+      // يتجاوز القواعد).
+      allow create: if signedIn() && request.auth.uid == userId &&
+        // v9: `email` و`birthDate` و`deviceFingerprint` **لم تعد تُكتب هنا**؛
+        // مكانها `users/{uid}/private/profile` (انظر `match /private`). وثيقة
+        // `users/{uid}` يقرؤها كل مسجّل، فلا يجوز أن تحمل بيانات خاصة.
+        request.resource.data.keys().hasOnly([
+          'displayName',
+          'handle',
+          'gender',
+          'bio',
+          'presence',
+          'presenceUpdatedAt',
+          'country',
+          'joinedAt',
+          'messagePrivacy',
+          'roomJoinPrivacy',
+          'callPrivacy',
+          'invisibleMode',
+          'showMessageTextInNotifications',
+          'activeRoomId',
+          'updatedAt'
+        ]) &&
+        (!request.resource.data.keys().hasAll(['callPrivacy']) ||
+          (request.resource.data.callPrivacy is string &&
+            request.resource.data.callPrivacy in ['everyone', 'friendsOnly', 'nobody'])) &&
+        validCountryAndJoinedAt() && request.resource.data.joinedAt == request.time;
+      allow update: if signedIn() && (
+        // **قائمة الحقول إلزامية هنا، وهي إصلاح ثغرة رفع صلاحية لا تجميل.**
+        // كان الباب بلا قائمة: يكفي أن يُكتب `role` على وثيقة المستخدم ليصير
+        // `isAdmin()` صحيحاً، فيُمنح صاحبه تعديل **أي** غرفة، وكتابة
+        // `/system/*`، وتغيير أدوار الآخرين. والحقول أدناه هي **بالضبط** ما
+        // يكتبه العميل على وثيقته الذاتية في `user_profile_repository`
+        // (`saveProfile` · `setPresence` · `ensureJoinedAt`) — لا أكثر.
+        // و`role` ليس منها عمداً: تغييره يمرّ بمسار المسؤول في الفرع التالي.
+        // عند إضافة حقل جديد للعميل، أضفه هنا وإلا فشلت كتابته صامتةً.
+        // v9: `email` و`birthDate` و`deviceFingerprint` أُخرجت من هذه القائمة
+        // عمداً (صارت في `private/profile`). والإصدارات الأقدم من 1.0.6 التي
+        // ما زالت تكتبها تُرفض كتابتها — ولهذا تُنشر القواعد **بعد** إصدار
+        // التطبيق مع التحديث الإجباري (انظر ملاحظة ترتيب النشر).
+        (request.auth.uid == userId &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'displayName',
+            'handle',
+            'gender',
+            'bio',
+            'presence',
+            'presenceUpdatedAt',
+            'country',
+            'joinedAt',
+            'messagePrivacy',
+            'roomJoinPrivacy',
+            'callPrivacy',
+            'invisibleMode',
+            'showMessageTextInNotifications',
+            // **`activeRoomId` يُضاف لأن العميل يمسحه عند التخفي.**
+            // كان الخادم وحده يكتبه (Admin SDK يتجاوز القواعد). ومن فعّل
+            // التخفي يحتاج مسحه فوراً من وثيقته، وإلا بقي «داخل غرفة كذا»
+            // مقروءاً في «المتصلون». والقيمة محدودة الطول كي لا تُستعمل
+            // حقلاً حرّاً — وهي بطبيعتها معرّف وثيقة.
+            'activeRoomId',
+            'updatedAt'
+          ]) &&
+          (!request.resource.data.keys().hasAll(['callPrivacy']) ||
+            (request.resource.data.callPrivacy is string &&
+              request.resource.data.callPrivacy in ['everyone', 'friendsOnly', 'nobody'])) &&
+          (!request.resource.data.keys().hasAll(['activeRoomId']) ||
+            (request.resource.data.activeRoomId is string &&
+              request.resource.data.activeRoomId.size() <= 128)) &&
+          validCountryAndJoinedAt() && preservesOrInitializesJoinedAt()) ||
+        (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']) &&
+          request.resource.data.role in ['admin', 'user'])
+      );
+      allow delete: if false;
+
+      // ── v9: البيانات الخاصة بالحساب ──────────────────────────────────────
+      // `users/{uid}` يقرؤها **كل مسجّل** (`allow get: if signedIn()`)، فكان
+      // البريد وتاريخ الميلاد وبصمة الجهاز مكشوفة لأي حساب يعرف المعرّف.
+      // الآن تعيش في `users/{uid}/private/profile`: يقرؤها صاحبها والمشرف
+      // وحدهما، ويكتبها صاحبها وحده بحقول مغلقة.
+      match /private/{docId} {
+        allow get: if signedIn() && (request.auth.uid == userId || isAdmin());
+        allow list: if isAdmin();
+        allow create, update: if signedIn() && request.auth.uid == userId &&
+          docId == 'profile' &&
+          request.resource.data.keys().hasOnly([
+            'email',
+            'deviceFingerprint',
+            'birthDate',
+            'updatedAt'
+          ]) &&
+          (!request.resource.data.keys().hasAll(['email']) ||
+            (request.resource.data.email is string &&
+              request.resource.data.email.size() <= 320)) &&
+          // بصمة الجهاز: نصّ محدود لا مفتاح فقط (يقرؤها الخادم لحظة الحظر).
+          (!request.resource.data.keys().hasAll(['deviceFingerprint']) ||
+            (request.resource.data.deviceFingerprint is string &&
+              request.resource.data.deviceFingerprint.size() > 0 &&
+              request.resource.data.deviceFingerprint.size() <= 100));
+        allow delete: if false;
+      }
+
+      match /friends/{friendId} {
+        // القائمة لا يقرأها إلا صاحبها؛ أما الصديق فيستطيع فحص وثيقته المحددة
+        // داخل معاملة الانضمام للتحقق من خصوصية غرفة المالك.
+        allow get: if signedIn() && (request.auth.uid == userId || request.auth.uid == friendId);
+        allow list: if signedIn() && request.auth.uid == userId;
+        allow create: if signedIn() &&
+          (request.auth.uid == userId || request.auth.uid == friendId) &&
+          request.resource.data.friendId == friendId &&
+          friendshipAcceptedAfter(userId, friendId);
+        allow delete: if signedIn() &&
+          (request.auth.uid == userId || request.auth.uid == friendId) &&
+          (
+            friendshipAcceptedBefore(userId, friendId) ||
+            !exists(/databases/$(database)/documents/users/$(userId)/friends/$(friendId))
+          );
+        allow update: if false;
+      }
+
+      match /blockedUsers/{blockedUserId} {
+        // يحتاج المنضم المحتمل إلى فحص وثيقة حظره الذاتية داخل معاملة join
+        // قبل أن توجد له عضوية في الغرفة. لا يستطيع قراءة وثائق حظر الآخرين
+        // أو سرد قائمة حظر المالك.
+        allow get: if signedIn() &&
+          (request.auth.uid == userId || request.auth.uid == blockedUserId);
+        allow list: if signedIn() && request.auth.uid == userId;
+        // **إنشاء الحظر يجري من الخادم وحده** (Worker الإشراف) عبر حساب
+        // الخدمة، فالكتابة العميلية هنا مسار قديم يبقى للتوافق ويُقيَّد بـ
+        // حقلَي المدّة:
+        //
+        // و**`blockExpiresAt` يُفحص بالمدى لا بالوجود:** حظر «أسبوع» بلحظة
+        // انتهاء بعد سنة هو حظر دائم متنكّر، وحظر بلحظة في الماضي حظر ميت
+        // من لحظته. فالمدى المسموح الآن إلى ٣٠ يوماً — وهو `kMaxBlockDays`
+        // في التطبيق و`MAX_BLOCK_DAYS` في الخادم.
+        //
+        // و**غياب الحقل مسموح وهو «الدائم»:** كل وثيقة كُتبت قبل هذه الميزة
+        // بلا حقل انتهاء تبقى صالحة، والغياب هو التمثيل الصحيح للدائم.
+        //
+        // **وترتيب الشروط ليس ذوقاً — هو ما يمنع خطأ تنفيذ:** القواعد
+        // تُقيَّم من اليسار، و`request.resource.data.blockDuration` على وثيقة
+        // بلا هذا المفتاح **يُخطئ** («Property blockDuration is undefined»)،
+        // و`blockExpiresAt` بنوع غير طابع زمني يُخطئ («int > timestamp» غير
+        // مدعومة). والخطأ في محرّك القواعد يُنفَّذ كرفض — فيبدو الضمان قائماً
+        // وهو لم يُقيَّم أصلاً. ولذلك: **وجود المفاتيح، ثم النوع، ثم المدى**،
+        // بهذا الترتيب. وهذا مُثبَت بحالات `NEGATIVE` في
+        // `tool/verify_firestore_rules.py` التي تفحص أن الرفض **منعٌ لا خطأ**.
+        //
+        // و**`hasAll` قبل النوع:** فحص `is string` على مفتاح غائب يعطي `false`
+        // بهدوء (وهذا مقبول)، لكن `in [...]` بعده لا يُقيَّم بلا مفتاح،
+        // والمقارنة الزمنية على قيمة ليست طابعاً تخطئ. فالتجميع داخل `&&` بلا
+        // `hasAll` أولاً كان يُنتج خطأً في الموضع الثالث.
+        allow create: if signedIn() &&
+          request.auth.uid == userId &&
+          blockedUserId != userId &&
+          request.resource.data.blockedUserId == blockedUserId &&
+          (
+            !request.resource.data.keys().hasAny(['blockExpiresAt']) ||
+            (
+              request.resource.data.keys().hasAll(['blockDuration']) &&
+              request.resource.data.blockDuration is string &&
+              request.resource.data.blockDuration in ['day', 'week', 'month'] &&
+              request.resource.data.blockExpiresAt is timestamp &&
+              request.resource.data.blockExpiresAt > request.time &&
+              request.resource.data.blockExpiresAt <= request.time + duration.value(30, 'd')
+            )
+          );
+        // **الحذف الحرّ هو ما يجعل الانتهاء ممكناً:** `isGloballyBlocked`
+        // تسأل `exists()` — أي «هل الوثيقة موجودة؟» — ولا تقرأ حقلاً، فلا
+        // تستطيع مقارنة `blockExpiresAt` بـ`request.time`. فما دامت الوثيقة
+        // موجودة فالحظر سارٍ في القواعد مهما كان تاريخها. والمِكنسة الخادمية
+        // تحذفها عند الانتهاء، وهذا هو ما يُلغي الحظر فعلاً.
+        allow delete: if signedIn() && request.auth.uid == userId;
+        allow update: if false;
+      }
+    }
+
+    match /friendships/{friendshipId} {
+      allow get: if signedIn() &&
+        (!exists(/databases/$(database)/documents/friendships/$(friendshipId)) ||
+          request.auth.uid in resource.data.participants);
+      allow list: if signedIn() && request.auth.uid in resource.data.participants;
+      allow create: if signedIn() &&
+        request.auth.uid == request.resource.data.requestedBy &&
+        request.resource.data.requestedTo in request.resource.data.participants &&
+        request.resource.data.participants.size() == 2 &&
+        validFriendshipParties(request.resource.data) &&
+        friendshipId == friendshipDocumentId(
+          request.resource.data.participants[0],
+          request.resource.data.participants[1]
+        ) &&
+        (
+          // v12: لا طلب صداقة بين طرفين بينهما حظر ساري في أي اتجاه (قرار
+          // المالك): المحظور لا يرسل للحاظر، والحظر المتبادل يمنع الطرفين.
+          (request.resource.data.status == 'pending' &&
+            !isGloballyBlocked(request.resource.data.requestedBy, request.resource.data.requestedTo)) ||
+          (request.resource.data.status == 'blocked' &&
+            request.resource.data.blockedBy == request.auth.uid)
+        );
+      allow update: if signedIn() && request.auth.uid in resource.data.participants &&
+        request.resource.data.participants == resource.data.participants &&
+        validFriendshipParties(request.resource.data) &&
+        (
+          (resource.data.status == 'pending' &&
+            request.auth.uid == resource.data.requestedTo &&
+            request.resource.data.status in ['accepted', 'rejected']) ||
+          (resource.data.status == 'pending' &&
+            request.auth.uid == resource.data.requestedBy &&
+            request.resource.data.status == 'rejected') ||
+          (resource.data.status == 'accepted' &&
+            request.resource.data.status == 'rejected') ||
+          (resource.data.status == 'rejected' &&
+            request.auth.uid == request.resource.data.requestedBy &&
+            request.resource.data.status == 'pending' &&
+            request.resource.data.requestedTo in request.resource.data.participants &&
+            request.resource.data.blockedBy == null &&
+            !isGloballyBlocked(request.resource.data.requestedBy, request.resource.data.requestedTo)) ||
+          // ── فرع الحظر: لا يمحو حظراً فرضه الطرف الآخر ──────────────
+          //
+          // **الثغرة التي يُغلقها الشرط الأخير:** كان الفرع يقبل من أي
+          // مشارك أن يكتب `status: 'blocked'` و`blockedBy` = نفسه، دون
+          // النظر إلى `resource.data.blockedBy`. فإذا حظر (ب) المستخدم (أ)
+          // استطاع (أ) أن يفعل خطوتين: يكتب `blockedBy: 'A'` فوق حظر (ب)
+          // — وهذا الفرع — ثم يكتب `status: 'rejected'` — وهو الفرع التالي
+          // الذي يقرأ `resource.data.blockedBy` وقد صار 'A'. فيفكّ الحظر
+          // عن نفسه ويصل إلى ملف (ب) الشخصي.
+          //
+          // والشرط يمنع الكتابة فقط إذا كانت الوثيقة محظورة **بيد غيره**.
+          // أما محظورة بيده فهو يملك رفع حظره (الفرع التالي)، وغير المحظورة
+          // لا شيء يمنعه — فالحظر المتبادل يبقى ممكناً عبر مسار الخادم.
+          (request.resource.data.status == 'blocked' &&
+            request.resource.data.blockedBy == request.auth.uid &&
+            (!resource.data.keys().hasAll(['blockedBy']) ||
+              resource.data.blockedBy == null ||
+              resource.data.blockedBy == request.auth.uid)) ||
+          // **وانتهاء الحظر المؤقت يُعيد الطلب إلى المسار.**
+          //
+          // كان الانتقال من `blocked` إلى `pending` ممنوعاً مهما انقضت
+          // المدة: الحظر المؤقت (ساعة، يوم، أسبوع) ينتهي في `blockExpiresAt`،
+          // لكن الوثيقة تبقى `blocked` فلا يستطيع أي طرف إعادة إرسال طلب
+          // صداقة — ولا حذف الوثيقة صلاحية يملكها أحد. فالنتيجة أن «حظر
+          // أسبوع» صار حظراً دائماً عملياً.
+          //
+          // والشروط تحصر المسار: الطرف الطالب هو نفسه `requestedBy`، والحالة
+          // صارت `pending`، و`blockedBy` صار فارغاً، والمدة انقضت فعلاً.
+          (resource.data.status == 'blocked' &&
+            resource.data.keys().hasAll(['blockExpiresAt']) &&
+            resource.data.blockExpiresAt <= request.time &&
+            request.auth.uid == request.resource.data.requestedBy &&
+            request.resource.data.status == 'pending' &&
+            request.resource.data.requestedTo in request.resource.data.participants &&
+            request.resource.data.blockedBy == null &&
+            !isGloballyBlocked(request.resource.data.requestedBy, request.resource.data.requestedTo)) ||
+          (resource.data.status == 'blocked' &&
+            resource.data.blockedBy == request.auth.uid &&
+            request.resource.data.status == 'rejected') ||
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['profiles']) &&
+            request.resource.data.profiles.diff(resource.data.profiles).affectedKeys().hasOnly([request.auth.uid]) &&
+            // **المفاتيح هنا هي بالضبط ما يزامنه `save` في `user_profile_repository`.**
+            // وكانت أربعة فقط، فبقي نصف الملف الشخصي (النبذة والدولة
+            // والخصوصية) متجمّداً عند لحظة إنشاء الصداقة. وأي مفتاح يكتبه
+            // العميل وغير مذكور هنا **يُسقط الدفعة كلها** — والاستثناء
+            // مُلتقَط في العميل، فيبدو الحفظ ناجحاً والنسخة لم تتغيّر.
+            request.resource.data.profiles[request.auth.uid]
+              .diff(resource.data.profiles[request.auth.uid])
+              .affectedKeys().hasOnly([
+                'presence',
+                'presenceUpdatedAt',
+                'activeRoomId',
+                'displayName',
+                'bio',
+                'country',
+                'messagePrivacy',
+                'roomJoinPrivacy',
+                'callPrivacy'
+              ]) &&
+            (!request.resource.data.profiles[request.auth.uid].keys().hasAll(['displayName']) ||
+              (request.resource.data.profiles[request.auth.uid].displayName is string &&
+               request.resource.data.profiles[request.auth.uid].displayName.size() > 0 &&
+               // ١٠٠ لا ٣٠: هذا هو حدّ `users.displayName` نفسه، وحدّ أدنى
+               // هنا يجعل حفظ اسم من ٤٠ حرفاً يفشل بصمت عند من له أصدقاء.
+               request.resource.data.profiles[request.auth.uid].displayName.size() <= 100)) &&
+            (!request.resource.data.profiles[request.auth.uid].keys().hasAll(['bio']) ||
+              (request.resource.data.profiles[request.auth.uid].bio is string &&
+               request.resource.data.profiles[request.auth.uid].bio.size() <= 500)) &&
+            (!request.resource.data.profiles[request.auth.uid].keys().hasAll(['country']) ||
+              (request.resource.data.profiles[request.auth.uid].country is string &&
+               request.resource.data.profiles[request.auth.uid].country.size() <= 50)) &&
+            (!request.resource.data.profiles[request.auth.uid].keys().hasAll(['messagePrivacy']) ||
+              (request.resource.data.profiles[request.auth.uid].messagePrivacy is string &&
+               request.resource.data.profiles[request.auth.uid].messagePrivacy in ['everyone', 'friendsOnly'])) &&
+            (!request.resource.data.profiles[request.auth.uid].keys().hasAll(['roomJoinPrivacy']) ||
+              (request.resource.data.profiles[request.auth.uid].roomJoinPrivacy is string &&
+               request.resource.data.profiles[request.auth.uid].roomJoinPrivacy in ['everyone', 'friendsOnly'])) &&
+            (!request.resource.data.profiles[request.auth.uid].keys().hasAll(['callPrivacy']) ||
+              (request.resource.data.profiles[request.auth.uid].callPrivacy is string &&
+               request.resource.data.profiles[request.auth.uid].callPrivacy in ['everyone', 'friendsOnly', 'nobody']))
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /conversations/{conversationId} {
+      // تسمح هذه الحالة للمعاملة بقراءة وثيقة المحادثة غير الموجودة بعد، ثم
+      // إنشائها مع الرسالة الأولى. أمّا المحادثة الموجودة فلا يقرؤها إلا طرفاها.
+      allow get: if signedIn() &&
+        (!exists(/databases/$(database)/documents/conversations/$(conversationId)) ||
+          (
+            request.auth.uid in resource.data.participants &&
+            (!resource.data.keys().hasAll(['closed']) || resource.data.closed != true) &&
+            !isGloballyBlocked(
+              resource.data.participants[0],
+              resource.data.participants[1]
+            )
+          ));
+      allow list: if signedIn() &&
+        request.auth.uid in resource.data.participants;
+      allow create: if signedIn() &&
+        isValidConversationParticipantList(request.resource.data.participants) &&
+        // **المعرّف يطابق الطرفين.** بلا هذا الشرط يستطيع أي مستخدم إنشاء
+        // وثيقة محادثة على المعرّف المشتقّ لشخصين آخرين (الاشتقاق علني
+        // وحتمي) وكتابة رسائل تظهر في محادثتهما الخاصة.
+        conversationId == socialConversationDocumentId(
+          request.resource.data.participants[0],
+          request.resource.data.participants[1]
+        );
+      allow update: if signedIn() &&
+        request.auth.uid in resource.data.participants &&
+        (!resource.data.keys().hasAll(['closed']) || resource.data.closed != true) &&
+        request.resource.data.participants.toSet() == resource.data.participants.toSet() &&
+        isSafeConversationUpdate();
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if signedIn() &&
+          (
+            (resource != null && (request.auth.uid == resource.data.senderId || request.auth.uid == resource.data.recipientId)) ||
+            (
+              exists(/databases/$(database)/documents/conversations/$(conversationId)) &&
+              request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participants
+            )
+          );
+        allow create: if signedIn() &&
+          request.auth.uid == request.resource.data.senderId &&
+          // **الحقن في محادثة الغير ممنوع بنيوياً.** معرّف المحادثة يجب أن
+          // يكون اشتقاق المُرسِل والمستلِم معاً؛ والمُرسِل مثبّت على
+          // `request.auth.uid` في السطر السابق. فلا يوجد معرّف محادثة
+          // لشخصين آخرين يجتاز هذا الشرط بمرسِل ثالث.
+          conversationId == socialConversationDocumentId(
+            request.resource.data.senderId,
+            request.resource.data.recipientId
+          ) &&
+          canMessageRecipient(request.resource.data.recipientId) &&
+          !isGloballyBlocked(request.resource.data.senderId, request.resource.data.recipientId) &&
+          request.resource.data.body is string &&
+          request.resource.data.body.size() > 0 &&
+          request.resource.data.body.size() <= 300;
+        // **إيصالات القراءة والاستلام يكتبها المستلم وحده.** كان المرسل
+        // يستطيع تعليم رسالته هو «مقروءة» — فيُظهر للطرف الآخر إيصال قراءة
+        // لم يفعله. والحقول الستة كلها إيصالات استلام: التسليم والقراءة
+        // والاستماع، وكلها تصدر من جهاز المستلم (`markMessageRead` و
+        // `markConversationDelivered` و`markVoiceMessageListened`).
+        allow update: if signedIn() &&
+          request.auth.uid == resource.data.recipientId &&
+          request.resource.data.senderId == resource.data.senderId &&
+          request.resource.data.recipientId == resource.data.recipientId &&
+          request.resource.data.body == resource.data.body &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'isDelivered', 'deliveredAt', 'isRead', 'readAt', 'isListened', 'listenedAt'
+          ]);
+        allow delete: if false;
+      }
+    }
+
+    match /invitations/{invitationId} {
+      allow get, list: if signedIn() &&
+        (request.auth.uid == resource.data.senderId || request.auth.uid == resource.data.recipientId);
+      allow create: if signedIn() &&
+        request.auth.uid == request.resource.data.senderId &&
+        request.resource.data.recipientId != request.auth.uid &&
+        isFriend(request.auth.uid, request.resource.data.recipientId) &&
+        isRoomMember(request.resource.data.roomId) &&
+        // **الدعوة امتياز المالك وحده — في القاعدة كما في الواجهة.**
+        // كان الشرط «عضو في الغرفة» فقط، فأي عضو يدعو أصدقاءه إلى غرفة
+        // استئذان أو غرفة رمز، ملتفّاً على الباب الذي اختاره المالك.
+        // والعامل يفرض الشرط نفسه في `acceptRoomInvitation`.
+        isRoomOwner(request.resource.data.roomId) &&
+        !exists(/databases/$(database)/documents/rooms/$(request.resource.data.roomId)/members/$(request.resource.data.recipientId)) &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.expiresAt > request.time &&
+        // هامش انحراف ساعة الجهاز (+٧ دقائق فوق مدة ٣ دقائق) حتى لا تُرفض
+        // دعوة المالك المشروعة بـpermission-denied إذا تقدمت ساعة الهاتف قليلاً.
+        request.resource.data.expiresAt <= request.time + duration.value(10, 'm');
+      allow update: if signedIn() &&
+        request.auth.uid == resource.data.recipientId &&
+        resource.data.status == 'pending' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        request.resource.data.status in ['accepted', 'rejected', 'expired'];
+      allow delete: if signedIn() &&
+        (request.auth.uid == resource.data.senderId || request.auth.uid == resource.data.recipientId) &&
+        resource.data.expiresAt <= request.time;
+    }
+
+    match /supportTickets/{ticketId} {
+      // **`reportUser` أُزيل نهائياً:** الإبلاغ عن مستخدم انتقل إلى الملف
+      // الشخصي، ودليله يُرفق من المحادثة. فمسارات الإنشاء الآن ثلاثة.
+      // والتذاكر القديمة من نوعه حُذفت، فلا حاجة إلى استثناء للقراءة.
+      allow create: if signedIn() &&
+        // **قائمة الحقول إلزامية — وهي إصلاح ثغرة لا تجميل.** كان الإنشاء
+        // بلا `hasOnly`: أي حساب مسجّل يستطيع حقن حقول زائدة في تذكرته،
+        // بما فيها `adminReply` و`status: 'resolved'` — فيصنع لنفسه «ردّ
+        // إدارة» مزيّفاً يظهر في شاشة التذكرة كأنه صادر عن المشرف. والقائمة
+        // هي **بالضبط** ما يكتبه `create` في `support_ticket_repository`.
+        // وغياب `adminReply` منها هو ما يمنع الردّ المزيّف عند الإنشاء؛ ردّ
+        // المشرف الحقيقي يمرّ بفرع `update` المقيّد بـ`isAdmin()`.
+        request.resource.data.keys().hasOnly([
+          'ownerId',
+          'type',
+          'subject',
+          'description',
+          'email',
+          'status',
+          'createdAt',
+          'updatedAt',
+          'evidenceIds',
+          'reportedUserId'
+        ]) &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.type in [
+          'suggestion', 'appProblem', 'accountProblem'
+        ] &&
+        request.resource.data.subject is string &&
+        // ── حدود التذكرة: ثلاثة أنظمة عدّ مختلفة، ورقم واحد يخدمها ────────
+        //
+        // **المشكلة كانت تناقضاً حقيقياً:** هنا 0..100 و5..2000، والخادم يطلب
+        // 1..80 و20..1500، والنموذج 1..80 و20..1500. فوصف من ١٠ أحرف كان يمرّ
+        // من القاعدة ويُحفظ، ثم يرفضه الخادم فلا يُرسل بريد — وتُحفظ تذكرة لا
+        // يعلم بها أحد.
+        //
+        // **والقياس قبل الكتابة:** ظننت أول الأمر أن `.size()` تعدّ بايتات
+        // UTF-8 (كما في قواعد Storage) فكتبت ٦٠٠٠ بايت. ثم قاس
+        // `tool/verify_firestore_rules.py` فعلياً: وصف من ٢١٠٠ حرف عربي
+        // (٦٣٠٠ بايتاً) **مرّ** من سقف ٦٠٠٠ ⇒ `.size()` في قواعد Firestore
+        // تعدّ **الحروف** لا البايتات، خلافاً لقواعد التخزين.
+        //
+        // **والسقف الآن ٤ أضعاف حدّ العميل (٦٠٠٠ مقابل ١٥٠٠) عن قصد:** الرمز
+        // التعبيري قد يُحسب حرفاً واحداً أو وحدتَي UTF-16 حسب المحرّك، ولا
+        // أريد أن يُرفض وصفٌ صالح كتبه المستخدم بسبب هذا الغموض. فالسقف هنا
+        // **مانع إغراق** لا مطابقة دقيقة — والمطابقة الدقيقة على الخادم
+        // (٣٠٠٠ وحدة UTF-16) وعلى النموذج (١٥٠٠ نقطة ترميز).
+        // وحالتان في المحقّق تُثبتان الطرفين: ١٥٠٠ حرف عربي و١٥٠٠ رمز تعبيري
+        // تمرّان، و٦١٠٠ حرف يُرفض.
+        request.resource.data.subject.size() >= 1 &&
+        request.resource.data.subject.size() <= 320 &&
+        request.resource.data.description is string &&
+        request.resource.data.description.size() >= 20 &&
+        request.resource.data.description.size() <= 6000 &&
+        request.resource.data.email is string &&
+        // **البريد مربوط برمز الهوية لا بما يدّعيه العميل.** كان الحقل
+        // يُقبل بأي قيمة نصية، فيكتب مستخدمٌ بريد غيره فيصل ردّ الدعم إلى
+        // الغير — أو يُزرع بريد تصيّد ليردّ عليه المشرف. والعميل أصلاً
+        // يرسل بريد الجلسة مُصغَّراً (`create_ticket_screen` يأخذه من
+        // `authController` لا من حقل حر)، فالربط لا يكسر مساراً مشروعاً.
+        request.auth.token.keys().hasAll(['email']) &&
+        request.auth.token.email is string &&
+        request.resource.data.email == request.auth.token.email.lower() &&
+        // **الحالة عند الإنشاء `underReview` حصراً.** كانت القاعدة تقبل
+        // `resolved` أيضاً — تذكرة تولد «محلولة» بلا نظر المشرف، ومع
+        // `adminReply` المزيّف (قبل منعه) كانت خدعة كاملة الأركان.
+        request.resource.data.status == 'underReview' &&
+        // **الختمان مربوطان بوقت الخادم:** العميل يكتبهما بـ`serverTimestamp`،
+        // فتثبيتهما يمنع تذكرة مؤرَّخة في المستقبل تتصدّر قائمة المشرف
+        // المرتَّبة بـ`createdAt` تنازلياً.
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time &&
+        // ── حقول دليل البلاغ (اختيارية: تذكرة الاقتراح بلا دليل) ──────────
+        //
+        // **القيد نوعاً وحجماً لا وجوداً:** الحقل قد يغيب، لكن إن وُجد فيجب أن
+        // يكون مصفوفة نصوص محدودة العدد والطول. ولو تركناه بلا قيد لاستطاع
+        // عميل مُعدَّل أن يكتب مصفوفة بملايين العناصر (`.size()` تعدّ العناصر
+        // في المصفوفة) فيُثقل كل قراءة للتذكرة.
+        //
+        // **ولا نتحقق أن المعرّفات موجودة فعلاً في المخزن:** القاعدة لا تقرأ
+        // كائناً آخر — هذا موضع التحقق من شكل الوثيقة لا من صحة محتواها. ومن
+        // أراد تزوير أسماء أدلة فسيحصل على تذكرة بأسماء لا مقاطع لها، والمشرف
+        // يرى المفقود. والقاعدة تمنع الإغراق لا الكذب.
+        (!request.resource.data.keys().hasAny(['evidenceIds']) ||
+          (request.resource.data.evidenceIds is list &&
+            request.resource.data.evidenceIds.size() <= 20)) &&
+        (!request.resource.data.keys().hasAny(['reportedUserId']) ||
+          (request.resource.data.reportedUserId is string &&
+            request.resource.data.reportedUserId.size() > 0 &&
+            request.resource.data.reportedUserId.size() <= 128));
+      allow get, list: if signedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow update: if signedIn() && isAdmin();
+      allow delete: if signedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+    }
+
+    function canDeleteRoom(roomId) {
+      // **`memberCount == 0` وحدها لم تكن شرطاً بل باباً.** العدّاد يكتبه
+      // العميل، وكان فرع المغادرة يقبل تصفيره من غير عضو — فأي مستخدم يصفّر
+      // العدّاد بكتابة واحدة، ثم يدخل من هنا فيحذف الغرفة كلها: أعضاءها
+      // وسجلّها ورسائلها. أي أن حذف الغرفة كان متاحاً لكل من يعرف معرّفها.
+      //
+      // **والحذف الآن لا يُبنى على عدّاد يكتبه العميل**، بل على غياب وثيقة
+      // عضوية المالك: غرفة بلا وثيقة مالك غرفة بلا ساكن. وهذا هو معنى «آخر
+      // عضو غادر» بلا الاعتماد على رقم. و`isRoomOwner` يبقى أولاً لأن المالك
+      // هو من يحذف غرفته عادةً، ويليه المشرف.
+      return isRoomOwner(roomId) || isAdmin() ||
+        (signedIn() && (
+          !exists(/databases/$(database)/documents/rooms/$(roomId)) ||
+          !get(/databases/$(database)/documents/rooms/$(roomId)).data.keys().hasAll(['ownerId']) ||
+          !exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(get(/databases/$(database)/documents/rooms/$(roomId)).data.ownerId))
+        ));
+    }
+
+    function isValidMoveOfferCreate(roomId, offerId) {
+      return request.resource.data.keys().hasOnly([
+          'id', 'initiatorId', 'initiatorName',
+          'targetRoomId', 'targetRoomName', 'targetRoomType',
+          'createdAt', 'expiresAt'
+        ]) &&
+        request.resource.data.id == offerId &&
+        request.resource.data.initiatorId == request.auth.uid &&
+        request.resource.data.initiatorName is string &&
+        request.resource.data.initiatorName.size() > 0 &&
+        request.resource.data.initiatorName.size() <= 100 &&
+        request.resource.data.targetRoomId is string &&
+        request.resource.data.targetRoomId.size() > 0 &&
+        request.resource.data.targetRoomName is string &&
+        request.resource.data.targetRoomName.size() > 0 &&
+        request.resource.data.targetRoomName.size() <= 60 &&
+        request.resource.data.targetRoomType is string &&
+        request.resource.data.targetRoomType.size() > 0 &&
+        request.resource.data.targetRoomType.size() <= 60 &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.expiresAt is timestamp &&
+        request.resource.data.expiresAt > request.time &&
+        request.resource.data.expiresAt <= request.time + duration.value(5, 'm') &&
+        exists(/databases/$(database)/documents/rooms/$(request.resource.data.targetRoomId)) &&
+        get(/databases/$(database)/documents/rooms/$(request.resource.data.targetRoomId)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidMoveOfferTargetJoin(roomId) {
+      let room = get(/databases/$(database)/documents/rooms/$(roomId)).data;
+      return room.keys().hasAll(['moveSourceRoomId']) &&
+        room.moveSourceRoomId is string &&
+        room.moveSourceRoomId.size() > 0 &&
+        room.keys().hasAll(['createdAt']) &&
+        room.createdAt is timestamp &&
+        room.createdAt >= request.time - duration.value(5, 'm') &&
+        isRoomMember(room.moveSourceRoomId);
+    }
+
+    match /rooms/{roomId} {
+      allow read: if signedIn();
+      allow create: if signedIn() &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.ownerDisplayName is string &&
+        // **حدود الطول نفسها التي يفرضها فرع التعديل.** الإنشاء كان يقبل
+        // اسماً وموضوعاً بلا سقف، فالتفافٌ على قيد التعديل ببساطة: احذف
+        // الغرفة وأنشئها من جديد بالاسم الطويل. والسقفان هما ما يفرضه
+        // العميل أصلاً: الاسم ≤ ٦٠ والموضوع ≤ ٣٠.
+        request.resource.data.name is string &&
+        request.resource.data.name.size() > 0 &&
+        request.resource.data.name.size() <= 60 &&
+        request.resource.data.topic is string &&
+        request.resource.data.topic.size() <= 30 &&
+        request.resource.data.privacy in ['public', 'private'] &&
+        request.resource.data.requiresKnock is bool &&
+        (!request.resource.data.keys().hasAll(['accessMode']) ||
+          request.resource.data.accessMode == 'knock') &&
+        (!request.resource.data.keys().hasAll(['isGameActive']) ||
+          request.resource.data.isGameActive is bool) &&
+        (!request.resource.data.keys().hasAll(['moveSourceRoomId']) ||
+          (request.resource.data.moveSourceRoomId is string &&
+            request.resource.data.moveSourceRoomId.size() > 0 &&
+            request.resource.data.moveSourceRoomId.size() <= 128)) &&
+        request.resource.data.requiresKnock ==
+          (request.resource.data.privacy == 'private' &&
+            request.resource.data.get('accessMode', 'knock') == 'knock');
+      // **التحديث يمرّ عبر موزّع واحد** (`isAllowedRoomUpdate`): يحسب
+      // `diff` مرة واحدة ويمرّرها للحرّاس، ويسبق كل حارسٍ بوابةَ شكل حقول
+      // رخيصة. كان كل حارس يحسب `diff` من جديد فيُبلغ سقف الألف تعبير في
+      // المحرّك (مُثبت في سجل محاكي v6). وإعلانات الدقّ وقرارات المتفرج
+      // لم تعد تُكتب هنا أصلاً — انتقلت إلى `match /state` أدناه.
+      allow update: if isAllowedRoomUpdate(roomId);
+      allow delete: if canDeleteRoom(roomId);
+
+      match /moderationStates/{userId} {
+        // يمكن للمالك حفظ سياسة إشراف العضو، ويستطيع المستخدم قراءة حالته
+        // الذاتية أثناء معاملة الانضمام قبل إنشاء عضويته، ويستطيع حذفها عند مغادرة الغرفة.
+        allow get: if isRoomOwner(roomId) ||
+          (signedIn() && request.auth.uid == userId);
+        allow list: if isRoomOwner(roomId);
+        allow create, update: if isRoomOwner(roomId) &&
+          request.resource.data.keys().hasOnly([
+            'ownerId', 'isVoiceMutedByOwner', 'isTextBlocked', 'updatedAt'
+          ]) &&
+          request.resource.data.ownerId == request.auth.uid &&
+          (!request.resource.data.keys().hasAll(['isVoiceMutedByOwner']) || request.resource.data.isVoiceMutedByOwner is bool) &&
+          (!request.resource.data.keys().hasAll(['isTextBlocked']) || request.resource.data.isTextBlocked is bool) &&
+          request.resource.data.updatedAt is timestamp;
+        allow delete: if canDeleteRoom(roomId);
+      }
+
+      match /members/{memberId} {
+        // يحتاج طالب الغرفة الخاصة إلى قراءة وثيقة عضويته الذاتية فقط كي يعرف
+        // هل هو عضو قبل إنشاء طلب دق الباب. لا تمنحه هذه القاعدة سرد أعضاء
+        // الغرفة الخاصة أو قراءة وثائق الأعضاء الآخرين.
+        allow get: if isRoomMember(roomId) ||
+          isPublicRoom(roomId) ||
+          (signedIn() && request.auth.uid == memberId);
+        allow list: if isRoomOwner(roomId) ||
+          isRoomMember(roomId) || isPublicRoom(roomId);
+      allow create: if signedIn() &&
+          validMemberDocument(memberId) &&
+          (
+            (request.auth.uid == memberId &&
+              getAfter(/databases/$(database)/documents/rooms/$(roomId)).data.ownerId == request.auth.uid &&
+              request.resource.data.role == 'owner') ||
+            (request.auth.uid == memberId &&
+              isPublicRoom(roomId) &&
+              validSelfRoomMember(roomId, memberId) &&
+              roomAllowsJoin(roomId, memberId) &&
+              !isBlockedByRoomOwner(roomId, memberId) &&
+              !isBannedFromRoom(roomId, memberId)) ||
+            (request.auth.uid == memberId &&
+              validSelfRoomMember(roomId, memberId) &&
+              isValidMoveOfferTargetJoin(roomId) &&
+              !isBlockedByRoomOwner(roomId, memberId) &&
+              !isBannedFromRoom(roomId, memberId)) ||
+            ((isRoomOwner(roomId) || isAdmin()) &&
+              exists(/databases/$(database)/documents/rooms/$(roomId)/joinRequests/$(memberId)) &&
+              !isBlockedByRoomOwner(roomId, memberId) &&
+              !isBannedFromRoom(roomId, memberId))
+          );
+        allow delete: if canDeleteRoom(roomId) ||
+          (
+            signedIn() &&
+            request.auth.uid == memberId &&
+            (
+              !exists(/databases/$(database)/documents/rooms/$(roomId)) ||
+              get(/databases/$(database)/documents/rooms/$(roomId)).data.ownerId != request.auth.uid
+            )
+          );
+        allow update: if
+          (
+            (isRoomOwner(roomId) || isAdmin()) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'role',
+              'isVoiceMutedByOwner',
+              'isTextBlocked',
+              'isGameListener',
+              'isGameListenerForcedByOwner'
+            ])
+          ) ||
+          (
+            // **مدير المباريات ليس مالكاً ولا وكيلاً عنه.** كان هذا الفرع
+            // يسمح له بتعديل `role` إلى أي قيمة — بما فيها `owner` — وبالتعديل
+            // على وثيقة المالك نفسه. فيرفع صلاحيته إلى مالك الغرفة في خطوة
+            // واحدة، أو يجرّد المالك من دوره. وكل ما مُنح له هو إدارة اللعبة،
+            // فلا يجوز أن يتجاوزها. القيد الآن ثلاثة: لا يمسّ وثيقة المالك،
+            // ولا يغيّر إلا حقول اللعب، ولا يمنح دوراً أعلى من `listener`.
+            isRoomGameManager(roomId) &&
+            memberId != get(/databases/$(database)/documents/rooms/$(roomId)).data.ownerId &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'role',
+              'isGameListener',
+              'isGameListenerForcedByOwner'
+            ]) &&
+            request.resource.data.role in ['member', 'listener']
+          ) ||
+          (
+            signedIn() && request.auth.uid == memberId &&
+            (
+              (
+                resource.data.isGameListenerForcedByOwner != true &&
+                request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isGameListener'])
+              ) ||
+              (
+                request.resource.data.diff(resource.data).affectedKeys().hasOnly(['voiceConnectionStatus']) &&
+                request.resource.data.voiceConnectionStatus in ['disconnected', 'connected', 'connectionLost']
+              )
+            )
+          );
+      }
+
+      match /messages/{messageId} {
+        // المالك يحتاج قراءة الرسائل أثناء تنظيف غرفة قديمة حتى لو
+        // كان مستند عضويته مفقودًا أو قديمًا.
+        allow read: if isRoomOwner(roomId) || isRoomMember(roomId) || isAdmin();
+        allow create: if canWriteMessage(roomId) &&
+          request.resource.data.senderId == request.auth.uid &&
+          // **الاسم مثبّت على وثيقة العضوية.** كان `senderDisplayName` نصاً
+          // حراً يكتبه العميل، فينتحل عضو اسم المالك أو اسم عضو آخر في
+          // دردشة الغرفة. ووثيقة العضو تُقرأ أصلاً في `canWriteMessage`
+          // أعلاه، فلا قراءة إضافية. والختم الزمني مثبّت على وقت الخادم.
+          request.resource.data.senderDisplayName is string &&
+          request.resource.data.senderDisplayName.size() > 0 &&
+          request.resource.data.senderDisplayName.size() <= 100 &&
+          request.resource.data.senderDisplayName ==
+            get(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid)).data.displayName &&
+          request.resource.data.createdAt == request.time &&
+          request.resource.data.body is string &&
+          request.resource.data.body.size() > 0 &&
+          request.resource.data.body.size() <= 300;
+        allow update: if false;
+        allow delete: if canDeleteRoom(roomId) ||
+          (isRoomMember(roomId) && resource.data.senderId == request.auth.uid);
+      }
+
+      // أحداث الرمية والصد يحسمها الخادم الحي؛ التطبيق يقرأ لقطة المباراة فقط.
+      match /goalballMatch/{matchId} {
+        allow read: if isRoomOwner(roomId) || isRoomMember(roomId) || isAdmin();
+        // الخادم الحي وحده ينشئ ويحدّث حالة المباراة؛ ولا يُحذف المستند
+        // إلا مع حذف مستند الغرفة نفسه في العملية النهائية.
+        allow create, update: if false;
+        allow delete: if canDeleteRoom(roomId);
+      }
+
+      match /joinRequests/{userId} {
+        allow create: if signedIn() && request.auth.uid == userId &&
+          validKnockData(roomId, userId) &&
+          !exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(userId)) &&
+          get(/databases/$(database)/documents/rooms/$(roomId)).data.privacy == 'private' &&
+          (!get(/databases/$(database)/documents/rooms/$(roomId)).data.keys().hasAll(['accessMode']) ||
+            get(/databases/$(database)/documents/rooms/$(roomId)).data.accessMode == 'knock') &&
+          roomAllowsJoin(roomId, userId) &&
+          !isBlockedByRoomOwner(roomId, userId) &&
+          !isBannedFromRoom(roomId, userId);
+        allow get: if isRoomOwner(roomId) || (signedIn() && request.auth.uid == userId) || isAdmin();
+        allow list: if isRoomOwner(roomId) || isAdmin();
+        allow update: if
+          ((isRoomOwner(roomId) || isAdmin()) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt']) &&
+            request.resource.data.status in ['accepted', 'rejected'] &&
+            request.resource.data.respondedAt is timestamp &&
+            // لا يُقبل طلب دق في غرفة لم تعد غرفة استئذان (تحوّلت لكلمة مرور
+            // أو أصبحت عامة)؛ وإلا لبقي باب خلفي مفتوحاً على رمز الغرفة.
+            (request.resource.data.status != 'accepted' ||
+              (get(/databases/$(database)/documents/rooms/$(roomId)).data.privacy == 'private' &&
+                (!get(/databases/$(database)/documents/rooms/$(roomId)).data.keys().hasAll(['accessMode']) ||
+                  get(/databases/$(database)/documents/rooms/$(roomId)).data.accessMode == 'knock')))) ||
+          (signedIn() && request.auth.uid == userId &&
+            !exists(/databases/$(database)/documents/rooms/$(roomId)/members/$(userId)) &&
+            get(/databases/$(database)/documents/rooms/$(roomId)).data.privacy == 'private' &&
+            (!get(/databases/$(database)/documents/rooms/$(roomId)).data.keys().hasAll(['accessMode']) ||
+              get(/databases/$(database)/documents/rooms/$(roomId)).data.accessMode == 'knock') &&
+            roomAllowsJoin(roomId, userId) &&
+            !isBlockedByRoomOwner(roomId, userId) &&
+            !isBannedFromRoom(roomId, userId) &&
+            // **`cancelled` حقّ الطالب في العدول.** كان الشرط `pending` وحده،
+            // فيرفض المحرّك كتابة السحب التي يكتبها `withdrawJoinRequest`
+            // بـ`status: 'cancelled'` ⇒ زرّ السحب معطّل تماماً، ويبقى الطلب
+            // في شاشة المالك حتى ينتهي وقته. والسحب لا يُدخل صاحبه الغرفة
+            // (شرط `!exists(members)` أعلاه قائم)، فهو إغلاق باب لا فتحه.
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'requesterName', 'requesterHandle', 'requestedAt', 'respondedAt', 'status'
+            ]) &&
+            (request.resource.data.status == 'cancelled' ||
+              (validKnockData(roomId, userId) &&
+                resource.data.requestedAt <= request.time - duration.value(10, 's'))));
+        allow delete: if canDeleteRoom(roomId);
+      }
+
+      match /bannedMembers/{memberId} {
+        allow get: if isRoomOwner(roomId) || (signedIn() && request.auth.uid == memberId) || isAdmin();
+        allow list: if isRoomOwner(roomId) || isAdmin();
+        allow create: if (isRoomOwner(roomId) || isAdmin()) &&
+          request.resource.data.keys().hasOnly(['displayName', 'handle', 'bannedAt']) &&
+          request.resource.data.displayName is string &&
+          request.resource.data.handle is string &&
+          request.resource.data.bannedAt is timestamp;
+        allow update: if false;
+        allow delete: if canDeleteRoom(roomId);
+      }
+
+      // ── سجل الغرفة ──────────────────────────────────────────────────────
+      // **بلا هذه الكتلة يرفض الحظر العام `match /{document=**}` كل كتابة
+      // صامتةً** (`permission-denied` لا يظهر في أي سجل) ⇒ يبقى السجل فارغاً
+      // عند كل المستخدمين بلا سبب ظاهر، وهو نفس العطل الذي سبّبه غياب كتلة
+      // `adminDevices` سابقاً. فالكتلة هنا شرط وجود لا تحسين.
+      //
+      // **القراءة لكل عضو حاضر:** نفس صلاحية قائمة الأعضاء (`isRoomMember`).
+      // ولا تُمنح لغريب: السجل يحمل من طُرد ومن حُظر، وهي معلومة عن أشخاص
+      // داخل غرفة، فلا يجوز أن يقرأها من لم يدخلها. وأما الغرفة العامة فيقرؤها
+      // عضوها، لا كل من مرّ (خلافاً لقائمة الأعضاء التي تُقرأ في الغرفة العامة
+      // لأنها الوسيلة الوحيدة لمعرفة العدد قبل الدخول).
+      //
+      // **والكتابة:** تُقيَّد **بالحقول لا بالمفاتيح الداخلية** — وهو الدرس
+      // الموثّق في هذا الملف: قائمة مفاتيح داخلية تنكسر بأول حقل يُضاف.
+      // فالقيد على الأنواع والحجم والأنواع المسموح بها، لا على قائمة مغلقة
+      // من الحقول، وإلا فقد حدثٌ جديد طريقه إلى السجل عند أول ميزة تُضاف.
+      match /roomLog/{eventId} {
+        allow get: if isRoomMember(roomId) || isRoomOwner(roomId) || isAdmin();
+        allow list: if isRoomMember(roomId) || isRoomOwner(roomId) || isAdmin();
+        // **و`existsAfter` ليس ترفاً: هو شرط بقاء الانضمام ممكناً.**
+        // حدث `memberJoined` يُكتب في **معاملة الانضمام نفسها**، أي قبل أن
+        // تُنشأ وثيقة العضو. و`isRoomMember` يقرأ `exists` (حالة ما قبل
+        // المعاملة) فيكون كاذباً لكل من ينضم لأول مرة ⇒ تفشل المعاملة كلها
+        // بـ`permission-denied` ⇒ لا يدخل أحد غرفة عامة. و`existsAfter` يسأل
+        // السؤال الصحيح: هل يصير عضواً بنهاية هذه المعاملة؟
+        allow create: if (isRoomMember(roomId) ||
+            (signedIn() &&
+              existsAfter(/databases/$(database)/documents/rooms/$(roomId)/members/$(request.auth.uid))) ||
+            isRoomOwner(roomId) ||
+            isAdmin()) &&
+          validRoomLogEvent(roomId);
+        // **لا تعديل أبداً، والحذف للمالك وحده وبقدر الاقتطاع.**
+        // سجل يُحرَّر ليس سجلاً: لو استطاع أحد تعديل سطر «حُظر فلان» لمات معنى
+        // السجل كله. ولذلك `update` ممنوع على الجميع بلا استثناء.
+        //
+        // **وأما `delete` فمفتوح للمالك لأنه مسار الاقتطاع**
+        // (`_pruneRoomLog` في `firestore_rooms_repository.dart`): السجل ينمو
+        // بلا حدّ في غرفة تدوم ساعات، والاقتطاع يحذف **الأقدم بعد سقف كل تبويب**
+        // فقط. ولو مُنع الحذف لكان الاقتطاع يفشل بـ`permission-denied` على كل
+        // كتابة — وهو الخطأ الذي يُبتلع في `catchError` فيبقى السجل ينمو
+        // صامتاً. والقاعدة `canDeleteRoom` تعني هنا «مالك الغرفة أو مشرف»، لا
+        // «أي عضو»: العضو العادي لا يملك حذف سطر واحد.
+        allow update: if false;
+        allow delete: if canDeleteRoom(roomId);
+      }
+
+      // ── حالة الإشراف الخاصة بالأعضاء ─────────────────────────────────
+      // **لماذا وثيقة منفصلة:** وثيقة الغرفة يقرؤها كل من سجّل دخوله
+      // (`allow read: if signedIn()` أعلاه) لأن دليل الغرف العامة يحتاج
+      // الاسم والعدد. فكل ما يُكتب عليها مكشوف لأي مستخدم — وكان
+      // `lastModerationEvent` (من طُرد ومن حُظر) و`forcedSpectatorIds`
+      // (من فُرض عليه التفرّج) يُكتبان عليها: معلومة إشرافية عن أشخاص
+      // بعينهم، مكشوفة لمن ليس في الغرفة أصلاً. هنا يقرؤها الأعضاء فقط.
+      //
+      // **والداقّ يكتب ولا يقرأ:** إعلان الدقّ (`joinRequestKnocked`)
+      // يكتبه من ليس عضواً بعد — كتابة بلا قراءة، فلا يطّلع على أحداث
+      // الغرفة وهو خارجها. وهذا ممكن لأن `allow update` لا يشترط قراءة.
+      match /state/{stateId} {
+        allow read: if isRoomOwner(roomId) || isRoomMember(roomId) || isAdmin();
+        allow create: if stateId == 'moderation' &&
+          (
+            isSafeModerationStateCreate(roomId) ||
+            isSafeModerationStateKnockCreate(roomId) ||
+            isSafeModerationStateGameManagerCreate(roomId)
+          );
+        allow update: if stateId == 'moderation' &&
+          isSafeModerationStateUpdate(roomId);
+        allow delete: if canDeleteRoom(roomId);
+      }
+
+      match /moveOffers/{offerId} {
+        allow get, list: if isRoomMember(roomId) || isRoomOwner(roomId) || isAdmin();
+        allow create: if isRoomMember(roomId) && isValidMoveOfferCreate(roomId, offerId);
+        allow update: if false;
+        allow delete: if canDeleteRoom(roomId);
+      }
+    }
+
+    // ── أجهزة الإدارة ────────────────────────────────────────────────────
+    // وثيقة الجهاز المصرّح. **الخادم هو من يقرؤها ليُرقّي الجهاز إلى إشراف**
+    // (`verifyFirebaseUser` في الـWorker يقرأ `adminDevices/{fingerprint}`
+    // عبر ترويسة `X-Device-Fingerprint`)، و**العميل هو الكاتب الوحيد لها**
+    // (`admin_device_service.dart`). وكانت بلا كتلة، فيسقط عليها الحظر العام
+    // `match /{document=**}` ⇒ الكتابة تُرفض **بصمت** (`permission-denied`
+    // لا يظهر في أي سجل) ⇒ لا يبقى للترقية أثر على الخادم أبداً.
+    //
+    // **القراءة مقسومة `get`/`list` عمداً:** `get` لبصمة معروفة سلفاً (فحص
+    // الجهاز لذاته، وصاحبه قد لا يكون مسؤولاً — وهذا هو المقصود: الجهاز
+    // المصرّح يمنح الإشراف)، و`list` للإشراف وحده لئلا يُعدّد أحد الأجهزة
+    // المصرّحة فيستخرج بصماتها ويحتال بها على ترويسة الـWorker. والبصمة
+    // `sha256` لمعرّف الجهاز ⇒ غير قابلة للتخمين.
+    //
+    // ولا قائمة حقول هنا عمداً: الكاتب مسؤول أصلاً، وقائمة المفاتيح هي
+    // بالضبط ما سبّب أعطالاً صامتة في وثيقة الغرفة (المفتاح القادم يُسقِط
+    // الميزة كاملة).
+    match /adminDevices/{fingerprint} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ── الأجهزة المحظورة ─────────────────────────────────────────────────
+    // يكتبها **الخادم وحده** (Admin SDK يتجاوز القواعد) لحظة الحظر، بعد أن
+    // يقرأ `users/{uid}.deviceFingerprint` — ولهذا يجب أن يُكتب ذلك الحقل.
+    // ويقرؤها **العميل بلا مصادقة** في أول شاشة البداية، لأن الفحص يسبق تسجيل
+    // الدخول: حظر الجهاز يجب أن يظهر لحظة فتح التطبيق، ولو بعد إعادة تثبيت
+    // (البصمة `sha256` لمعرّف الجهاز تبقى ثابتة عبر إعادة التثبيت، ولا علاقة
+    // لها بالشبكة أو VPN).
+    //
+    // **ولماذا `get: if true` آمن هنا؟** القراءة تحتاج معرفة البصمة نفسها
+    // (`sha256` لمعرّف الجهاز) وهي غير قابلة للتخمين، والتعداد ممنوع
+    // (`list` للإشراف وحده)، والوثيقة لا تحمل إلا `bannedAt`. ومنعُ الكتابة
+    // هنا هو ما يجعلها قائمة حظر لا قائمة يحرّرها أحد.
+    match /bannedDevices/{fingerprint} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    match /voiceCalls/{callId} {
+      allow get: if signedIn() &&
+        resource != null &&
+        (request.auth.uid == resource.data.callerId ||
+          request.auth.uid == resource.data.calleeId);
+      allow list: if false;
+      allow create: if signedIn() &&
+        request.auth.uid == request.resource.data.callerId &&
+        request.resource.data.keys().hasOnly([
+          'callerId',
+          'calleeId',
+          'callerDisplayName',
+          'calleeDisplayName',
+          'status',
+          'offerSdp',
+          'createdAt',
+          'updatedAt',
+          'expiresAt'
+        ]) &&
+        request.resource.data.keys().hasAll([
+          'callerId',
+          'calleeId',
+          'callerDisplayName',
+          'status',
+          'offerSdp',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        request.resource.data.calleeId is string &&
+        request.resource.data.calleeId.size() > 0 &&
+        request.resource.data.calleeId != request.auth.uid &&
+        request.resource.data.callerDisplayName is string &&
+        request.resource.data.callerDisplayName.size() > 0 &&
+        request.resource.data.callerDisplayName.size() <= 100 &&
+        (!request.resource.data.keys().hasAll(['calleeDisplayName']) ||
+          (request.resource.data.calleeDisplayName is string &&
+            request.resource.data.calleeDisplayName.size() <= 100)) &&
+        request.resource.data.status == 'ringing' &&
+        request.resource.data.offerSdp is string &&
+        request.resource.data.offerSdp.size() > 0 &&
+        request.resource.data.offerSdp.size() <= 16384 &&
+        !isGloballyBlocked(request.auth.uid, request.resource.data.calleeId) &&
+        canCallRecipient(request.resource.data.calleeId);
+      allow update: if signedIn() &&
+        (request.auth.uid == resource.data.callerId ||
+          request.auth.uid == resource.data.calleeId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status',
+          'answerSdp',
+          'endReason',
+          'answeredAt',
+          'endedAt',
+          'updatedAt'
+        ]) &&
+        request.resource.data.status is string &&
+        request.resource.data.status in ['ringing', 'accepted', 'rejected', 'ended', 'missed', 'busy', 'canceled'] &&
+        (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['answerSdp']) ||
+          request.auth.uid == resource.data.calleeId) &&
+        (!request.resource.data.keys().hasAll(['answerSdp']) ||
+          request.resource.data.answerSdp == null ||
+          (request.resource.data.answerSdp is string &&
+            request.resource.data.answerSdp.size() <= 16384));
+      allow delete: if signedIn() &&
+        (request.auth.uid == resource.data.callerId ||
+          request.auth.uid == resource.data.calleeId);
+    }
+
+    match /system/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_airdrop_stolen ===
+
+[العربية / Arabic]
+سبقك لاعب آخر واستولى على محتوى الإمداد
+
+[الإنجليزية / English]
+Another player reached the airdrop first
+
+[الفرنسية / French]
+Un autre joueur a pris le largage avant vous
+
+[الإسبانية / Spanish]
+Otro jugador tomó el suministro primero

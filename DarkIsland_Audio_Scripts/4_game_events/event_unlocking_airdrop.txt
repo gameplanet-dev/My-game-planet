@@ -1,0 +1,13 @@
+=== Audio Generation Script: event_unlocking_airdrop ===
+
+[العربية / Arabic]
+صندوق الإمداد أمامك، جارٍ فك الأقفال
+
+[الإنجليزية / English]
+Airdrop in front of you, unlocking
+
+[الفرنسية / French]
+Largage devant vous, déverrouillage en cours
+
+[الإسبانية / Spanish]
+Suministro frente a ti, desbloqueando

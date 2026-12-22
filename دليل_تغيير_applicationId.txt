@@ -1,0 +1,171 @@
+تغيير applicationId قبل النشر على Google Play
+=============================================
+
+لماذا هذا مهم
+-------------
+`applicationId` هو الهوية الدائمة لتطبيقك في Google Play. بعد أول رفع، 
+لا يمكن تغييره أبداً. إن رفعت بـ `com.example.gameplanet` فستبقى به للأبد،
+ولن تستطيع تحويل المستخدمين إلى معرّف آخر إلا بتطبيق جديد منفصل.
+
+الحالة الحالية في مشروعك
+------------------------
+تم التغيير في المصدر بتاريخ 2026-09-16. المعرّف صار:
+
+  com.oussama.gameplanet
+
+المواضع التي تغيّرت فعلاً:
+  1. android/app/build.gradle.kts          → applicationId ✅
+  2. android/app/build.gradle.kts          → namespace ✅
+  3. android/app/src/main/kotlin/com/oussama/gameplanet/MainActivity.kt
+     → نُقل الملف من مجلد com/example وحُذف المجلد القديم ✅
+  4. ios/Runner.xcodeproj/project.pbxproj  → PRODUCT_BUNDLE_IDENTIFIER
+     في المواضع الستة (Runner و RunnerTests) ✅
+  5. AndroidManifest.xml (الملفات الثلاثة) → لا package= فيها أصلاً،
+     فلم تحتج تغييراً ✅
+
+ما لم يتغيّر بعد — وهو خطوتك أنت:
+  ⚠️ android/app/google-services.json ما زال يحمل com.example.gameplanet.
+
+  **لم أغيّره عمداً.** السبب أن داخله `mobilesdk_app_id` يخصّ تسجيل
+  التطبيق القديم في Firebase؛ وتغيير الاسم وحده يجعل الملف متناقضاً من
+  الداخل: البناء ينجح ثم يفشل تسجيل الدخول والاتصال بـFirestore في وقت
+  التشغيل بلا رسالة واضحة. أما إبقاؤه فالفشل يقع **أثناء البناء** برسالة
+  صريحة تدلّك على الخطوة الناقصة.
+
+  تشغيل `dart run tool/check_release_readiness.dart` الآن يعطي:
+    [OK  ] معرّف التطبيق — com.oussama.gameplanet
+    [FAIL] تطابق Firebase — غير موجود في google-services.json
+
+الملفات التي يجب أن تتغير معاً (5 مواضع)
+----------------------------------------
+لا يكفي تغيير ملف واحد. هذه المواضع الخمسة مترابطة:
+
+1. android/app/build.gradle.kts          → applicationId
+2. android/app/build.gradle.kts          → namespace
+3. android/app/src/main/AndroidManifest.xml (لا يوجد package= صريح حالياً، 
+   لكن تأكد بعد التغيير)
+4. android/app/google-services.json      → package_name (موضعان داخله)
+5. android/app/src/main/kotlin/com/example/gameplanet/MainActivity.kt
+   → يجب أن ينتقل الملف إلى المجلد الجديد ويُعدَّل سطر package
+
+⚠️ الأهم: google-services.json مرتبط بـ Firebase. إن غيّرت applicationId 
+دون إضافة التطبيق الجديد في Firebase Console، سيفشل البناء برسالة 
+"No matching client found for package name".
+
+الخطوات — ما تمّ وما بقي عليك
+-----------------------------
+✅ 1. اختيار المعرّف النهائي: com.oussama.gameplanet
+     (لا تحتاج أن تملك النطاق — انظر قسم «هل أحتاج نطاقاً مدفوعاً؟» أدناه.)
+
+✅ 2. namespace و applicationId في android/app/build.gradle.kts.
+
+✅ 3. نقل MainActivity.kt إلى com/oussama/gameplanet/ وتعديل سطر package،
+     وحذف مجلد com/example القديم (تحقّقنا أن المحتوى متطابق بالتجزئة قبل
+     الحذف، فالفرق سطر الحزمة وحده).
+
+✅ 4. معرّفات iOS الستة في project.pbxproj.
+
+⏳ 5. **دورك:** أضف التطبيق الجديد في Firebase Console:
+     Project Settings → Your apps → Add app → Android
+     المعرّف: com.oussama.gameplanet
+     ثم نزّل google-services.json الجديد واستبدل به
+     android/app/google-services.json
+
+⏳ 6. **دورك:** أضف بصمتَي SHA-1 (debug و release) للتطبيق الجديد في
+     Firebase Console → Project Settings → Your apps → SHA certificate
+     fingerprints. بدونهما يفشل تسجيل الدخول بجوجل.
+
+     البصمات الجاهزة (مُستخرجة بـkeytool، لا تحتاج بناءً):
+
+     مفتاح التصحيح (debug):
+       SHA-1  : 04:CA:33:18:55:2C:70:A4:D5:75:90:FF:45:4A:6A:F5:20:42:93:D2
+       SHA-256: AE:D4:93:18:98:5E:61:66:F0:CB:D1:DE:E3:98:4E:DC:9C:0C:AE:DB:0A:01:C4:EB:85:18:2E:35:0D:C5:49:81
+
+     مفتاح الإصدار (release):
+       SHA-1  : AA:0C:A6:1E:13:A0:62:AB:3E:29:60:B7:84:F6:4A:28:C3:0B:5A:EB
+       SHA-256: B8:CF:87:DB:62:47:8F:F8:78:33:8A:2E:52:F8:3F:E1:59:6F:32:7F:70:E8:81:66:4C:00:78:16:1A:A6:9B:93
+
+     ⚠️ ملاحظة مهمّة: التسجيل القديم في Firebase كان يحمل بصمة **الإصدار
+     وحدها** (aa0ca61e... = نفس البصمة أعلاه). أي أن بصمة **التصحيح لم
+     تُسجَّل قطّ**، فلم يكن تسجيل الدخول بجوجل ليعمل في نسخ التطوير.
+     أضف الاثنتين الآن.
+
+     لاستخراجهما مجدّدًا بلا بناء:
+       keytool -list -v -keystore "C:/Users/<اسمك>/.android/debug.keystore" \
+         -alias androiddebugkey -storepass android
+       keytool -list -v -keystore "<مسار>\gameplanet-release.jks" \
+         -alias gameplanet_release -storepass <من key.properties>
+     ملاحظة: مسار Git Bash بصيغة /c/... لا يفهمه keytool — استعمل C:/...
+
+⏳ 7. **دورك:** إن كنت ستستعمل تسجيل الدخول بجوجل، أعد تنزيل
+     google-services.json **بعد** إضافة البصمات، لأن ملف oauth_client
+     يحمل certificate_hash.
+
+⏳ 8. **بعد أول نشر عبر Play:** أضف أيضًا بصمة **Google Play App Signing**
+     من Play Console → Release → Setup → App signing. جوجل تعيد توقيع
+     التطبيق بمفتاحها الخاص، فتختلف البصمة عن مفتاحك أعلاه، وبدونها
+     يتعطّل تسجيل الدخول في النسخة المنشورة وحدها (ويبقى يعمل في نسختك
+     التجريبية — وهو فخّ يصعب تشخيصه).
+
+⏳ 9. بعدها فقط: `flutter clean` ثم بناء نسخة تجريبية للتأكد أن تسجيل
+     الدخول وFirestore يعملان. لا تبنِ نسخة النشر قبل ذلك.
+
+ما لا يجب فعله
+--------------
+- لا تغيّر المعرّف بعد أول رفع إلى Play.
+- لا تعدّل google-services.json يدوياً؛ نزّله من Firebase Console.
+- لا تبنِ نسخة النشر قبل نجاح تجربة تسجيل الدخول بالمعرّف الجديد.
+
+ملاحظة عن Firebase Auth
+-----------------------
+بعد تغيير المعرّف، إن استعملت Google Sign-In، أضف SHA-1 الخاص بمفتاح 
+التوقيع ومفتاح الـdebug في Firebase Console → Project Settings → 
+Your apps → SHA certificate fingerprints.
+يمكن الحصول على بصمة الـdebug:
+  cd android && ./gradlew signingReport
+
+هل أحتاج نطاقاً مدفوعاً؟
+------------------------
+لا. لا Google Play ولا App Store يتحققان من ملكيتك للنطاق المذكور في 
+المعرّف. صيغة النطاق المعكوس (com.x.y) عُرفٌ لضمان الفرادة، لا إثباتُ ملكية.
+يمكنك استخدام com.<اسمك>.gameplanet دون أن تملك <اسمك>.com.
+
+ما تتحقق منه Google Play فعلاً ثلاثة فقط:
+  1. الفرادة — ألا يكون المعرّف محجوزاً لتطبيق منشور آخر.
+  2. ألا يبدأ بـ com.example. — محجوز للاختبار ومرفوض في النشر.
+  3. ألا ينتحل علامة مسجّلة — com.google.* أو com.microsoft.* رفضٌ فوري.
+
+القيد هنا قانوني لا تقني: لا تستعمل نطاقاً تملكه جهة أخرى، لأن صاحب 
+النطاق يستطيع تقديم شكوى فتُنزَّل نسختك وقد يتأثر حساب المطوّر. أما اسم 
+شخصي غير تجاري فلا خطر فيه.
+
+ما يكلّف مالاً فعلاً (وليس النطاق):
+  - حساب Google Play للمطوّر: 25 دولاراً مرة واحدة.
+  - Apple Developer Program: 99 دولاراً سنوياً (لو أردت iOS).
+  - النطاق لا يظهر في أي من الاثنين.
+
+الشيء الوحيد الذي يحتاج رابط ويب عام هو سياسة الخصوصية في بيانات المتجر،
+وهو مجاني أيضاً: المشروع يستعمل Cloudflare Pages أصلاً لتحديث الأصول 
+الداخلية، فلك رابط *.pages.dev عام. انشر صفحة السياسة عليه، أو استعمل 
+Firebase Hosting المجاني. لا حاجة لشراء نطاق.
+
+ملاحظة عن الروابط العميقة (Deep Links)
+--------------------------------------
+لا يوجد في AndroidManifest.xml سوى intent-filter المشغّل الافتراضي، ولا 
+ملف assetlinks.json في المشروع. لذلك لا حاجة لأي تحقق من نطاق الآن.
+إن أضفت لاحقاً روابط عميقة أو Universal Links، فحينها فقط ستحتاج استضافة 
+assetlinks.json / apple-app-site-association على نطاق تتحكم به.
+
+أمثلة معرّفات مقبولة بلا امتلاك نطاق
+------------------------------------
+  me.oussama.gameplanet          ← صيغة شخصية معتادة
+  com.oussama.gameplanet         ← شائع وآمن لاسم شخصي
+  app.oussama.gameplanet
+  dev.oussama.gameplanet
+Android لا يتحقق من وجود النطاق أصلاً. الشرط الوحيد: فريد + لا يمسّ 
+علامة أحد.
+
+تحذير أخير
+----------
+المعرّف لا يتغيّر بعد أول رفع إلى Play أبداً. قرّره الآن نهائياً. وإن 
+رفعت ثم أردت التغيير فالحل تطبيق جديد منفصل بلا مستخدمين.

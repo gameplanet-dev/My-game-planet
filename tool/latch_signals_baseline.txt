@@ -1,0 +1,57 @@
+# خط أساس إشارات القفل أحادي الاتجاه — المُشغّل يفشل عند إشارة **جديدة** وحدها.
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# الشكل: `المسار :: الصنف.الحقل :: الحالة :: السبب أو السؤال`
+#   الحالة: `reviewed` (رُوجعت فليست عطلاً) أو `pending` (تنتظر قراراً).
+#   والمسار بـ`/` لا بـ`\` ليُقرأ على أي نظام.
+#
+# **ولماذا خط أساس إشارات لا خط أساس كسر:** هذا الملف تقرير لا حارس، وإشاراته
+# **إشارات لا أحكام** — الحكم يحتاج معرفة **عمر** الكائن، وهي لا تُقرأ من نصّ
+# الحقل. فإدراجه في `dart_checks_baseline.txt` كان **خطأ تصنيف** جعله غير مقروء.
+#
+# **والقاعدة:** كل سطر هنا يجب أن يحمل **سبباً مقيساً** لا «يبدو سليماً».
+# وإشارة تُصلَح في الكود ⇒ يُزال سطرها من هنا (والمُشغّل يُنبّهك إن زال سطر
+# بلا أن تزيله).
+#
+# القياس (2026-09-25، من جذر المشروع):
+#   dart run tool/latch_field_check.dart  ⇒  13 إشارة · 8 مُراجَعة · 5 مُعلَّقة
+#   (أُعيد القياس في 2026-10-30 بعد إصلاح قفلَي AgoraVoiceService وGameAnnouncer)
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# ── مُراجَعة: ليست عطلاً، والسبب مقيس ─────────────────────────────────────────
+lib/src/core/network/server_latency_monitor.dart :: ServerLatencyMonitor._hasCompletedFirstMeasurement :: reviewed :: مقصود ومطلوب: يُضبط true بعد أول قياس، ويُقرأ قبله ليمنع إعلان «فُقد الاتصال» في أول ثانية من التشغيل حيث لا قياس بعد. ولو انعكس (أي أُعلن الفقد قبل أول قياس) لسمع اللاعب نغمة فقدان لم تحدث. **فهو حارس لا عطل.**
+
+
+lib/src/features/auth/presentation/splash_screen.dart :: _SplashScreenState._hasRouted :: reviewed :: حقل نسخة داخل `class _SplashScreenState extends ConsumerState<SplashScreen>` (مقيس: سطر ٣٥)، فعمره عمر الشاشة لا عمر الجلسة — يُعاد إنشاؤه معها. وهو حارس مقصود ضد التوجيه مرّتين من شاشة البداية.
+
+lib/src/features/auth/presentation/splash_screen.dart :: _SplashScreenState._isDeviceBanned :: reviewed :: نفس السبب: حقل نسخة في `State`، عمره عمر الشاشة. وقيمته تُقرأ في نفس الشاشة فقط.
+
+lib/src/features/rooms/presentation/knock_wait_dialog.dart :: _KnockWaitDialogState._finished :: reviewed :: حقل نسخة داخل `class _KnockWaitDialogState extends ConsumerState<KnockWaitDialog>` (مقيس: سطر ٧٧)، فعمره عمر النافذة. ويُضبط عند انتهاء الانتظار ليُقفل مساراً واحداً داخل النافذة نفسها.
+
+lib/src/features/rooms/presentation/room_detail/phone_audio_share_dialog.dart :: _PhoneAudioShareDialogState._volumeWarningShown :: reviewed :: حقل نسخة داخل `_PhoneAudioShareDialogState extends ConsumerState<PhoneAudioShareDialog>`، فعمره عمر النافذة لا عمر الجلسة — والنافذة تُبنى من جديد في كل فتح. ووظيفته منع تكرار رسالة واحدة أثناء **سحبة واحدة** على المنزلق (`onChanged` يقع عشرات المرات في السحبة، والتنبيه المتكرّر يقطع كلام قارئ الشاشة). ولا يُقرأ في أي مكان خارج النافذة، ولا يوجد مسار يُعاد فيه استعمال الحالة بعد إغلاقها. **فهو حارس على تجربة القراءة لا عطل.**
+
+# ── مُعلَّقة: تحتاج قراراً، وواحدة منها عطل مقيس ───────────────────────────────
+
+lib/src/features/games/imported/dark-island/game_live_client.dart :: GameLiveClient._closed :: pending :: **ليس عطلاً حالياً — لكنه استثناء من قاعدة مثبَّتة في المشروع، والقرار للمالك.** المقيس: `_closed = true` يُضبط في موضع **واحد** فقط (سطر ٨٣٩) داخل `dispose()`، والنداء الوحيد على `dispose()` هو داخل `disposeForRoom` (سطر ٣٠١) الذي **يزيل العميل من `_instances`** قبل إغلاقه — فالعلم لا ينجو إلى كائن جديد. **ومع ذلك:** العميلان `goalball_live_client.dart` (سطر ٥١) و`ninety_nine_live_client.dart` (سطر ٤٩) **يُصفّران العلم في أول سطر من `connect()`** — أي أن القاعدة في المشروع هي «كل اتصال جديد يمسح قفل الفصل اليدوي». وهذان العميلان **الوحيدان بلا هذا التصفير** (مقيس: `grep` على كل مواضع الضبط في العميلات الأربعة). أي أنهما يعتمدان على «لا يُعاد استعمال الكائن بعد `dispose()`» — والعميلان الآخران **يفرضانها** لا يفترضانها. **والخطر:** أي مسار مستقبلي يُغلق العميل بلا إزالته من الخريطة (مثلاً «أغلق وأعد المحاولة») يُنتج فوراً عطل «لا يتصل أبداً» — وبصمت، لأن العلم لا تصفير له. **الإصلاح المقترح: سطر واحد** في كل عميل (`_closed = false;` / `_manualDisconnect = false;` في أول `connect()`)، كما في العميلين الآخرين.
+
+lib/src/features/games/imported/rock-paper-scissors/game_live_client.dart :: GameLiveClient._manualDisconnect :: pending :: نفس الحالة تماماً كسابقه: الضبط في موضع واحد (سطر ٤٨٩) داخل `dispose()`، و`disposeForRoom` (سطر ٢٥) يزيل من الخريطة. **و`_instances` خريطة `static` مفتاحها معرّف الغرفة** (`putIfAbsent(room.id, …)`)، فإعادة استعمال نسخة قديمة **ممكنة بنيوياً** — وهذا ما يجعل التصفير الدفاعي في `connect()` مهماً هنا أكثر من غيره. القرار للمالك.
+
+lib/src/core/audio/ambient_sound_service.dart :: AmbientSoundService._isDisposed :: pending :: يحتاج قراراً: العلم يُضبط في `dispose()` وحده، والمزوّد `Provider<AmbientSoundService>` غير `autoDispose` ⇒ الكائن يعيش بطول الجلسة، فالعلم لا يُضبط إلا عند هدم الجلسة. **يبدو سليماً، لكن السؤال المطلوب:** هل يوجد مسار يُنادى فيه `dispose()` ثم يُعاد استعمال **الكائن نفسه** (لا كائن جديد)؟ إن وُجد فهو العطل نفسه. لم أُثبته ولم أنفه.
+
+lib/src/core/audio/audio_feedback_service.dart :: AudioFeedbackService._isDisposed :: pending :: يحتاج قراراً — الحالة نفسها تماماً كسابقتها: `Provider` غير `autoDispose`، والعلم يُضبط في `dispose()` وحده. ونفس السؤال: هل يُعاد استعمال الكائن بعد `dispose()`؟
+
+lib/src/features/admin/presentation/report_evidence_player.dart :: _ReportEvidencePlayerState._failed :: pending :: يحتاج قراراً: يُضبط `true` عند فشل تحميل المقطع، ويُستعمل لتعطيل زرّ التشغيل (`onPressed: _failed ? null : _toggle`). **والتعطيل مقصود** (يمنع حلقة إعادة محاولة)، لكن **لا مسار إعادة محاولة إطلاقاً**: فشل عابر في الشبكة يُبقي زرّ التشغيل معطّلاً حتى يخرج المشرف من الشاشة ويفتحها. وأثره على المشرف لا على اللاعب، و`State` يُعاد إنشاؤه مع الشاشة — فهو **ليس** عطل «بقية الجلسة». السؤال: هل نُبقي التعطيل الدائم، أم نُضيف زرّ «أعد المحاولة»؟
+
+# ── مُراجَعة: أُضيفت في 2026-10-30 — إشارات قائمة من عمل «صراع العباقرة» ──
+# (ليست من تعديلات هذا اليوم؛ سُجّلت هنا لأن المُشغّل يفشل عند إشارة غير مُدرَجة،
+#  ثم رُوجعت واحدةً واحدة فتبيّن أن الثلاث سليمة — والسبب مكتوب في كل سطر.)
+lib/src/features/games/imported/clash-of-geniuses/game_live_client.dart :: GameLiveClient._connectedOnce :: reviewed :: **ليس قفلاً بل ذاكرة اتصال.** يُضبط `true` في أول اتصال (سطر ٢٢١) ويُقرأ في السطر ٢٢٠ وحده لكشف «هل هذه إعادة اتصال؟» فتُنطق رسالة العودة بدل رسالة أول دخول. وتصفيره في `connect()` **يُفسد وظيفته**: كل اتصال سيبدو أول اتصال، فتُلغى رسالة «عاد الاتصال». فبقاؤه أحادي الاتجاه هو الصواب.
+lib/src/features/games/imported/clash-of-geniuses/game_live_client.dart :: GameLiveClient._closed :: reviewed :: **حارس مقصود، وتصفيره خطر مقيس.** يُضبط في `dispose()` وحده (سطر ٤٢٤)، ويُقرأ في ٤ مواضع لمنع إعادة فتح قناة لغرفة غادرها اللاعب. والكائن يُنزع من `_clients` **قبل** إغلاقه (`disposeForRoom`، سطر ١٠٧: `remove` ثم `dispose`)، فلا تصل نسخة مُغلقة إلى مستخدم جديد. **ولماذا لا يُصفَّر في `connect()` كما في عميلَي goalball وninety-nine:** هنا `_attemptReconnect` (سطر ٢٦٥) ينادي `connect()` نفسه؛ فلو صفّرنا العلم هناك لأعاد مؤقّت إعادة الاتصال فتح قناة بعد `dispose()` — وهو بالضبط ما يمنعه هذا العلم (انظر التعليق عند سطر ٤٢١). فالتصفير هنا **يُنشئ** العطل لا يمنعه.
+lib/src/features/games/imported/clash-of-geniuses/game_panel.dart :: _GamePanelState._restoredInitialSnapshot :: reviewed :: حقل نسخة داخل `_GamePanelState`، عمره عمر الشاشة لا عمر الجلسة — من صنف `_KnockWaitDialogState._finished` و`_SplashScreenState._hasRouted` المُراجَعة أعلاه. يُضبط في `didChangeDependencies` (سطر ١٠٣) ليمنع استعادة اللقطة الأولية مرّتين حين تُنادى الدالة أكثر من مرة. ولا يُقرأ خارج الشاشة.
+
+# ── أُصلحت في 2026-10-30 وأُزيل سطراها من هذا الملف ─────────────────────────
+# lib/src/core/voice/agora_voice_service.dart :: AgoraVoiceService._isDisposing
+#   صار يُفرَّغ في `finally` داخل `dispose()` بعد `resetEngine()`، فتعود الخدمة صالحة للاستعمال.
+# lib/src/core/accessibility/game_announcer.dart :: GameAnnouncer._ttsUnavailable
+#   أُزيل العلم نهائياً، وحلّ محلّه `_ttsRetryAfter` مع مهلة 30 ثانية، ويُفرَّغ `_ttsInit`
+#   بعد كل محاولة فاشلة حتى لا يبقى `Future` قيمته `null` يمنع كل محاولة لاحقة.

@@ -1,0 +1,13 @@
+=== Audio Generation Script: hint_rescue ===
+
+[العربية / Arabic]
+لإنقاذ هارب
+
+[الإنجليزية / English]
+To rescue a runner
+
+[الفرنسية / French]
+Pour sauver un fuyard
+
+[الإسبانية / Spanish]
+Para rescatar a un fugitivo

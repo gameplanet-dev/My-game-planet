@@ -1,0 +1,180 @@
+{
+  "audioProblems": [],
+  "audioReferenceProblems": [],
+  "commands": [
+    {
+      "command": "flutter analyze --no-pub",
+      "note": "",
+      "ok": true,
+      "output": "Analyzing GamePlanet_v12_full_structure...                      \nNo issues found! (ran in 13.0s)\n"
+    },
+    {
+      "command": "flutter test test/imported_games/clash-of-geniuses",
+      "note": "",
+      "ok": true,
+      "output": "00:00 +0: loading C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart\n00:00 +0: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: (setUpAll)\n00:00 +0: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: تراجع إعادة الاتصال المهل تتضاعف ثم تثبت عند الحد الأقصى\n00:00 +1: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: تراجع إعادة الاتصال لا تتجاوز الحد الأقصى مهما كثرت المحاولات\n00:00 +2: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: تعيين أخطاء الخادم رمز معروف يعطي مفتاحه المعجمي\n00:00 +3: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: تعيين أخطاء الخادم رمز مجهول يسقط إلى قالب عام يحمل الرمز نفسه\n00:00 +4: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: تعيين أخطاء الخادم النصّ يُترجم فعلًا بلغة الواجهة لا يُعرض رمزًا خامًا\n00:00 +5: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: تعيين أخطاء الخادم كل رموز الخادم المعروفة مفتاحها نصّ عربي لا رمز تقني\n00:00 +6: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: طبقة إيماءات صراع العباقرة السحب لأسفل يطلب الوقت\n00:00 +7: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: طبقة إيماءات صراع العباقرة السحب لأسفل يطلب الوقت\n00:00 +8: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: طبقة إيماءات صراع العباقرة السحب لأعلى يطلب نقاط البقاء\n00:00 +9: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: طبقة إيماءات صراع العباقرة السحب لليمين يطلب رقم الجولة\n00:00 +10: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: طبقة إيماءات صراع العباقرة السحب لليسار يعيد قراءة السؤال\n00:00 +11: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: طبقة إيماءات صراع العباقرة طبقة خاملة لا تُطلق شيئًا\n00:00 +12: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: لوحة اللعبة مع لقطة محفوظة الإجابة المسجّلة تُستعاد فتُقفل الخيارات بعد عودة الاتصال\n00:01 +13: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/game_panel_test.dart: GamePanel renders waiting status and title\n00:01 +14: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/game_panel_test.dart: GamePanel renders waiting status and title\n00:01 +15: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/game_panel_test.dart: GamePanel renders waiting status and title\n00:01 +16: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/game_panel_test.dart: GamePanel renders waiting status and title\n00:01 +17: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/game_panel_test.dart: GamePanel renders waiting status and title\n00:01 +18: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/game_panel_test.dart: GamePanel renders waiting status and title\n00:01 +19: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/game_panel_test.dart: GamePanel renders waiting status and title\n00:01 +20: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/game_panel_test.dart: GamePanel renders waiting status and title\n00:01 +21: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/game_panel_test.dart: GamePanel renders waiting status and title\n00:01 +22: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/game_panel_test.dart: GamePanel renders waiting status and title\n00:01 +23: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/game_panel_test.dart: GamePanel renders waiting status and title\n00:01 +24: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: snapshot resets an old answer and reveal for the next round\n00:01 +25: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: revealed snapshot restores disabled answers\n00:02 +26: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: spectator stays blank and silent (serverOnly=false)\n00:02 +27: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: spectator stays blank and silent (serverOnly=true)\n00:02 +28: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: spectator hears only content-free ambience (serverOnly=false)\n00:02 +29: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: spectator hears only content-free ambience (serverOnly=true)\n00:02 +30: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: solo elimination is announced as no winner instead of a tie\n00:02 +31: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: الحدّان الأدنى والأقصى لعدد المتسابقين (من 2 إلى 4 لاعبين) ترفض البدء بلاعب واحد دون بوت وترشد لإضافة بوت أو لاعب ثانٍ باللغات الأربع\n00:02 +32: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: الحدّان الأدنى والأقصى لعدد المتسابقين (من 2 إلى 4 لاعبين) تقبل البدء بلاعب واحد وبوت واحد أو بلاعبين أو أربعة مع متفرجين\n00:02 +33: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: الحدّان الأدنى والأقصى لعدد المتسابقين (من 2 إلى 4 لاعبين) ترفض البدء بأكثر من 4 متسابقين غير متفرجين وترشد لتفعيل المتفرج باللغات الأربع\n00:02 +34: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: الأرواح المتناسبة وفرصة العودة وجولات الحسم في الواجهة تناسب الأرواح مع الجولات يطابق الجدول المعتمد (10→4 .. 30→8)\n00:02 +35: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: الأرواح المتناسبة وفرصة العودة وجولات الحسم في الواجهة تُعلَن العودة (+1) وبدء جولات الحسم بوضوح عبر القناة الصوتية\n00:02 +36: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: الأرواح المتناسبة وفرصة العودة وجولات الحسم في الواجهة رسائل أخطاء وضع الفرق مترجمة عبر اللغات الأربع\n00:02 +37: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: الأرواح المتناسبة وفرصة العودة وجولات الحسم في الواجهة الزميل المنتظر في وضع الفرق 2 ضد 2 لا يرى السؤال ولا المؤقت ويرى طرفي المواجهة\n00:02 +38: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: الأرواح المتناسبة وفرصة العودة وجولات الحسم في الواجهة المتسابق النشط في وضع الفرق يسمع دور المواجهة والعودة الجماعية وفوز الفريق\n00:02 +39: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: الأرواح المتناسبة وفرصة العودة وجولات الحسم في الواجهة فترة القراءة (5 ثوانٍ) تخفي المؤقت الحقيقي أولاً ثم يظهر ويبدأ بعد انتهائها\n00:02 +40: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: الأرواح المتناسبة وفرصة العودة وجولات الحسم في الواجهة تطبيع لغة التطبيق لعميل صراع العباقرة يدعم كل أسماء وأكواد اللغات الأربع\n00:02 +41: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: الأرواح المتناسبة وفرصة العودة وجولات الحسم في الواجهة المجالات النشطة تضم المالية واللغات وعلم النفس بترجمات اللغات الأربع\n00:02 +42: C:/Users/Oussa/StudioProjects/GamePlanet_v12_full_structure/test/imported_games/clash-of-geniuses/cog_fixes_test.dart: (tearDownAll)\n00:02 +42: All tests passed!\n"
+    },
+    {
+      "command": "node --check agora_token_worker/src/imported_games/clash-of-geniuses/match.js",
+      "note": "",
+      "ok": true,
+      "output": ""
+    },
+    {
+      "command": "node --check agora_token_worker/src/imported_games/clash-of-geniuses/route.js",
+      "note": "",
+      "ok": true,
+      "output": ""
+    },
+    {
+      "command": "npm run test:imported-games -- --id clash-of-geniuses",
+      "note": "",
+      "ok": true,
+      "output": "\n> test:imported-games\n> node tool/run_imported_game_tests.mjs --id clash-of-geniuses\n\nTAP version 13\n# [COG] Member connect: uid=user_1, isOwner=true, ownerId=user_1, roomMembersCount=1\n# [COG] Added player to match: مالك الغرفة (user_1)\n# [COG] Resumed after 0ms pause, remaining=15s\n# [COG] Resumed after 0ms pause, remaining=3s\n# [COG] Bot added successfully: القائد الهادئ@bot (bot_ar_18), diff=hard, totalContestants=2\n# [COG] Bot removed: القائد الهادئ@bot (bot_ar_18), remaining=1\n# [COG] handleAddBot rejected: match is running\n# [COG] Resumed after 0ms pause, remaining=0s\n# [COG] Resumed after 0ms pause, remaining=15s\n# [COG] Bot added successfully: حارس التفوّق@bot (bot_ar_3), diff=normal, totalContestants=2\n# [COG] Bot removed: حارس التفوّق@bot (bot_ar_3), remaining=1\n# [COG] Bot added successfully: درع التكتيك@bot (bot_ar_13), diff=hard, totalContestants=2\n# [COG] Resumed after 0ms pause, remaining=15s\n# [COG] Resumed after 0ms pause, remaining=15s\n# [COG] Member connect: uid=late, isOwner=false, ownerId=, roomMembersCount=1\n# [COG] Member connect: uid=s, isOwner=false, ownerId=, roomMembersCount=1\n# [COG] Bot added successfully: المنافس الصامت@bot (bot_ar_2), diff=normal, totalContestants=2\n# [COG] Bot added successfully: شرارة الفوز@bot (bot_ar_12), diff=hard, totalContestants=3\n# [COG] Bot added successfully: صانع الانتصار@bot (bot_ar_1), diff=normal, totalContestants=4\n# Subtest: member_can_join\nok 1 - member_can_join\n  ---\n  duration_ms: 4.3\n  type: 'test'\n  ...\n# Subtest: non_member_is_rejected\nok 2 - non_member_is_rejected\n  ---\n  duration_ms: 21.0568\n  type: 'test'\n  ...\n# Subtest: unauthenticated_is_rejected\nok 3 - unauthenticated_is_rejected\n  ---\n  duration_ms: 0.3108\n  type: 'test'\n  ...\n# Subtest: client_supplied_owner_id_is_ignored\nok 4 - client_supplied_owner_id_is_ignored\n  ---\n  duration_ms: 1.6547\n  type: 'test'\n  ...\n# Subtest: empty_member_list_does_not_grant_ownership\nok 5 - empty_member_list_does_not_grant_ownership\n  ---\n  duration_ms: 0.5326\n  type: 'test'\n  ...\n# Subtest: owner_can_start_match\nok 6 - owner_can_start_match\n  ---\n  duration_ms: 1.93\n  type: 'test'\n  ...\n# Subtest: non_owner_cannot_start_match\nok 7 - non_owner_cannot_start_match\n  ---\n  duration_ms: 0.2943\n  type: 'test'\n  ...\n# Subtest: legal_answer_submitted\nok 8 - legal_answer_submitted\n  ---\n  duration_ms: 1.2574\n  type: 'test'\n  ...\n# Subtest: illegal_answer_rejected\nok 9 - illegal_answer_rejected\n  ---\n  duration_ms: 0.8764\n  type: 'test'\n  ...\n# Subtest: correct_answer_keeps_survival_score\nok 10 - correct_answer_keeps_survival_score\n  ---\n  duration_ms: 0.9\n  type: 'test'\n  ...\n# Subtest: wrong_answer_costs_one_survival_point\nok 11 - wrong_answer_costs_one_survival_point\n  ---\n  duration_ms: 0.492\n  type: 'test'\n  ...\n# Subtest: reaching_zero_eliminates_player_and_broadcasts_event\nok 12 - reaching_zero_eliminates_player_and_broadcasts_event\n  ---\n  duration_ms: 1.2178\n  type: 'test'\n  ...\n# Subtest: round_timeout_evaluates_answers\nok 13 - round_timeout_evaluates_answers\n  ---\n  duration_ms: 1.3717\n  type: 'test'\n  ...\n# Subtest: round_is_not_evaluated_twice\nok 14 - round_is_not_evaluated_twice\n  ---\n  duration_ms: 0.8427\n  type: 'test'\n  ...\n# Subtest: owner_can_pause_and_resume\nok 15 - owner_can_pause_and_resume\n  ---\n  duration_ms: 1.3389\n  type: 'test'\n  ...\n# Subtest: answers_are_rejected_while_paused\nok 16 - answers_are_rejected_while_paused\n  ---\n  duration_ms: 0.4584\n  type: 'test'\n  ...\n# Subtest: resume_rearms_round_alarm_with_remaining_time\nok 17 - resume_rearms_round_alarm_with_remaining_time\n  ---\n  duration_ms: 0.5632\n  type: 'test'\n  ...\n# Subtest: pause_flag_is_cleared_when_match_starts_or_stops\nok 18 - pause_flag_is_cleared_when_match_starts_or_stops\n  ---\n  duration_ms: 0.7625\n  type: 'test'\n  ...\n# Subtest: match_finishes_with_winner\nok 19 - match_finishes_with_winner\n  ---\n  duration_ms: 0.1704\n  type: 'test'\n  ...\n# Subtest: tie_has_no_winner\nok 20 - tie_has_no_winner\n  ---\n  duration_ms: 0.1178\n  type: 'test'\n  ...\n# Subtest: owner_can_replace_player\nok 21 - owner_can_replace_player\n  ---\n  duration_ms: 0.4568\n  type: 'test'\n  ...\n# Subtest: replacement_inherits_authoritative_state\nok 22 - replacement_inherits_authoritative_state\n  ---\n  duration_ms: 0.197\n  type: 'test'\n  ...\n# Subtest: replacement_inherits_eliminated_flag\nok 23 - replacement_inherits_eliminated_flag\n  ---\n  duration_ms: 0.2426\n  type: 'test'\n  ...\n# Subtest: replacement_rejects_spectator_or_active_member\nok 24 - replacement_rejects_spectator_or_active_member\n  ---\n  duration_ms: 0.1244\n  type: 'test'\n  ...\n# Subtest: replacement_rejects_unsafe_transition\nok 25 - replacement_rejects_unsafe_transition\n  ---\n  duration_ms: 0.1052\n  type: 'test'\n  ...\n# Subtest: replacement_rejected_while_round_result_is_revealed\nok 26 - replacement_rejected_while_round_result_is_revealed\n  ---\n  duration_ms: 0.111\n  type: 'test'\n  ...\n# Subtest: bot_can_be_added_and_makes_move\nok 27 - bot_can_be_added_and_makes_move\n  ---\n  duration_ms: 1.4232\n  type: 'test'\n  ...\n# Subtest: bots_are_locked_while_match_is_running\nok 28 - bots_are_locked_while_match_is_running\n  ---\n  duration_ms: 0.522\n  type: 'test'\n  ...\n# Subtest: disconnected_player_does_not_stall_the_round\nok 29 - disconnected_player_does_not_stall_the_round\n  ---\n  duration_ms: 0.6679\n  type: 'test'\n  ...\n# Subtest: owner_can_start_languages_category_with_target_language\nok 30 - owner_can_start_languages_category_with_target_language\n  ---\n  duration_ms: 122.3256\n  type: 'test'\n  ...\n# Subtest: owner_can_restart_match_while_in_progress_and_switch_category\nok 31 - owner_can_restart_match_while_in_progress_and_switch_category\n  ---\n  duration_ms: 0.734\n  type: 'test'\n  ...\n# Subtest: option_shuffle_is_a_fair_permutation\nok 32 - option_shuffle_is_a_fair_permutation\n  ---\n  duration_ms: 16.9251\n  type: 'test'\n  ...\n# Subtest: question_bank_is_usable\nok 33 - question_bank_is_usable\n  ---\n  duration_ms: 0.1389\n  type: 'test'\n  ...\n# Subtest: owner_can_remove_member_and_round_resolves_without_them\nok 34 - owner_can_remove_member_and_round_resolves_without_them\n  ---\n  duration_ms: 2.5334\n  type: 'test'\n  ...\n# Subtest: removing_a_member_broadcasts_player_removed\nok 35 - removing_a_member_broadcasts_player_removed\n  ---\n  duration_ms: 0.523\n  type: 'test'\n  ...\n# Subtest: non_owner_cannot_remove_another_member\nok 36 - non_owner_cannot_remove_another_member\n  ---\n  duration_ms: 0.2339\n  type: 'test'\n  ...\n# Subtest: member_can_remove_itself\nok 37 - member_can_remove_itself\n  ---\n  duration_ms: 0.1704\n  type: 'test'\n  ...\n# Subtest: removing_a_member_without_id_is_rejected\nok 38 - removing_a_member_without_id_is_rejected\n  ---\n  duration_ms: 0.1115\n  type: 'test'\n  ...\n# Subtest: removing_a_non_player_is_silent\nok 39 - removing_a_non_player_is_silent\n  ---\n  duration_ms: 0.1193\n  type: 'test'\n  ...\n# Subtest: removing_the_last_player_returns_match_to_waiting\nok 40 - removing_the_last_player_returns_match_to_waiting\n  ---\n  duration_ms: 0.4468\n  type: 'test'\n  ...\n# Subtest: removing_a_member_leaves_the_sole_survivor_as_winner\nok 41 - removing_a_member_leaves_the_sole_survivor_as_winner\n  ---\n  duration_ms: 0.516\n  type: 'test'\n  ...\n# Subtest: malformed_protocol_messages_are_rejected_without_throwing\nok 42 - malformed_protocol_messages_are_rejected_without_throwing\n  ---\n  duration_ms: 0.1561\n  type: 'test'\n  ...\n# Subtest: bot_ban_cannot_remove_a_human\nok 43 - bot_ban_cannot_remove_a_human\n  ---\n  duration_ms: 0.2059\n  type: 'test'\n  ...\n# Subtest: bot_ban_is_locked_during_a_match\nok 44 - bot_ban_is_locked_during_a_match\n  ---\n  duration_ms: 0.1123\n  type: 'test'\n  ...\n# Subtest: replacement_rejects_an_arbitrary_disconnected_identity\nok 45 - replacement_rejects_an_arbitrary_disconnected_identity\n  ---\n  duration_ms: 0.1622\n  type: 'test'\n  ...\n# Subtest: replacing_a_bot_removes_its_bot_roster_entry\nok 46 - replacing_a_bot_removes_its_bot_roster_entry\n  ---\n  duration_ms: 0.1948\n  type: 'test'\n  ...\n# Subtest: answer_after_authoritative_deadline_is_not_scored_as_submitted\nok 47 - answer_after_authoritative_deadline_is_not_scored_as_submitted\n  ---\n  duration_ms: 0.2944\n  type: 'test'\n  ...\n# Subtest: stale_evaluation_callback_cannot_score_while_paused\nok 48 - stale_evaluation_callback_cannot_score_while_paused\n  ---\n  duration_ms: 0.0909\n  type: 'test'\n  ...\n# Subtest: revealed_phase_pause_clears_timers_and_resume_rearms_transition\nok 49 - revealed_phase_pause_clears_timers_and_resume_rearms_transition\n  ---\n  duration_ms: 0.6862\n  type: 'test'\n  ...\n# Subtest: new_round_and_answers_are_durably_saved\nok 50 - new_round_and_answers_are_durably_saved\n  ---\n  duration_ms: 1.3116\n  type: 'test'\n  ...\n# Subtest: alarm_does_not_expire_a_newer_round_before_its_deadline\nok 51 - alarm_does_not_expire_a_newer_round_before_its_deadline\n  ---\n  duration_ms: 0.3082\n  type: 'test'\n  ...\n# Subtest: fractional_question_count_never_creates_fractional_scores\nok 52 - fractional_question_count_never_creates_fractional_scores\n  ---\n  duration_ms: 0.5093\n  type: 'test'\n  ...\n# Subtest: snapshots_expose_bans_but_never_an_answer_before_reveal\nok 53 - snapshots_expose_bans_but_never_an_answer_before_reveal\n  ---\n  duration_ms: 0.264\n  type: 'test'\n  ...\n# Subtest: rounds_add_five_seconds_reading_phase_before_answer_timer\nok 54 - rounds_add_five_seconds_reading_phase_before_answer_timer\n  ---\n  duration_ms: 1.8045\n  type: 'test'\n  ...\n# Subtest: bot_kick_ban_and_unban_broadcast_distinct_events\nok 55 - bot_kick_ban_and_unban_broadcast_distinct_events\n  ---\n  duration_ms: 0.904\n  type: 'test'\n  ...\n# Subtest: three_lives_allow_elimination_before_the_final_question\nok 56 - three_lives_allow_elimination_before_the_final_question\n  ---\n  duration_ms: 0.877\n  type: 'test'\n  ...\n# Subtest: spectators_cannot_submit_answers_or_receive_questions\nok 57 - spectators_cannot_submit_answers_or_receive_questions\n  ---\n  duration_ms: 0.5216\n  type: 'test'\n  ...\n# Subtest: spectator_wire_payloads_are_empty_across_rounds_pause_reconnect_and_finish\nok 58 - spectator_wire_payloads_are_empty_across_rounds_pause_reconnect_and_finish\n  ---\n  duration_ms: 0.8324\n  type: 'test'\n  ...\n# Subtest: spectator_ambience_cues_carry_phase_and_timing_only\nok 59 - spectator_ambience_cues_carry_phase_and_timing_only\n  ---\n  duration_ms: 0.9862\n  type: 'test'\n  ...\n# Subtest: pre_match_spectator_role_removes_all_of_the_users_sockets_from_match_feed\nok 60 - pre_match_spectator_role_removes_all_of_the_users_sockets_from_match_feed\n  ---\n  duration_ms: 0.5664\n  type: 'test'\n  ...\n# Subtest: late_joiners_get_no_match_content_but_eliminated_contestants_keep_it\nok 61 - late_joiners_get_no_match_content_but_eliminated_contestants_keep_it\n  ---\n  duration_ms: 0.6152\n  type: 'test'\n  ...\n# Subtest: pre_match_reconnect_reconciles_listener_role_before_sending_a_snapshot\nok 62 - pre_match_reconnect_reconciles_listener_role_before_sending_a_snapshot\n  ---\n  duration_ms: 1.0751\n  type: 'test'\n  ...\n# Subtest: solo_player_cannot_start_without_bot_or_second_player\nok 63 - solo_player_cannot_start_without_bot_or_second_player\n  ---\n  duration_ms: 0.463\n  type: 'test'\n  ...\n# Subtest: owner_plus_one_bot_can_start_match\nok 64 - owner_plus_one_bot_can_start_match\n  ---\n  duration_ms: 0.9714\n  type: 'test'\n  ...\n# Subtest: more_than_four_active_players_cannot_start_without_spectator\nok 65 - more_than_four_active_players_cannot_start_without_spectator\n  ---\n  duration_ms: 0.3541\n  type: 'test'\n  ...\n# Subtest: scaled_lives_and_four_streak_comeback\nok 66 - scaled_lives_and_four_streak_comeback\n  ---\n  duration_ms: 2.081\n  type: 'test'\n  ...\n# Subtest: tied_configured_rounds_enter_decider_until_sole_winner\nok 67 - tied_configured_rounds_enter_decider_until_sole_winner\n  ---\n  duration_ms: 1.7059\n  type: 'test'\n  ...\n# Subtest: decider_disables_comeback_and_prevents_tie_past_100_questions\nok 68 - decider_disables_comeback_and_prevents_tie_past_100_questions\n  ---\n  duration_ms: 7.9573\n  type: 'test'\n  ...\n# Subtest: teams_requires_four_players_and_valid_teammate\nok 69 - teams_requires_four_players_and_valid_teammate\n  ---\n  duration_ms: 1.2037\n  type: 'test'\n  ...\n# Subtest: teams_cross_rotation_and_hides_questions_from_bench_teammates\nok 70 - teams_cross_rotation_and_hides_questions_from_bench_teammates\n  ---\n  duration_ms: 3.7389\n  type: 'test'\n  ...\n# Subtest: teams_shared_lives_four_streak_comeback_and_decider_no_tie\nok 71 - teams_shared_lives_four_streak_comeback_and_decider_no_tie\n  ---\n  duration_ms: 3.7294\n  type: 'test'\n  ...\n# Subtest: teams_with_bots_and_member_removal_or_replacement\nok 72 - teams_with_bots_and_member_removal_or_replacement\n  ---\n  duration_ms: 1.2307\n  type: 'test'\n  ...\n# Subtest: finance_questions_follow_each_players_app_language_and_join_updates_it\nok 73 - finance_questions_follow_each_players_app_language_and_join_updates_it\n  ---\n  duration_ms: 1.3671\n  type: 'test'\n  ...\n# Subtest: psychology_category_has_2000_balanced_questions_in_all_4_languages_and_works_via_assets_or_node\nok 74 - psychology_category_has_2000_balanced_questions_in_all_4_languages_and_works_via_assets_or_node\n  ---\n  duration_ms: 134.2855\n  type: 'test'\n  ...\n# Subtest: ai_computing_and_psychology_8_sections_have_balanced_banks_and_start_matches\nok 75 - ai_computing_and_psychology_8_sections_have_balanced_banks_and_start_matches\n  ---\n  duration_ms: 294.2685\n  type: 'test'\n  ...\n1..75\n# tests 75\n# suites 0\n# pass 75\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 846.4965\n"
+    }
+  ],
+  "deployProblems": [],
+  "generatedAt": "2026-12-06T17:42:23.898Z",
+  "id": "clash-of-geniuses",
+  "importMode": "update",
+  "manualChecks": [
+    "two_accounts",
+    "talkback",
+    "legal_and_illegal_moves",
+    "connection_loss_and_restore"
+  ],
+  "mode": "run",
+  "qualityGate": {
+    "accessibility": {
+      "requiredLocales": [
+        "ar",
+        "en",
+        "fr",
+        "es"
+      ],
+      "requiresSemantics": true,
+      "staticSemanticsCheck": "passed"
+    },
+    "implementation": {
+      "clientTransportCheck": "passed",
+      "placeholderCheck": "passed",
+      "staticIntegrationCheck": "passed",
+      "testsShapeCheck": "passed",
+      "workerAuthorityCheck": "passed",
+      "workerAuthorizationCheck": "passed"
+    },
+    "protocol": {
+      "clientToServer": [
+        "join",
+        "start_game",
+        "submit_answer",
+        "pause_game",
+        "resume_game",
+        "stop_game",
+        "add_bot",
+        "remove_bot",
+        "replace_player",
+        "remove_player"
+      ],
+      "requiredScenarios": [
+        "member_can_join",
+        "non_member_is_rejected",
+        "unauthenticated_is_rejected",
+        "client_supplied_owner_id_is_ignored",
+        "empty_member_list_does_not_grant_ownership",
+        "owner_can_start_match",
+        "non_owner_cannot_start_match",
+        "legal_answer_submitted",
+        "illegal_answer_rejected",
+        "correct_answer_keeps_survival_score",
+        "wrong_answer_costs_one_survival_point",
+        "reaching_zero_eliminates_player_and_broadcasts_event",
+        "round_timeout_evaluates_answers",
+        "round_is_not_evaluated_twice",
+        "disconnected_player_does_not_stall_the_round",
+        "owner_can_pause_and_resume",
+        "answers_are_rejected_while_paused",
+        "resume_rearms_round_alarm_with_remaining_time",
+        "pause_flag_is_cleared_when_match_starts_or_stops",
+        "match_finishes_with_winner",
+        "tie_has_no_winner",
+        "owner_can_replace_player",
+        "replacement_inherits_authoritative_state",
+        "replacement_inherits_eliminated_flag",
+        "replacement_rejects_spectator_or_active_member",
+        "replacement_rejects_unsafe_transition",
+        "replacement_rejected_while_round_result_is_revealed",
+        "bot_can_be_added_and_makes_move",
+        "bots_are_locked_while_match_is_running",
+        "owner_can_start_languages_category_with_target_language",
+        "owner_can_restart_match_while_in_progress_and_switch_category",
+        "option_shuffle_is_a_fair_permutation",
+        "question_bank_is_usable",
+        "owner_can_remove_member_and_round_resolves_without_them",
+        "removing_a_member_broadcasts_player_removed",
+        "non_owner_cannot_remove_another_member",
+        "member_can_remove_itself",
+        "removing_a_member_without_id_is_rejected",
+        "removing_a_non_player_is_silent",
+        "removing_the_last_player_returns_match_to_waiting",
+        "removing_a_member_leaves_the_sole_survivor_as_winner"
+      ],
+      "serverToClient": [
+        "snapshot",
+        "game_started",
+        "game_stopped",
+        "new_round",
+        "answer_submitted",
+        "round_result",
+        "player_eliminated",
+        "player_removed",
+        "game_paused",
+        "game_resumed",
+        "match_won",
+        "player_replaced",
+        "bot_added",
+        "bot_removed",
+        "error"
+      ]
+    },
+    "requiredManualChecks": [
+      "two_accounts",
+      "talkback",
+      "legal_and_illegal_moves",
+      "connection_loss_and_restore"
+    ]
+  },
+  "roomActions": {
+    "integrationHooks": [
+      "ensureConnection",
+      "events",
+      "announcementFor",
+      "liveStatus",
+      "isPlayingMatch",
+      "disposeForRoom",
+      "showGameHowToPlay",
+      "showGameStartGame",
+      "showGameAddBot",
+      "botParticipants",
+      "bannedBots",
+      "banBot",
+      "unbanBot",
+      "kickBot",
+      "handleMemberRemoved",
+      "handleVoluntaryLeave",
+      "setMemberSpectator",
+      "transferOwnership",
+      "stopGame",
+      "pauseGame",
+      "resumeGame",
+      "roomIcon"
+    ],
+    "path": "lib/src/features/games/imported/clash-of-geniuses/room_actions.dart",
+    "requiredFunctions": [
+      "showGameHowToPlay",
+      "showGameStartGame",
+      "activePlayerIds",
+      "replacePlayer"
+    ]
+  }
+}

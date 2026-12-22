@@ -1,0 +1,13 @@
+=== Audio Generation Script: unit_meter ===
+
+[العربية / Arabic]
+متر
+
+[الإنجليزية / English]
+Meter
+
+[الفرنسية / French]
+Mètre
+
+[الإسبانية / Spanish]
+Metro

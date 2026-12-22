@@ -1,0 +1,13 @@
+=== Audio Generation Script: time_left_to_drop ===
+
+[العربية / Arabic]
+متبقي للنزول من الطائرة
+
+[الإنجليزية / English]
+Time left to drop
+
+[الفرنسية / French]
+Temps restant avant le saut
+
+[الإسبانية / Spanish]
+Tiempo restante para saltar

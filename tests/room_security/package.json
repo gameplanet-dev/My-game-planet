@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "@firebase/rules-unit-testing": "5.0.2",
+    "firebase": "12.19.0",
+    "firebase-tools": "13.35.1"
+  },
+  "private": true,
+  "scripts": {
+    "test": "cp ../../firestore.rules firestore.rules && firebase emulators:exec --project demo-room-review --only firestore 'node rules_test.mjs && node v8_support_users_test.mjs && node v9_private_test.mjs && node backfill_v9_test.mjs'",
+    "test:rest": "firebase emulators:exec --project demo-room-review --only firestore 'node worker_firestore_integration.mjs'"
+  },
+  "type": "module"
+}

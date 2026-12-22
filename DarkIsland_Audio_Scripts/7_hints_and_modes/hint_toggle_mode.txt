@@ -1,0 +1,13 @@
+=== Audio Generation Script: hint_toggle_mode ===
+
+[العربية / Arabic]
+لتبديل الوضع
+
+[الإنجليزية / English]
+To toggle mode
+
+[الفرنسية / French]
+Pour changer de mode
+
+[الإسبانية / Spanish]
+Para cambiar de modo

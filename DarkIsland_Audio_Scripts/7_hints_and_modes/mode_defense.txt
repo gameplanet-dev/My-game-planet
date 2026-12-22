@@ -1,0 +1,13 @@
+=== Audio Generation Script: mode_defense ===
+
+[العربية / Arabic]
+وضع الدفاع
+
+[الإنجليزية / English]
+Defense mode
+
+[الفرنسية / French]
+Mode défense
+
+[الإسبانية / Spanish]
+Modo defensa
