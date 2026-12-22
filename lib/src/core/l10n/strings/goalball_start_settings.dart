@@ -62,8 +62,6 @@ const englishGoalballStartSettings = {
   'مستوى أصوات النظام والتنبيهات': 'System and alert volume',
   'مستوى أصوات النظام يضبط ما تسمعه من المنصّة نفسها: تنبيهات فقدان الاتصال واستعادته، وطرق الباب، وفتح المايك وإغلاقه، ودخول الأعضاء وخروجهم، والرسائل. وهو مستقلّ عن مستوى المحادثات، فإسكات الآخرين لا يُسكت تنبيهات الاتصال.':
       'System volume controls what you hear from the platform itself: connection lost and restored alerts, knocking, opening and closing the mic, members joining and leaving, and messages. It is independent of the conversation volume, so muting others does not silence connection alerts.',
-  'وضع الفرق يحتاج أربعة لاعبين نشطين وتحديد زميلك.':
-      'Team mode requires 4 active players and selecting your teammate.',
   'تبديل الدور: الآن {playerOne} ضد {playerTwo}.':
       'Turn switched: now {playerOne} against {playerTwo}.',
   'انتهت المباراة بفوز فريق {name}.':
@@ -116,8 +114,6 @@ const frenchGoalballStartSettings = {
   'مستوى أصوات النظام والتنبيهات': 'Volume du système et des alertes',
   'مستوى أصوات النظام يضبط ما تسمعه من المنصّة نفسها: تنبيهات فقدان الاتصال واستعادته، وطرق الباب، وفتح المايك وإغلاقه، ودخول الأعضاء وخروجهم، والرسائل. وهو مستقلّ عن مستوى المحادثات، فإسكات الآخرين لا يُسكت تنبيهات الاتصال.':
       'Le volume du système contrôle ce que vous entendez de la plateforme elle-même : alertes de perte et de rétablissement de la connexion, frappes à la porte, ouverture et fermeture du micro, entrée et sortie des membres, et messages. Il est indépendant du volume des conversations : couper les autres ne coupe pas les alertes de connexion.',
-  'وضع الفرق يحتاج أربعة لاعبين نشطين وتحديد زميلك.':
-      'Le mode équipe nécessite 4 joueurs actifs et la sélection de votre coéquipier.',
   'تبديل الدور: الآن {playerOne} ضد {playerTwo}.':
       'Tour changé : maintenant {playerOne} contre {playerTwo}.',
   'انتهت المباراة بفوز فريق {name}.':
@@ -170,8 +166,6 @@ const spanishGoalballStartSettings = {
   'مستوى أصوات النظام والتنبيهات': 'Volumen del sistema y de las alertas',
   'مستوى أصوات النظام يضبط ما تسمعه من المنصّة نفسها: تنبيهات فقدان الاتصال واستعادته، وطرق الباب، وفتح المايك وإغلاقه، ودخول الأعضاء وخروجهم، والرسائل. وهو مستقلّ عن مستوى المحادثات، فإسكات الآخرين لا يُسكت تنبيهات الاتصال.':
       'El volumen del sistema controla lo que oyes de la propia plataforma: avisos de pérdida y restablecimiento de la conexión, llamadas a la puerta, apertura y cierre del micrófono, entrada y salida de miembros, y mensajes. Es independiente del volumen de las conversaciones, así que silenciar a los demás no silencia los avisos de conexión.',
-  'وضع الفرق يحتاج أربعة لاعبين نشطين وتحديد زميلك.':
-      'El modo de equipo requiere 4 jugadores activos y seleccionar a tu compañero.',
   'تبديل الدور: الآن {playerOne} ضد {playerTwo}.':
       'Turno cambiado: ahora {playerOne} contra {playerTwo}.',
   'انتهت المباراة بفوز فريق {name}.':

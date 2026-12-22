@@ -102,7 +102,7 @@ jobs:
         run: node tool/check_no_secrets.mjs --self-test && node tool/check_no_secrets.mjs
 
       - name: Check l10n key collisions
-        run: node tool/check_l10n_key_collisions.mjs --baseline=tool/l10n_collision_baseline.json
+        run: node tool/check_l10n_key_collisions.mjs --strict
 
       - name: Check version consistency
         run: dart run tool/check_version_consistency.dart

@@ -65,10 +65,6 @@ const spanish = {
   '{name}: {count} رسالة غير مقروءة. {message}':
       '{name}: {count} mensajes sin leer. {message}',
   'أصبحت الغرفة خاصة.': 'La sala ahora es privada.',
-  'أصبحت الغرفة عامة.': 'La sala ahora es pública.',
-  'أصبحت الغرفة خاصة بالاستئذان.':
-      'La sala ahora requiere autorización para entrar.',
-  'أصبحت الغرفة خاصة بكلمة مرور.': 'La sala ahora es privada con contraseña.',
   'تعذر تغيير خصوصية الغرفة. حاول مرة أخرى.':
       'No se pudo cambiar la privacidad de la sala. Inténtalo de nuevo.',
   'قام مالك الغرفة بإجراء إشراف على الغرفة.':
@@ -177,7 +173,6 @@ const spanish = {
   'الألعاب': 'Juegos',
   'متاحة': 'Disponible',
   'قريباً': 'Próximamente',
-  'هذه الواجهة ضمن مسار البناء الحالي. ستُستبدل بالوظيفة الكاملة في المرحلة التالية.': 'Esta pantalla forma parte del proceso de desarrollo actual. Se sustituirá por la función completa en la siguiente fase.',
   'العودة إلى الصفحة الرئيسية': 'Volver al inicio',
   'البريد الإلكتروني': 'Correo electrónico',
   'كلمة المرور': 'Contraseña',
@@ -225,15 +220,10 @@ const spanish = {
   'نعم': 'Sí',
   'لا': 'No',
   'موافق': 'Aceptar',
-  'حفظ': 'Guardar',
   'حذف': 'Eliminar',
-  'إغلاق': 'Cerrar',
   'فتح القائمة': 'Abrir menú',
   'إغلاق القائمة': 'Cerrar menú',
-  'متصل الآن': 'Conectado ahora',
   'جار التحقق من الاتصال': 'Comprobando la conexión',
-  'غير متصل': 'Sin conexión',
-  'الأصدقاء المتصلون': 'Amigos conectados',
   'إنشاء غرفة': 'Crear una sala',
   'الانضمام إلى غرفة': 'Unirse a una sala',
   'الغرف المحفوظة': 'Salas guardadas',
@@ -277,7 +267,6 @@ const spanish = {
       'No hay conexión a Internet. Actívala e inténtalo de nuevo.',
   'فشل الدخول. يرجى المحاولة مجدداً بعد التأكد من اتصال الإنترنت.': 'No se pudo iniciar sesión. Comprueba tu conexión a Internet e inténtalo de nuevo.',
   'مرحباً بكم في GamePlanet. جاري الدخول إلى اللعبة، يرجى الانتظار.': 'Te damos la bienvenida a GamePlanet. Entrando al juego, espera por favor.',
-  'مرحباً بكم في GamePlanet': 'Te damos la bienvenida a GamePlanet',
   'جاري الدخول إلى اللعبة، يرجى الانتظار.':
       'Entrando al juego, espera por favor.',
   'مغادرة GamePlanet': 'Salir de GamePlanet',
@@ -296,7 +285,6 @@ const spanish = {
   'وضع المتفرج للألعاب': 'Modo espectador de juegos',
   'فعّله مالك الغرفة لك. ستخرج من دائرة اللعبة فقط، والصوت يعمل كالمعتاد.': 'El propietario de la sala lo activó para ti. Solo saldrás de la rotación del juego; el chat de voz seguirá funcionando.',
   'يستخدم لأهلية الألعاب المستقبلية فقط، ولا يؤثر في الميكروفون أو الاستماع.': 'Se usa solo para la elegibilidad en juegos futuros. No afecta al micrófono ni a la escucha.',
-  'لا يمكنك إلغاء وضع المتفرج لأن مالك الغرفة فعّله لك.': 'No puedes desactivar el modo espectador porque el propietario de la sala lo activó para ti.',
   'المساعدة والدعم': 'Ayuda y asistencia',
   'سياسة الخصوصية والشروط': 'Política de privacidad y condiciones',
   'تسجيل الخروج': 'Cerrar sesión',
@@ -308,14 +296,11 @@ const spanish = {
   'تعذر الانضمام إلى الغرفة. تحقق من اتصالك أو انشر قواعد الغرف الجديدة ثم حاول مرة أخرى.': 'No se pudo unir a la sala. Comprueba tu conexión o publica las reglas nuevas y vuelve a intentarlo.',
   'غرفة خاصة': 'Sala privada',
   'خيارات الخصوصية': 'Opciones de privacidad',
-  'هل تريد دق باب الغرفة {room}؟': '¿Quieres llamar a la puerta de {room}?',
   'دق الباب': 'Llamar',
   'تم دق الباب. يرجى انتظار المالك ريثما يفتح لك الباب.':
       'Has llamado. Espera a que el propietario abra la puerta.',
   'تعذر إرسال طلب الدخول. حاول مرة أخرى.':
       'No se pudo enviar la solicitud de acceso. Inténtalo de nuevo.',
-  'رفض مالك الغرفة طلب الدخول.':
-      'El propietario de la sala rechazó la solicitud de acceso.',
   'غرف الدردشة': 'Salas de chat',
   'غرف الدردشة: {count}': 'Salas de chat: {count}',
   'لا توجد غرف محفوظة.': 'No hay salas guardadas.',
@@ -329,14 +314,11 @@ const spanish = {
       'Sala {room}. Espera a que el propietario abra la puerta.',
   'غرفة {room}. {count} أعضاء. {members}':
       'Sala {room}. {count} miembros. {members}',
-  'غرفة {room}': 'Sala {room}',
   'جار الانضمام إلى الغرفة.': 'Uniéndote a la sala.',
   'يجري دق الباب، يرجى الانتظار.': 'Llamando a la puerta, espera.',
   'يرجى انتظار المالك ريثما يفتح لك الباب.':
       'Espera a que el propietario abra la puerta.',
   '{count} أعضاء · {members}': '{count} miembros · {members}',
-  'اختيار نوع الغرفة.': 'Elige un tipo de sala.',
-  'اسم الغرفة.': 'Nombre de la sala.',
   'اسم الغرفة من حرف إلى 20 حرفاً.':
       'El nombre de la sala debe tener entre 1 y 20 caracteres.',
   'اختر موضوع الغرفة.': 'Elige el tema de la sala.',
@@ -350,17 +332,6 @@ const spanish = {
   'طاولة دردشة': 'Mesa de chat',
   'استخدام اسمي': 'Usar mi nombre',
   'متابعة': 'Continuar',
-  'عام': 'General',
-  'سياسة': 'Política',
-  'إسلام': 'Islam',
-  'علوم': 'Ciencia',
-  'لغات': 'Idiomas',
-  'اجتماعي': 'Social',
-  'نفسي': 'Bienestar',
-  'موضوع خاص': 'Tema personalizado',
-  'خاص': 'Personalizado',
-  'اكتب موضوعك': 'Escribe tu tema',
-  'هيا إلى الغرفة': 'Entrar en la sala',
   'إعدادات الدردشة الصوتية': 'Ajustes del chat de voz',
   'إعدادات الدردشة الكتابية': 'Ajustes del chat de texto',
   'هذه الإعدادات متاحة لمالك الغرفة فقط.':
@@ -384,29 +355,16 @@ const spanish = {
   'كتم {name}': 'Silenciar a {name}',
   'السماح لـ {name} بالكتابة': 'Permitir que {name} escriba',
   'منع {name} من الكتابة': 'Impedir que {name} escriba',
-  'غرفة الدردشة': 'Sala de chat',
   'هذه الغرفة لم تعد متاحة.': 'Esta sala ya no está disponible.',
-  'إجراءات الغرفة': 'Acciones de la sala',
   'كيفية لعب اللعبة': 'Cómo jugar',
-  'بدء اللعبة': 'Iniciar el juego',
-  'إضافة بوت': 'Añadir un bot',
-  'من في الغرفة': 'Quién está en la sala',
-  'جعل الغرفة خاصة': 'Hacer la sala privada',
-  'جعل الغرفة عامة': 'Hacer la sala pública',
-  'تغيير موضوع الغرفة': 'Cambiar tema de la sala',
-  'مغادرة الغرفة': 'Salir de la sala',
   'قائمة المحظورين': 'Miembros bloqueados',
   'عدد المحظورين: {count}': 'Miembros bloqueados: {count}',
   'لا يوجد أعضاء محظورون.': 'No hay miembros bloqueados.',
   'فك الحظر': 'Desbloquear',
-  'هل تريد فك الحظر عن {name}؟': '¿Quieres desbloquear a {name}?',
   'هناك أحد يدق': 'Alguien está llamando',
   'فتح الباب': 'Abrir la puerta',
-  'هل تريد فتح الباب لـ {name}؟': '¿Quieres abrir la puerta a {name}?',
   'تجاهل': 'Ignorar',
   'تعيين مالك الغرفة': 'Asignar propietario de la sala',
-  'هل تريد تعيين {name} مالكاً للغرفة؟':
-      '¿Quieres hacer a {name} propietario de la sala?',
   'تعيينه مالكاً': 'Hacer propietario',
   'إسكات': 'Silenciar',
   'سماع': 'Activar sonido',
@@ -417,7 +375,6 @@ const spanish = {
   'تعذر إسكات هذا العضو. حاول مرة أخرى.':
       'No se pudo silenciar a este miembro. Inténtalo de nuevo.',
   'طرد من الغرفة': 'Expulsar de la sala',
-  'هل تريد طرد {name} من الغرفة؟': '¿Quieres expulsar a {name} de la sala?',
   'طرده من الغرفة': 'Expulsar de la sala',
   'حظر من الغرفة': 'Bloquear en la sala',
   'سيُطرد {name} ولن يستطيع الانضمام مجدداً. هل تريد المتابعة؟':
@@ -426,7 +383,6 @@ const spanish = {
   'إلغاء وضع المتفرج': 'Desactivar modo espectador',
   'تفعيل وضع المتفرج': 'Activar modo espectador',
   'عرض الملف الشخصي': 'Ver perfil',
-  'مالك الغرفة': 'Propietario de la sala',
   'عضو': 'Miembro',
   'داخل الدردشة الصوتية': 'En el chat de voz',
   'داخل الدردشة الصوتية · يتحدث': 'En el chat de voz · Hablando',
@@ -527,7 +483,6 @@ const spanish = {
   'تم قبول {name} صديقاً.': '{name} ahora es tu amigo.',
   'تم رفض طلب الصداقة.': 'Solicitud de amistad rechazada.',
   'تم فك الحظر.': 'Usuario desbloqueado.',
-  'غير متاح حالياً': 'No disponible ahora',
   'يجب تسجيل الدخول لفتح الرسائل.': 'Inicia sesión para abrir los mensajes.',
   'رسائل الغرف': 'Mensajes de salas',
   'الرسائل الخاصة': 'Mensajes privados',
@@ -598,8 +553,6 @@ const spanish = {
   'يرجى إكمال نوع التذكرة وجميع الحقول المطلوبة.':
       'Completa el tipo de ticket y todos los campos obligatorios.',
   'تم إرسال تذكرتك بنجاح.': 'Tu ticket se envió correctamente.',
-  'اقتراح': 'Sugerencia',
-  'مشكلة في التطبيق': 'Problema de la aplicación',
   'الإبلاغ عن مستخدم': 'Denunciar a un usuario',
   'إبلاغ عن {name}': 'Denuncia sobre {name}',
   'إرفاق دليل': 'Adjuntar prueba',
@@ -639,7 +592,6 @@ const spanish = {
   'مقطع {number} من الأدلة': 'Clip de prueba {number}',
   'سيُرفق معها {count} رسالة مجاورة للسياق، وستُوسَم [سياق].': 'Se adjuntarán {count} mensaje(s) cercano(s) como contexto y se marcarán [contexto].',
   'مشاكل الحسابات': 'Problemas de cuenta',
-  'لا يمكنك إرسال رسالة لأن مالك الغرفة عطّل الدردشة الكتابية عنك.': 'No puedes enviar un mensaje porque el propietario de la sala desactivó el chat de texto para ti.',
   'لا يمكن أن تتجاوز الرسالة الخاصة 300 حرفاً.':
       'Un mensaje privado no puede superar los 300 caracteres.',
   'لا يمكن أن تتجاوز رسالة الغرفة 300 حرفاً.':
@@ -685,7 +637,6 @@ const spanish = {
   'ملفك الشخصي': 'Tu perfil',
   'فتح ملفي الشخصي': 'Abrir mi perfil',
   'ملف {name}': 'Perfil de {name}',
-  'الحالة': 'Estado',
   'تاريخ الميلاد': 'Fecha de nacimiento',
   'الدولة': 'País',
   'لم يحدد الدولة': 'No se indicó ningún país',
@@ -705,9 +656,7 @@ const spanish = {
   'تم حظر {name}.': '{name} ha sido bloqueado.',
   'تم فك الحظر عن {name}.': '{name} ha sido desbloqueado.',
   'يفضل عدم الإجابة': 'Prefiero no responder',
-  'العربية': 'Árabe',
   'اكتب رسالة قبل الإرسال.': 'Escribe un mensaje antes de enviarlo.',
-  'يجب تسجيل الدخول للمراسلة.': 'Inicia sesión para enviar mensajes.',
   'تعذر تحميل ملف الصديق.': 'No se pudo cargar el perfil de tu amigo.',
   'هذا الملف لم يعد متاحاً.': 'Este perfil ya no está disponible.',
   'رسائل {name}': 'Mensajes con {name}',
@@ -717,7 +666,6 @@ const spanish = {
   'تعذر تحميل المحادثة.': 'No se pudo cargar la conversación.',
   'لا توجد رسائل. اكتب أول رسالة عند اتصال صديقك.':
       'No hay mensajes. Escribe el primero cuando tu amigo esté conectado.',
-  'اكتب رسالة': 'Escribe un mensaje',
   'إرسال': 'Enviar',
   'رسالة خاصة من {name}: {message}': 'Mensaje privado de {name}: {message}',
   'أنت': 'Tú',
@@ -736,8 +684,6 @@ const spanish = {
       'La ronda terminó en empate. El marcador es {score}.',
   'انتهى وقت {name}، والنقطة ذهبت إلى خصمه.':
       'Se acabó el tiempo de {name}, y el punto fue para su rival.',
-  'انتهت المباراة بفوز {name}.':
-      'El partido terminó con la victoria de {name}.',
   '{first}{firstScore}، {second}{secondScore}. الجولة{round}، الجولات المتبقية{remaining}.': '{first} {firstScore}, {second} {secondScore}. Ronda {round}, {remaining} rondas restantes.',
   'الجولة {round}: متبقي {seconds} ثوانٍ.':
       'Ronda {round}: quedan {seconds} segundos.',
@@ -1219,7 +1165,6 @@ const spanishV1 = {
   'المستخدم غير متصل حالياً.': 'El usuario está desconectado actualmente.',
   'لا يمكن مراسلة هذا المستخدم لأن رسائله الخاصة متاحة للأصدقاء فقط.': 'No puedes escribir a este usuario porque sus mensajes privados son solo para amigos.',
   'لا يمكنك الانضمام إلى هذه الغرفة بسبب إعدادات خصوصية المالك. الغرفة متاحة للأصدقاء فقط.': 'No puedes unirte a esta sala por la configuración de privacidad del propietario. La sala solo está disponible para amigos.',
-  'الخصوصية': 'Privacidad',
   'يجب تسجيل الدخول لتعديل الخصوصية.':
       'Inicia sesión para editar la privacidad.',
   'من يستطيع مراسلتي': 'Quién puede escribirme',
@@ -1233,17 +1178,11 @@ const spanishV1 = {
   'تم حفظ إعدادات الخصوصية.': 'Configuración de privacidad guardada.',
   'تعذر حفظ إعدادات الخصوصية. حاول مرة أخرى.':
       'No se pudo guardar la configuración de privacidad. Inténtalo de nuevo.',
-  'دعوة أصدقاء': 'Invitar amigos',
-  'تعذر تحميل الأصدقاء المتصلين. حاول مرة أخرى.':
-      'No se pudieron cargar los amigos conectados. Inténtalo de nuevo.',
   'لا يوجد أصدقاء متصلون لدعوتهم حالياً.':
       'No hay amigos conectados para invitar en este momento.',
-  'اختر صديقاً متصلاً لإرسال دعوة صالحة لمدة ثلاث دقائق.': 'Elige un amigo conectado para enviar una invitación válida durante tres minutos.',
-  'تمت دعوة {name} إلى الغرفة.': '{name} fue invitado a la sala.',
   'لا يمكنك دعوة نفسك إلى الغرفة.': 'No puedes invitarte a ti mismo a la sala.',
   'لا يمكنك إرسال دعوة من غرفة لم تعد عضواً فيها.': 'No puedes enviar una invitación desde una sala de la que ya no eres miembro.',
   'يمكن دعوة الأصدقاء فقط.': 'Solo se puede invitar a amigos.',
-  'لا يمكن دعوة صديق غير متصل.': 'No se puede invitar a un amigo desconectado.',
   'الدعوات': 'Invitaciones',
   'اكتب رسالة للغرفة': 'Escribe un mensaje para la sala',
   'اكتب رسالتك هنا': 'Escribe tu mensaje aquí',
@@ -1255,7 +1194,6 @@ const spanishV1 = {
   'لا توجد دعوات مستلمة حالياً.': 'No hay invitaciones recibidas actualmente.',
   'دعوة من {name} إلى غرفة {room}. الحالة: {status}.':
       'Invitación de {name} a la sala {room}. Estado: {status}.',
-  'غرفة {room}': 'Sala {room}',
   'من {name} · {status}': 'De {name} · {status}',
   'في الانتظار': 'Pendiente',
   'تم القبول': 'Aceptada',
@@ -1264,7 +1202,6 @@ const spanishV1 = {
   'رفض': 'Rechazar',
   'لم تعد الغرفة المدعو إليها متاحة.':
       'La sala invitada ya no está disponible.',
-  'تم انتهاء صلاحية الدعوة.': 'La invitación ha caducado.',
   'تم قبول الدعوة والانضمام إلى الغرفة.':
       'La invitación fue aceptada y te uniste a la sala.',
   'الغرفة خاصة. تم دق الباب، يرجى انتظار المالك ريثما يفتح لك الباب.': 'La sala es privada. Se ha llamado a la puerta; espera a que el propietario te deje entrar.',
@@ -1288,7 +1225,6 @@ const spanishGoalball = {
   'طاولة كرة الهدف': 'Mesa de goalball',
   'طاولة كرة الهدف {room}': 'Mesa de goalball {room}',
   'طاولة كرة الهدف {room}. عدد الأعضاء: {count}. اضغط مطولاً لعرض أعضاء الغرفة.': 'Mesa de goalball {room}. Miembros: {count}. Mantén pulsado para ver los miembros de la sala.',
-  'كرة الهدف': 'Goalball',
   'لعبة صوتية بين لاعبين تعتمد على الاتجاهات وسرعة الاستجابة.': 'Un juego de audio para dos jugadores basado en direcciones y velocidad de respuesta.',
   'تم إنشاء طاولة كرة الهدف.': 'Mesa de goalball creada.',
   'النتيجة الحالية': 'Marcador actual',
@@ -1317,8 +1253,6 @@ const spanishGoalball = {
   'يمكن لكل الموجودين فتح إجراءات الغرفة وقراءة النتيجة في أي وقت. تثبت الجهات والنتيجة طوال المباراة. إذا فقد لاعب الاتصال والكرة مع خصمه، يستطيع الخصم متابعة الرمية. وإذا كانت الكرة مع المنقطع، تبقى محفوظة باسمه خمساً وأربعين ثانية حتى يعود ويكمل من المكان نفسه، فإن لم يعد تُرمى الكرة تلقائياً بعدها.': 'Todos pueden abrir las acciones de la sala y leer el marcador en cualquier momento. Los lados y el marcador permanecen fijos durante la partida. Si un jugador pierde la conexión mientras el rival tiene el balón, el rival puede continuar el lanzamiento. Si el jugador desconectado tiene el balón, queda asignado a él durante cuarenta y cinco segundos hasta que vuelva y continúe desde el mismo punto; si no vuelve, el balón se lanza automáticamente después.',
   'نهاية المباراة': 'Fin de la partida',
   'تنتهي المباراة فور وصول لاعب إلى خمسة أهداف. الفائز يسمع التصفيق ويرى مبروك الفوز. الخاسر وبقية الموجودين يسمعون صوت الخسارة، ويرى الخاسر حظ موفق في المرة القادمة.': 'La partida termina en cuanto un jugador alcanza cinco goles. El ganador escucha aplausos y ve Felicidades, ganaste. El perdedor y los demás oyen el sonido de derrota, y el perdedor ve Buena suerte la próxima vez.',
-  'مبروك الفوز': 'Felicidades, ganaste',
-  'حظ موفق في المرة القادمة': 'Buena suerte la próxima vez',
   'تعذر الاتصال بخادم كرة الهدف. تحقق من الإنترنت ثم حاول مرة أخرى.': 'No se pudo conectar al servidor de goalball. Comprueba tu conexión a Internet e inténtalo de nuevo.',
   'لم يكتمل الاتصال الحي لكرة الهدف بعد. حاول بعد لحظات.': 'La conexión en vivo de goalball aún no está lista. Inténtalo de nuevo en unos instantes.',
   'كلمة المرور لحساب البريد فقط': 'Contraseña solo para cuentas de correo',
@@ -1345,12 +1279,8 @@ const spanishGoalball = {
   'جعل الطاولة عامة': 'Hacer pública la mesa',
   'أصبحت الطاولة خاصة.': 'La mesa ahora es privada.',
   'أصبحت الطاولة عامة.': 'La mesa ahora es pública.',
-  'إضافة بوت': 'Añadir bot',
-  'اختر مستوى البوت': 'Elegir dificultad del bot',
   'اختر عادي لبوت عشوائي أو صعب للبوت البطل.':
       'Elige Normal para un bot aleatorio o Difícil para el bot campeón.',
-  'عادي': 'Normal',
-  'صعب': 'Difícil',
   'بوت، خصم آلي': 'Bot, rival de IA',
   'طرد البوت': 'Expulsar bot',
   'حظر البوت من هذه الغرفة': 'Bloquear bot de esta mesa',
@@ -1358,11 +1288,6 @@ const spanishGoalball = {
   'تم طرد البوت {name} من الغرفة.': 'El bot {name} fue expulsado de la sala.',
   'تم حظر البوت {name} من هذه الغرفة.':
       'El bot {name} fue bloqueado de esta mesa.',
-  'عند وجود بوت، يجب أن يبقى لاعب بشري واحد نشط فقط قبل بدء المباراة.': 'Cuando hay un bot, debe quedar exactamente un jugador humano activo antes de iniciar la partida.',
-  'لا يمكن إضافة بوت أثناء المباراة.':
-      'No se puede añadir un bot durante la partida.',
-  'يوجد بوت بالفعل في هذه الغرفة.': 'Ya hay un bot en esta mesa.',
-  'لا توجد بوتات متاحة لهذه الغرفة.': 'No hay bots disponibles para esta mesa.',
   'تم فك حظر البوت {name} من هذه الغرفة.':
       'El bot {name} fue desbloqueado de esta mesa.',
   'استلم البوت الجهة الأولى بعد انقطاع اتصال اللاعب.':
@@ -1371,8 +1296,6 @@ const spanishGoalball = {
 
 const spanishV2 = {
   'غرف كرة الهدف: {count}': 'Salas de goalball: {count}',
-  'إنشاء غرفة دردشة': 'Crear sala de chat',
-  'إنشاء غرفة كرة الهدف': 'Crear sala de goalball',
   'تم حفظ تذكرتك بنجاح.': 'Tu ticket se guardó correctamente.',
   'انتهت جلسة تسجيل الدخول. سجّل الدخول ثم حاول مجدداً.':
       'Tu sesión terminó. Inicia sesión e inténtalo de nuevo.',
@@ -1391,13 +1314,9 @@ const spanishV2 = {
   'تعذر الاتصال بخدمة الغرف حالياً. تحقق من اتصال الإنترنت ثم حاول مجدداً.': 'No se puede conectar al servicio de salas ahora. Comprueba tu conexión a Internet e inténtalo de nuevo.',
   'بصفتك مالك الغرفة، ستنتقل الملكية تلقائياً إلى عضو متبقٍ. هل تريد المتابعة؟': 'Como propietario de la sala, la propiedad se transferirá automáticamente a un miembro restante. ¿Quieres continuar?',
   'انتقلت ملكية الغرفة إليك.': 'La propiedad de la sala se transfirió a ti.',
-  'انتقلت ملكية الغرفة إلى {name}.':
-      'La propiedad de la sala se transfirió a {name}.',
   'إشعارات الهاتف': 'Notificaciones del teléfono',
   'يسمح بإظهار الرسائل الخاصة ودعوات الغرف في شريط إشعارات الهاتف حتى عند استخدام تطبيق آخر.': 'Permite que los mensajes privados y las invitaciones a salas aparezcan en la barra de notificaciones incluso mientras usas otra aplicación.',
   'تم تفعيل إشعارات الهاتف.': 'Se activaron las notificaciones del teléfono.',
-  'تم إيقاف إشعارات الهاتف.':
-      'Se desactivaron las notificaciones del teléfono.',
   'لم يمنح النظام إذن الإشعارات.':
       'El sistema no concedió el permiso de notificaciones.',
   '{name} غير متصل حالياً. يمكنك إرسال الرسالة وسيصله إشعار الهاتف إن كان مفعّلاً.': '{name} está desconectado actualmente. Puedes enviar el mensaje y recibirá una notificación en el teléfono si la tiene activada.',
@@ -1431,13 +1350,9 @@ const spanishV2 = {
   'أهداف حرة': 'Goles libres',
   'اختر مدة الأهداف الحرة': 'Elige la duración de goles libres',
   '{minutes} دقائق': '{minutes} minutos',
-  'تعادل، أحسنت': 'Empate — bien jugado',
   '{playerOne} {scoreOne}، {playerTwo} {scoreTwo}، الدقائق المتبقية {minutes}.': '{playerOne} {scoreOne}, {playerTwo} {scoreTwo}, minutos restantes {minutes}.',
   '{playerOne} {scoreOne}، {playerTwo} {scoreTwo}.':
       '{playerOne} {scoreOne}, {playerTwo} {scoreTwo}.',
-  'لا يوجد أصدقاء لدعوتهم حالياً.': 'No hay amigos para invitar ahora.',
-  'اختر صديقاً لإرسال دعوة صالحة لمدة ثلاث دقائق.': 'Elige a un amigo para enviar una invitación válida durante tres minutos.',
-  'ستصل الدعوة إلى الرسائل وإشعار الهاتف إن كان مفعّلاً.': 'La invitación aparecerá en mensajes y como notificación del teléfono si está activada.',
   'لا توجد رسائل. اكتب أول رسالة الآن.':
       'No hay mensajes. Escribe el primero ahora.',
 };
@@ -1461,25 +1376,18 @@ const spanishV3 = {
   'جارٍ فتح الغرفة. انتظر لحظة.': 'Abriendo la sala. Espera un momento.',
   'لعبة 99 جاهزة. انتظر بدء الجولة.':
       '99 está listo. Espera a que comience la ronda.',
-  'تم إنشاء غرفة 99.': 'Sala de 99 creada.',
   'غرف 99': 'Salas de 99',
   'لا توجد غرف 99 حالياً.': 'No hay salas de 99 actualmente.',
   'غرف 99: {count}': 'Salas de 99: {count}',
   'غرفة 99 {room}. عدد الأعضاء: {count}. اضغط مطولاً لعرض أعضاء الغرفة.': 'Sala de 99 {room}. Miembros: {count}. Mantén pulsado para ver los miembros.',
-  'غرفة 99 {room}': 'Sala de 99 {room}',
   'اضغط للعب البطاقة.': 'Toca para jugar esta carta.',
   'انتظر دورك للعب البطاقة.': 'Espera tu turno para jugar una carta.',
   '{player} لعب {card}، المجموع الحالي {total}.':
       '{player} jugó {card}. Total actual: {total}.',
-  'حظ موفق في المرة القادمة': 'Mejor suerte la próxima vez.',
   'دورك.': 'Tu turno.',
   'دور {name}.': 'Turno de {name}.',
   'المجموع الحالي {total}.': 'Total actual: {total}.',
   'اختر كيفية اللعب': 'Elige cómo jugarla',
-  'يتطلب بدء لعبة 99 من لاعبين إلى ثمانية لاعبين نشطين.':
-      'Para iniciar 99 se requieren de dos a ocho jugadores activos.',
-  'وضع الفرق يحتاج أربعة لاعبين نشطين وتحديد زميلك.': 'El modo de equipos requiere cuatro jugadores activos y un compañero elegido.',
-  'اختر نقاط بداية من 1 إلى 30.': 'Elige puntos iniciales de 1 a 30.',
   'اختر نمط اللعب': 'Elige el modo de juego',
   'فردي': 'Individual',
   'فرق 2 ضد 2': 'Equipos: 2 contra 2',
@@ -1515,13 +1423,6 @@ const spanishV3 = {
   'إضافة صديق': 'Añadir un amigo',
   'اكتب معرّف المستخدم أو اسمه الظاهر ثم اضغط بحث.':
       'Escribe el identificador o nombre visible y selecciona Buscar.',
-  'اكتب حرفين على الأقل للبحث عن مستخدم.':
-      'Escribe al menos dos caracteres para buscar un usuario.',
-  'لا يوجد مستخدم مطابق للاسم أو المعرّف الذي أدخلته.': 'No hay usuarios que coincidan con el nombre o identificador introducido.',
-  'اختر مستخدماً من النتائج لفتح ملفه الشخصي.':
-      'Elige un usuario de los resultados para abrir su perfil.',
-  'تعذر البحث عن المستخدم حالياً. حاول مرة أخرى.':
-      'No se pudo buscar al usuario ahora. Inténtalo de nuevo.',
   'فتح الملف الشخصي': 'Abrir perfil',
   '99 لعبة بطاقات صوتية. تختار بطاقة في دورك لتغيير المجموع المشترك. الهدف هو بلوغ 33 و66 و99 بدقة، وعدم تجاوز 99.': '99 es un juego de cartas de audio. En tu turno eliges una carta para cambiar el total compartido. Llega exactamente a 33, 66 y 99 sin superar 99.',
   'يبدأ مالك الغرفة الجولة عند وجود لاعبين نشطين من اثنين إلى ثمانية. يحدد نقاط البداية من 1 إلى 30 وتطبق بالتساوي. عند وجود أربعة لاعبين يستطيع اختيار فردي أو فرق 2 ضد 2، وفي غير ذلك يكون اللعب فردياً.': 'El propietario inicia una ronda con dos a ocho jugadores activos. Elige los puntos iniciales de 1 a 30 para todos. Con cuatro jugadores puede elegir juego individual o equipos de dos contra dos; con cualquier otro número se juega individualmente.',
@@ -1542,10 +1443,6 @@ const spanishV3 = {
   'النقاط والفوز': 'Puntos y victoria',
   'الإيماءات والمعلومات': 'Gestos e información',
   'البوتات والمتفرجون': 'Bots y espectadores',
-  'طاولة الدردشة': 'Mesa de chat',
-  'الدومينو': 'Dominó',
-  'الشطرنج': 'Ajedrez',
-  'لودو': 'Ludo',
 };
 
 const spanishV4 = {
@@ -1555,7 +1452,6 @@ const spanishV4 = {
   'لا توجد غرف {name} حالياً.': 'No hay salas de {name} actualmente.',
   'غرف {name}: {count}': 'Salas de {name}: {count}',
   'غرفة {game} {room}. عدد الأعضاء: {count}. اضغط مطولاً لعرض أعضاء الغرفة.': 'Sala de {game} {room}. Miembros: {count}. Mantén pulsado para ver los miembros.',
-  'غرفة {game} {room}': 'Sala de {game} {room}',
   'إرسال رسالة': 'Enviar un mensaje',
   'اكتب رسالة': 'Escribe un mensaje',
   'الحد الأقصى: 300 حرفاً.': 'Máximo: 300 caracteres.',
@@ -1564,8 +1460,6 @@ const spanishV4 = {
   'الرسائل السابقة ({count})': 'Mensajes anteriores ({count})',
   'عدد الرسائل: {count}': 'Cantidad de mensajes: {count}',
   'ترتيب الرسائل': 'Orden de mensajes',
-  'الأحدث أولاً': 'Más recientes primero',
-  'الأقدم أولاً': 'Más antiguos primero',
   'لا توجد رسائل سابقة.': 'No hay mensajes anteriores.',
   'حذف الرسائل': 'Eliminar mensajes',
   'هل تريد حذف جميع الرسائل الخاصة مع {name}؟':
@@ -1578,8 +1472,6 @@ const spanishV4 = {
   'أنت محظور شخصيًا من طرف {name}.':
       'Has sido bloqueado personalmente por {name}.',
   'جارٍ البحث عن المستخدمين.': 'Buscando usuarios.',
-  'اكتب حرفين على الأقل للبحث عن مستخدم.':
-      'Escribe al menos dos caracteres para buscar un usuario.',
   'جارٍ تحميل رسائل الغرفة.': 'Cargando los mensajes de la sala.',
   'جارٍ تحميل الغرفة.': 'Cargando la sala.',
   'لا يمكنك إرسال رسالة لأن مالك الغرفة عطّل الدردشة الكتابية عنك.': 'No puedes enviar un mensaje porque el propietario de la sala desactivó el chat escrito para ti.',
@@ -1609,8 +1501,6 @@ const spanishV4 = {
   'جارٍ التحقق من حالة الخادم.': 'Comprobando el estado del servidor.',
   'تعذر الاتصال بالخادم حاليًا. يرجى المحاولة مرة أخرى.':
       'El servidor no está disponible en este momento. Inténtalo de nuevo.',
-  'GamePlanet تحت الصيانة': 'GamePlanet en mantenimiento',
-  'تحديث التطبيق مطلوب': 'Actualización de la aplicación requerida',
   'سيتم إعادة تشغيل خادم GamePlanet. يرجى الخروج من التطبيق الآن.':
       'El servidor de GamePlanet se reiniciará. Sal de la aplicación ahora.',
   'يوجد تحديث إجباري. حدّث التطبيق إلى آخر إصدار لاستخدام GamePlanet.': 'Hay una actualización obligatoria. Actualiza a la última versión para usar GamePlanet.',
@@ -1632,20 +1522,12 @@ const spanishV4 = {
       'No hay ningún miembro elegible para el reemplazo.',
   'تم إرسال طلب استبدال اللاعب إلى الخادم.':
       'La solicitud de reemplazo se envió al servidor.',
-  'لا توجد مباراة قابلة للاستبدال.':
-      'No hay ninguna partida disponible para reemplazar.',
   'لا يمكن تنفيذ الاستبدال الآن.': 'No se puede realizar el reemplazo ahora.',
   'تم استبدال اللاعب {outgoing} بالعضو {incoming}.':
       '{outgoing} fue reemplazado por {incoming}.',
-  'لا يمكن الاستبدال أثناء تنفيذ حركة أو مؤثر حالي.': 'El reemplazo no está disponible mientras hay una acción o efecto en curso.',
-  'العضو البديل غير مؤهل أو أصبح متفرجًا.':
-      'El miembro sustituto no es elegible o ahora es espectador.',
-  'يجب أن يكون العضو البديل متصلًا حاليًا.':
-      'El miembro sustituto debe estar conectado ahora.',
   'تعذر حفظ الغرفة في قاعدة البيانات. حاول مرة أخرى.':
       'No se pudo guardar la sala en la base de datos. Inténtalo de nuevo.',
   'تعذر الاتصال بقاعدة البيانات. تحقق من إعداد Firebase ثم أعد المحاولة.': 'La base de datos no está disponible. Comprueba la configuración de Firebase e inténtalo de nuevo.',
-  'قاعدة البيانات غير متاحة': 'Base de datos no disponible',
 };
 
 const spanishAdmin = {
@@ -1686,8 +1568,6 @@ const spanishAdmin = {
   'تم تعيين المستخدم كمدير بنجاح!':
       '¡Usuario designado como administrador con éxito!',
   'حذف التذكرة': 'Eliminar ticket',
-  'هل أنت متأكد من رغبتك في حذف هذه التذكرة؟':
-      '¿Está seguro de que desea eliminar este ticket?',
   'تم حذف التذكرة بنجاح': 'Ticket eliminado con éxito',
   'تعذر حذف التذكرة. حاول مرة أخرى.':
       'No se pudo eliminar el ticket. Inténtelo de nuevo.',
@@ -2027,19 +1907,13 @@ const spanishRockPaperScissors = {
   'ورقة': 'Papel',
   'مقص': 'Tijera',
   '(تم اختيارك)': '(Tu elección)',
-  'حجر ورقة مقص': 'Piedra Papel Tijera',
-  'بدء اللعب': 'Comenzar a jugar',
-  'إيقاف اللعب مؤقتاً': 'Pausar juego',
-  'استئناف اللعب': 'Reanudar juego',
   'تم إيقاف اللعب مؤقتاً.': 'Juego pausado.',
   'تم استئناف اللعب.': 'Juego reanudado.',
-  'كيفية اللعب': 'Cómo jugar',
   // شرح كيفية لعب جزيرة الظلام — نصّ كامل يُترجم **كمفتاح واحد**،
   // فالمطابقة في `AppStrings.text` حرفية على النصّ العربي كله.
   // ويحرس وجوده هنا `test/imported_games/dark-island/how_to_play_contract_test.dart`.
   'جزيرة الظلام، كيفية اللعب\n\nالأدوار:\nالحارسة: لاعب واحد يختاره مالك الغرفة أو مدير المباريات أو يكون بوتاً، ومهمته مطاردة الهاربين وإقصاؤهم، وتزداد قوته مع كل مرحلة.\nالهاربون: بقية اللاعبين أو البوتات، ومهمتهم البقاء على قيد الحياة وإكمال المراحل الخمس. إذا أُقصي أحدهم يتحول إلى متفرج دون مقاطعة.\nالمتفرجون: يتابعون الأجواء العامة والدردشة الصوتية للغرفة دون كشف مواقع اللاعبين أو التدخل في اللعب.\n\nكيف تبدأ المباراة:\nبعد انضمام الأعضاء أو إضافة بوت، يحدد المالك أو مدير المباريات الحارس ويبدأ المباراة.\nيبدأ الهاربون بإنزال جوي من الطائرة لمدة عشر ثوانٍ، ويجب القفز قبل انتهائها عبر السحب للأسفل أو النقر مرتين أو اختصار لوحة المفاتيح قبل التحطم.\nيحصل الهارب فور هبوطه على حماية مؤقتة قصيرة تمنع إقصاءه لحظة ملامسة الأرض.\n\nالإيماءات:\nاللعب يتم بالكامل عبر سطح إيماءات واحد دون أزرار متناثرة؛ فعند إيقاف قارئ الشاشة يتولى الصوت الداخلي نطق كل خطوة وحدث، وعند تشغيل TalkBack أو VoiceOver تجتمع كل الأوامر الصالحة في قائمة الإجراءات المخصصة على السطح.\nتبدأ في وضع الدفاع، والسحب بإصبع واحد لليمين يبدّل دائماً بين وضع الدفاع ووضع الهجوم ويعلن تلميح الأفعال الحالية.\nفي وضع الدفاع: السحب بإصبع واحد للأعلى يتقدّم بك خطوة (أو خطوتين مع السرعة)، وللأسفل يتراجع بك خطوة، ولليسار ينقلك إلى المنطقة المجاورة.\nفي وضع الهجوم: السحب بإصبع واحد للأسفل ينفّذ الهجوم، ولليسار يفعّل السرعة، والأعلى يفعل الإنقاذ للهاربين في المراحل 1 إلى 3 عند وجود رفاق أو الاختفاء في المراحل 4 و5 وللحارسة في جميع المراحل.\n\nالمناطق والمسافات:\nالجزيرة خمس مناطق متصلة دائرياً هي الشمالية والجنوبية والشرقية والغربية والوسطى، ولكل منطقة أجواء صوتية مميزة تساعدك على تمييز موقعك.\nفي كل منطقة مسار من 0 إلى 50، وتُحفظ مسافتك كما هي عند الانتقال إلى المنطقة التالية، وتقترب نبرة الخطوات ومنارة الإمداد صوتياً كلما قلّ الفارق.\n\nالقتال:\nلا ينجح الهجوم إلا في المنطقة نفسها مع مواجهة الخصم على مسافة 10 أمتار أو أقل، بمهلة ثانيتين وهجوم متزامن واحد على الحارسة.\nيبدأ الاشتباك بمهارة الحارسة فقط عند تسديد ضربة قريبة على مسافة 3 أمتار أو أقل في نفس الاتجاه، ويشمل ذلك إصابة المختفين عن قرب مع بقاء المختفين محميين من الاستعلام والضرب البعيد.\nأثناء الاشتباك لا يستطيع الهارب التحرك أو التبديل للدفاع، لكن هجمة مضادة واحدة منه تصيب الحارسة وتدفعها 5 أمتار للخلف وتفك الاشتباك فوراً.\nفي المرحلة الرابعة يمكن للهارب على مسافة 6 أمتار أو أقل حجز المواجهة لنفسه وحده حتى يبتعد أو يُهزَم أو يتدخل غيره.\n\nالبطاقات والقدرات:\nالهجوم: عدد ضربات يتصاعد مع كل مرحلة، وإذا هاجمت وأنت مختفٍ ينكشف اختفاؤك فوراً.\nالسرعة: تضاعف خطوتك إلى خطوتين لكل سحبة لمدة دقيقتين مرة واحدة في كل مرحلة.\nالاختفاء: يخفيك عن الخصم والرادار لمدة دقيقة، ويُمنح للحارسة دائماً وللهاربين في المرحلتين الرابعة والخامسة فقط.\nالإنقاذ والإمداد: بطاقة الإنقاذ تنقل هارباً مشتبكاً في منطقتك إلى المنطقة الوسطى الآمنة في المراحل 1 إلى 3، وتهبط صناديق إمداد في المرحلتين الثانية والثالثة تمنح هجوماً أو سرعة أو اختفاءً أو شفاءً.\n\nأزرار الاستعلام أثناء المباراة:\nاستعلام الحارس والهاربين: السحب بإصبعين للأعلى يخبر الهارب بموقع الحارسة (ما لم تكن مختفية) ويخبر الحارسة بمواقع الهاربين الأحياء.\nاستعلام الرفاق: السحب بإصبعين للأسفل يخبر الهارب بمواقع رفاقه إن وُجدوا أو يقرأ وقت التأثير للحارسة.\nعكس الاتجاه: السحب بإصبعين لليسار يلتفت بك في مكانك دون تغيير المسافة.\nالوقت المتبقي وحجز المواجهة: السحب بإصبعين لليمين يحجز المواجهة للهارب في المرحلة الرابعة، أو يقرأ الوقت المتبقي لتأثير السرعة أو الاختفاء.\n\nنظام المراحل:\nعند هزيمة الحارسة تنتقل المباراة إلى المرحلة التالية بحارسة أقوى وبطاقات هجوم أكبر حتى المواجهة الحاسمة في المرحلة الخامسة.\nيفوز الهاربون بإتمام المراحل الخمس، وتفوز الحارسة عند إقصاء جميع الهاربين، مع حفظ مهلة لإعادة الاتصال إذا انقطع مؤقتاً.\n\nإيقاف المباراة:\nيستطيع مالك الغرفة أو مدير المباريات إيقاف المباراة مؤقتاً ثم استئنافها مع تجميد كل المؤقتات والمهل، أو إنهاء المباراة نهائياً في أي وقت.\n\nالاختصارات والإيماءات:\nفي الطائرة، اسحب للأسفل بإصبع واحد أو انقر مرتين أو اضغط الحرف J أو S على لوحة المفاتيح للنزول، أو انقر مرتين على بطاقة القفز مع TalkBack.\nالسحب بإصبع واحد، أعلى يتقدّم أو يستعمل الإنقاذ والاختفاء، أسفل يتراجع أو يهاجم، يسار ينتقل للمنطقة التالية أو يفعّل السرعة، يمين يبدّل بين الدفاع والهجوم.\nالسحب بإصبعين، أعلى لرادار الحارس أو الهاربين، أسفل لرادار الرفاق أو التأثير، يسار لعكس الاتجاه في المكان، يمين لحجز المواجهة بالمرحلة الرابعة أو قراءة وقت التأثير المتبقي.\nالنقر مرتين يقرأ ملخص حالتك المباشر، والضغط المطول لثانية ونصف على مسافة متر أو أقل يفتح صندوق الإمداد، بينما الضغط المطول في أي مكان آخر ينطق دليل الإيماءات السريع.\nمع قارئ الشاشة، افتح قائمة الإجراءات المخصصة على سطح اللعب لتنفيذ كل الأوامر من عقدة واحدة؛ وبالمقابل للوحة المفاتيح الخارجية: استعمل W وS وA وD للأفعال، وT للالتفاف، وQ وE وC للاستعلام والحجز، وI للحالة، وF للإمداد، وH للدليل الصوتي، وJ للنزول من الطائرة.':
       'Isla Oscura, cómo jugar\n\nLos roles:\nLa guardiana: un jugador elegido por el propietario de la sala o el administrador de partidas (o un bot), encargado de perseguir y eliminar fugitivos, volviéndose más fuerte en cada fase.\nLos fugitivos: el resto de jugadores o bots, cuya misión es sobrevivir a las cinco fases. Quien cae eliminado pasa a espectador sin interrumpir la sala.\nLos espectadores: escuchan el ambiente y el chat de voz sin ver posiciones ocultas ni intervenir en la partida.\n\nCómo empieza la partida:\nCuando se unen los miembros o se agrega un bot, el propietario o administrador elige a la guardiana e inicia la partida.\nLos fugitivos comienzan con un salto aéreo de 10 segundos y deben saltar antes del límite deslizando hacia abajo, tocando dos veces, con teclado o tocando con TalkBack.\nJusto al aterrizar reciben una breve protección inicial que evita la eliminación instantánea.\n\nLos gestos:\nSe juega íntegramente sobre una única superficie táctil sin botones sueltos. Con el lector de pantalla apagado, la voz integrada anuncia todo al instante; con TalkBack o VoiceOver, todos los comandos aparecen en Acciones personalizadas.\nEmpiezas en modo defensa, y deslizar un dedo a la derecha alterna siempre entre defensa y ataque anunciando los controles activos.\nEn modo defensa, deslizar un dedo arriba avanza un paso (dos con velocidad), abajo retrocede un paso e izquierda pasa a la región vecina.\nEn modo ataque, deslizar un dedo abajo ataca, izquierda activa velocidad y arriba activa rescate para fugitivos con aliados en fases 1 a 3 o invisibilidad en fases 4 y 5 y para la guardiana.\n\nLas regiones y las distancias:\nLa isla tiene cinco regiones conectadas en círculo (Norte, Sur, Este, Oeste y Centro), cada una con su propio paisaje sonoro para orientarte.\nCada región mide de 0 a 50 metros y conserva tu posición al cambiar de zona, mientras pasos y balizas suenan más fuerte al acercarse.\n\nEl combate:\nUn ataque solo acierta en la misma región, mirando hacia el rival y a 10 metros o menos, con espera de 2 segundos y un único ataque simultáneo.\nEl enfrentamiento cuerpo a cuerpo empieza por habilidad de la guardiana solo al conectar un golpe cercano a 3 metros o menos mirando al rival, incluyendo fugitivos ocultos a quemarropa, mientras el sigilo sigue bloqueando radares y ataques lejanos.\nDurante el enfrentamiento, el fugitivo no puede caminar ni pasar a defensa, pero un único contraataque suyo golpea a la guardiana, la empuja 5 metros atrás y rompe la traba al instante.\nEn la fase 4, un fugitivo a 6 metros o menos puede reservar el duelo hasta alejarse, caer o ser interrumpido.\n\nLas cartas y las capacidades:\nAtaque: cargas de golpe que aumentan en cada fase; atacar estando oculto revela tu invisibilidad al momento.\nVelocidad: duplica tu paso a dos metros por movimiento durante dos minutos, una vez por fase.\nInvisibilidad: te oculta del radar y de la vista durante un minuto, disponible siempre para la guardiana y en fases 4 y 5 para fugitivos.\nRescate y suministros: el rescate traslada a un aliado atrapado al Centro seguro en fases 1 a 3, y en fases 2 y 3 caen cajas con ataque, velocidad, invisibilidad o salud.\n\nLos botones de consulta durante la partida:\nRadar de guardiana y fugitivos: deslizar dos dedos arriba informa al fugitivo dónde está la guardiana (salvo si está oculta) e informa a la guardiana los fugitivos vivos.\nRadar de compañeros: deslizar dos dedos abajo ubica a tus aliados si hay más de uno, o consulta el efecto activo para la guardiana.\nGirar en tu sitio: deslizar dos dedos a la izquierda gira sobre tu eje sin cambiar de distancia.\nTiempo restante y reserva de duelo: deslizar dos dedos a la derecha reserva el duelo en fase 4 o anuncia el tiempo restante de velocidad o invisibilidad.\n\nEl sistema de fases:\nAl derrotar a la guardiana avanza a la fase siguiente con más salud y cartas hasta el duelo final en la fase 5.\nLos fugitivos ganan completando las cinco fases y la guardiana gana eliminando a todos, con margen de reconexión ante cortes.\n\nDetener la partida:\nEl propietario o administrador puede pausar la partida y reanudarla con todos los temporizadores congelados, o detenerla definitivamente en cualquier momento.\n\nAtajos y gestos:\nEn el avión, desliza un dedo abajo, toca dos veces, pulsa J o S en el teclado o toca dos veces la tarjeta Saltar con TalkBack.\nCon un dedo, arriba avanza o usa rescate/invisibilidad, abajo retrocede o ataca, izquierda cambia región o activa velocidad y derecha alterna defensa y ataque.\nCon dos dedos, arriba consulta el radar principal, abajo consulta aliados o temporizador de efecto, izquierda gira en tu sitio y derecha reserva duelo en fase 4 o consulta el temporizador activo.\nUn doble toque lee tu estado en vivo, mantener pulsado 1,5 segundos a 1 metro o menos abre la caja de suministro y mantener en otro punto lee esta guía rápida por voz.\nCon lector de pantalla, abre Acciones personalizadas sobre la superficie para ejecutar cualquier orden desde un único nodo. Teclado externo: usa W S A D, T para girar, Q E C para gestos de dos dedos, I para estado, F para la caja, H para la guía hablada y J para saltar del avión.',
-  'إضافة بوت': 'Agregar un bot',
   'اختر مستوى البوت': 'Elegir el nivel del bot',
   'عادي': 'Normal',
   'صعب': 'Difícil',
