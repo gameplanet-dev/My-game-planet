@@ -67,8 +67,12 @@ dependencies:
   flutter_webrtc: ^1.7.0
   flutter_local_notifications: ^23.0.4
 
-  material_ui: ^1.14.0
-  cupertino_ui: ^1.1.8
+  # مثبّتتان عمدًا عند 1.0.0: هي النسخة المطابقة لمكتبة التصميم المجمّدة
+  # داخل SDK، فالهجرة إليها لا تغيّر أي بكسل. الإصدارات الأحدث تحمل
+  # تغييرات بصرية (Material 3 Expressive) تُعتمد بقرار ومراجعة Golden
+  # واعية، لا بانزلاق قيد ^ صامت.
+  material_ui: 1.0.0
+  cupertino_ui: 1.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
