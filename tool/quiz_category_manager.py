@@ -225,44 +225,32 @@ def install_category(project_root: Path, package_root: Path, category_dir: Path)
 
     print(f"✓ تم التحقق بنجاح من {len(packed)} سؤالاً متطابقاً باللغات الأربع.")
 
-    # 1. كتابة ملف البيانات data/<cat_id>.js في الـ Worker
-    js_content = f"// Question bank for category: {cat_id}\nexport default " + json.dumps(packed, ensure_ascii=False) + ";\n"
+    # 1. كتابة البنك المنشور public/cog_banks/<cat_id>.json — وهو ما يقرأه
+    # الإنتاج عبر Static Assets. (كانت الأداة تكتب نسخة data/*.js ميتة
+    # حُذفت في المرحلة الثانية، فتحديثها لم يكن يصل اللاعبين أبداً.)
+    dest = project_root / 'agora_token_worker' / 'public' / 'cog_banks'
+    dest.mkdir(parents=True, exist_ok=True)
+    out_file = dest / f"{cat_id}.json"
+    with open(out_file, 'w', encoding='utf-8') as f:
+        json.dump(packed, f, ensure_ascii=False)
+        f.write("\n")
+    print(f"✓ تم توليد وتحديث بنك الأسئلة المنشور في: {out_file.relative_to(project_root)}")
+    print("  تحقق من الاتساق: node tool/check_question_banks.mjs")
 
-    dest_dirs = [
-        project_root / 'agora_token_worker' / 'src' / 'imported_games' / 'clash-of-geniuses' / 'data'
-    ]
-    if package_root and (package_root / 'worker').exists():
-        dest_dirs.append(package_root / 'worker' / 'data')
-
-    for d in dest_dirs:
-        d.mkdir(parents=True, exist_ok=True)
-        out_file = d / f"{cat_id}.js"
-        with open(out_file, 'w', encoding='utf-8') as f:
-            f.write(js_content)
-        print(f"✓ تم توليد وتحديث بنك الأسئلة في: {out_file.relative_to(project_root) if project_root in out_file.parents else out_file}")
-
-    # 2. تسجيل المجال في categories_registry.js
-    registry_files = [
-        project_root / 'agora_token_worker' / 'src' / 'imported_games' / 'clash-of-geniuses' / 'categories_registry.js'
-    ]
-    if package_root and (package_root / 'worker' / 'categories_registry.js').exists():
-        registry_files.append(package_root / 'worker' / 'categories_registry.js')
-
-    import_line = f"import {cat_id}Bank from './data/{cat_id}.js';"
-    map_line = f"  {cat_id}: {cat_id}Bank,"
-
-    for rf in registry_files:
-        if not rf.exists():
-            continue
-        with open(rf, 'r', encoding='utf-8') as f:
-            content = f.read()
-
-        if import_line not in content:
-            content = content.replace("// CATEGORY_IMPORTS", f"{import_line}\n// CATEGORY_IMPORTS")
-            content = content.replace("// CATEGORY_MAP", f"{map_line}\n  // CATEGORY_MAP")
-            with open(rf, 'w', encoding='utf-8') as f:
-                f.write(content)
-            print(f"✓ تم تسجيل المجال في الخادم: {rf.name}")
+    # 2. تسجيل المجال في CATEGORY_IDS داخل categories_registry.js
+    registry = project_root / 'agora_token_worker' / 'src' / 'imported_games' / 'clash-of-geniuses' / 'categories_registry.js'
+    if registry.exists():
+        content = registry.read_text(encoding='utf-8')
+        if f"'{cat_id}'" not in content:
+            marker = "export const CATEGORY_IDS = ["
+            if marker not in content:
+                print("✘ لم أجد CATEGORY_IDS في categories_registry.js — سجّل الفئة يدوياً.")
+                return False
+            content = content.replace(marker, f"{marker}\n  '{cat_id}',", 1)
+            registry.write_text(content, encoding='utf-8')
+            print("✓ تم تسجيل المجال في CATEGORY_IDS بالخادم")
+        else:
+            print("• المجال مسجّل أصلاً في CATEGORY_IDS")
 
     # 3. تسجيل المجال في categories.dart في فلاتر
     dart_cat_files = [
@@ -349,20 +337,14 @@ def update_category(project_root: Path, package_root: Path, category_dir: Path):
     if packed is None:
         return False
 
-    js_content = f"// Question bank for category: {cat_id}\nexport default " + json.dumps(packed, ensure_ascii=False) + ";\n"
-
-    dest_dirs = [
-        project_root / 'agora_token_worker' / 'src' / 'imported_games' / 'clash-of-geniuses' / 'data'
-    ]
-    if package_root and (package_root / 'worker').exists():
-        dest_dirs.append(package_root / 'worker' / 'data')
-
-    for d in dest_dirs:
-        d.mkdir(parents=True, exist_ok=True)
-        out_file = d / f"{cat_id}.js"
-        with open(out_file, 'w', encoding='utf-8') as f:
-            f.write(js_content)
-        print(f"✓ تم تحديث بنك الأسئلة ({len(packed)} سؤال): {out_file.name}")
+    dest = project_root / 'agora_token_worker' / 'public' / 'cog_banks'
+    dest.mkdir(parents=True, exist_ok=True)
+    out_file = dest / f"{cat_id}.json"
+    with open(out_file, 'w', encoding='utf-8') as f:
+        json.dump(packed, f, ensure_ascii=False)
+        f.write("\n")
+    print(f"✓ تم تحديث بنك الأسئلة المنشور ({len(packed)} سؤال): {out_file.name}")
+    print("  تحقق من الاتساق: node tool/check_question_banks.mjs")
 
     print("\n✓ تم تحديث أسئلة المجال بنجاح!")
     return True
@@ -376,12 +358,10 @@ def rollback_category(project_root: Path, package_root: Path, category_dir: Path
 
     print(f"\n⚠️ بدء التراجع وحذف المجال: {cat_id} ({ar_name})")
 
-    # 1. حذف ملف data/<cat_id>.js
+    # 1. حذف البنك المنشور public/cog_banks/<cat_id>.json
     files_to_remove = [
-        project_root / 'agora_token_worker' / 'src' / 'imported_games' / 'clash-of-geniuses' / 'data' / f"{cat_id}.js"
+        project_root / 'agora_token_worker' / 'public' / 'cog_banks' / f"{cat_id}.json"
     ]
-    if package_root:
-        files_to_remove.append(package_root / 'worker' / 'data' / f"{cat_id}.js")
 
     for f in files_to_remove:
         if f.exists():
@@ -395,8 +375,8 @@ def rollback_category(project_root: Path, package_root: Path, category_dir: Path
     if package_root and (package_root / 'worker' / 'categories_registry.js').exists():
         registry_files.append(package_root / 'worker' / 'categories_registry.js')
 
-    import_line = f"import {cat_id}Bank from './data/{cat_id}.js';\n"
-    map_line = f"  {cat_id}: {cat_id}Bank,\n"
+    import_line = f"  '{cat_id}',\n"
+    map_line = f"  {cat_id}: null,\n"
 
     for rf in registry_files:
         if not rf.exists():
