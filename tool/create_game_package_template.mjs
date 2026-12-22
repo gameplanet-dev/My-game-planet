@@ -355,7 +355,7 @@ function protocol() {
 function panel(id) {
   return `import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gameplanet/src/core/accessibility/game_announcer.dart';
 import 'package:gameplanet/src/core/audio/audio_feedback_service.dart';
@@ -582,7 +582,7 @@ class _GamePanelState extends ConsumerState<GamePanel> {
 
 function roomActions(id) {
   return `import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:gameplanet/src/core/audio/audio_feedback_service.dart';
 import 'package:gameplanet/src/core/l10n/app_strings.dart';
 import 'package:gameplanet/src/features/games/imported/imported_game_integration.dart';

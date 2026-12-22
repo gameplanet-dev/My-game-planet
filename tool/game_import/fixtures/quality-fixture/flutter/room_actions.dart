@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:gameplanet/src/features/games/imported/imported_game_integration.dart';
 import 'package:gameplanet/src/shared/models/room.dart';
 
