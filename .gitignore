@@ -198,3 +198,15 @@ pubsub-debug.log
 database-debug.log
 # استثناء الاختبار الوهمي يبقى وحده (يُعاد تأكيده بعد القواعد أعلاه).
 !agora_token_worker/test/integration/fixtures/service_account_key.pem
+*.crt
+*.cer
+*.der
+firebase-adminsdk-*.json
+credentials*.json
+*-service-account.json
+id_ed25519*
+id_ecdsa*
+tests/room_security/firestore.rules
+emulator-data/
+firestore-export/
+coverage/

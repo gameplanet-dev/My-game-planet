@@ -110,7 +110,8 @@ async function seed() {
       bannedAt: Timestamp.fromMillis(1700000000000),
     });
     await setDoc(doc(db, 'adminDevices', FINGERPRINT), {
-      uid: ADMIN,
+      authorized: true,
+      userId: ADMIN,
     });
     await setDoc(doc(db, 'system', 'maintenance'), { active: false });
   });
@@ -376,8 +377,9 @@ describe('حظر الأجهزة وأجهزة الإدارة والنظام', () 
     );
   });
 
-  it('adminDevices: get للمسجّل، list وكتابة للمشرف وحده', async () => {
-    await assertSucceeds(getDoc(doc(ctx(STRANGER), 'adminDevices', FINGERPRINT)));
+  it('adminDevices: get لصاحب الجهاز أو المشرف، list وكتابة للمشرف وحده', async () => {
+    await assertFails(getDoc(doc(ctx(STRANGER), 'adminDevices', FINGERPRINT)));
+    await assertSucceeds(getDoc(doc(ctx(ADMIN), 'adminDevices', FINGERPRINT)));
     await assertFails(getDoc(doc(unauth(), 'adminDevices', FINGERPRINT)));
     await assertFails(getDocs(collection(ctx(STRANGER), 'adminDevices')));
     await assertSucceeds(getDocs(collection(ctx(ADMIN), 'adminDevices')));

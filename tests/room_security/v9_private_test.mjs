@@ -3,7 +3,7 @@
  *   ١. البريد/تاريخ الميلاد/بصمة الجهاز لا تُكتب في `users/{uid}` العام.
  *   ٢. `users/{uid}/private/profile`: قراءة المالك والمشرف وحدهما.
  *   ٣. استعلام المشرف على المجموعة `private` يعمل، ولغير المشرف يُرفض.
- *   ٤. بريد المشرف الأساسي يشترط `email_verified`.
+ *   ٤. البريد وحده لا يمنح الإشراف (حُذف المسار التمهيدي في المرحلة الأمنية الأولى).
  */
 import fs from 'node:fs';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
@@ -56,11 +56,11 @@ await check('private: المشرف لا يكتب وثيقة غيره',()=>assert
 await check('private: المشرف يسرد collectionGroup',async()=>{const s=await assertSucceeds(getDocs(query(collectionGroup(adminRole,'private'))));if(s.size!==2)throw new Error('size '+s.size)});
 await check('private: غير المشرف لا يسرد collectionGroup',()=>assertFails(getDocs(query(collectionGroup(user,'private')))));
 await check('private: غير المشرف لا يسرد المجموعة الفرعية لغيره',()=>assertFails(getDocs(collection(other,'users/user1/private'))));
-// ٤. email_verified
-await check('admin-email: موثَّق ⇒ مشرف (يقرأ وثيقة خاصة)',()=>assertSucceeds(getDoc(doc(ownerVerified,'users/user1/private/profile'))));
+// ٤. لا إشراف بالبريد بعد حذف المسار التمهيدي
+await check('admin-email: موثَّق بلا دور ⇒ ليس مشرفاً (لا يقرأ وثيقة خاصة)',()=>assertFails(getDoc(doc(ownerVerified,'users/user1/private/profile'))));
 await check('admin-email: غير موثَّق ⇒ ليس مشرفاً',()=>assertFails(getDoc(doc(ownerUnverified,'users/user1/private/profile'))));
 await check('admin-email: بلا ادّعاء email_verified ⇒ ليس مشرفاً',()=>assertFails(getDoc(doc(ownerNoClaim,'users/user1/private/profile'))));
 await check('admin-email: غير موثَّق لا يسرد users',()=>assertFails(getDocs(collection(ownerUnverified,'users'))));
-await check('admin-email: موثَّق يسرد users',()=>assertSucceeds(getDocs(collection(ownerVerified,'users'))));
+await check('admin-email: موثَّق بلا دور لا يسرد users',()=>assertFails(getDocs(collection(ownerVerified,'users'))));
 console.log('TOTAL '+n+' v9 rules checks passed');
 }catch(e){console.error('FAIL after '+n+' checks',e);process.exitCode=1}finally{await env.cleanup()}

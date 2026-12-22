@@ -20,7 +20,6 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/gameplanet_semantics.dart';
 import '../../../core/theme/gameplanet_theme.dart';
 import '../../../shared/models/app_session.dart';
-import '../../../shared/models/app_user.dart';
 import '../data/firebase_auth_service.dart';
 import '../../auth/application/session_controller.dart';
 
@@ -96,19 +95,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     }
 
     final adminService = ref.read(adminDeviceServiceProvider);
-    // **الفحص الرئيسي هو هذا:** يقرأ وثيقة الجهاز على الخادم، ثم `role` في
-    // وثيقة المستخدم، ثم الإيميلات التمهيدية — فمشرف عُيِّن من مركز الإدارة
-    // يُعرف من هنا لا من بريده.
-    final isDeviceAuthorized = await adminService.isCurrentDeviceAuthorized();
-
-    final identity = ref.read(firebaseAuthServiceProvider).currentIdentity();
-    // **احتياطي البريد يبقى لسبب واحد:** إظهار الزرّ لمالك نظامي على جهاز
-    // جديد **بلا شبكة** — حين لا يستطيع `isCurrentDeviceAuthorized` أن
-    // يسأل أحداً ولا يجد راية محلية. وهو لا يمنح دخولاً بنفسه: الزرّ يفتح
-    // `_openAdminLogin` التي تُعيد الفحص الشبكي قبل أي تنقّل.
-    final isUserAdmin =
-        identity != null && AppUser.isSystemAdmin(email: identity.email);
-    final isAdmin = isDeviceAuthorized || isUserAdmin;
+    // **الفحص الوحيد هو هذا:** يقرأ وثيقة الجهاز على الخادم ثم `role` في
+    // وثيقة المستخدم. لا مسار بريد بعد المرحلة الأمنية الأولى، فمشرف
+    // عُيِّن من مركز الإدارة يُعرف من دوره لا من بريده.
+    final isAdmin = await adminService.isCurrentDeviceAuthorized();
     if (check.result != StartupConnectionResult.online) {
       setState(() {
         _isCheckingConnection = false;
@@ -211,28 +201,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     var isAuthorized = await adminService.isCurrentDeviceAuthorized();
 
     var identity = authService.currentIdentity();
-    if (identity != null && AppUser.isSystemAdmin(email: identity.email)) {
-      isAuthorized = true;
-      await adminService.markCurrentDeviceAsAuthorized(
-        userId: identity.id,
-        email: identity.email,
-        label: 'جهاز المالك الأساسي',
-      );
-    }
 
     // 2. إذا لم يكن مسجلاً، نسجل الدخول فوراً عبر Google (حساب المالك على جهازه)
     if (identity == null) {
       try {
         await authService.signInWithGoogle();
         identity = authService.currentIdentity();
-        if (identity != null && AppUser.isSystemAdmin(email: identity.email)) {
-          isAuthorized = true;
-          await adminService.markCurrentDeviceAsAuthorized(
-            userId: identity.id,
-            email: identity.email,
-            label: 'جهاز المالك الأساسي',
-          );
-        }
+        // بعد الدخول يُعاد فحص الجهاز/الدور على الخادم.
+        isAuthorized = await adminService.isCurrentDeviceAuthorized();
       } catch (_) {
         if (!isAuthorized) {
           if (mounted) {
@@ -245,11 +221,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       }
     }
 
-    // إعادة التأكد بعد تسجيل Google
-    identity = authService.currentIdentity();
-    if (identity != null && AppUser.isSystemAdmin(email: identity.email)) {
-      isAuthorized = true;
-    }
 
     // 3. إذا لم تكن البصمة مصرحة وليس حساب مدير
     if (!isAuthorized) {

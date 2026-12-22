@@ -22,6 +22,7 @@ import {
   startFakeFirebase,
   registerTicket,
   registerToken,
+  registerUser,
 } from './fake_firebase.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -34,10 +35,9 @@ const FAKE_SERVICE_ACCOUNT = readFileSync(
   'utf8',
 );
 
-// **بريد مشرف حقيقي من `SYSTEM_ADMIN_EMAILS`:** الترقية في `verifyFirebaseUser`
-// تقرأ بريد رمز الهوية، فلا بديل عن بريد من القائمة الثابتة — واختيار أحدها
-// يوثّق أيضاً أن مسار الترقية بالبريد ما زال يعمل.
-const ADMIN_EMAIL = 'oussammatouil@gmail.com';
+// الإشراف بحقل `role` في وثيقة المستخدم وحده بعد حذف مسار البريد
+// التمهيدي في المرحلة الأمنية الأولى؛ البريد هنا عادي لا يمنح شيئاً.
+const ADMIN_EMAIL = 'admin@example.com';
 const TICKET_OWNER = 'ticket_owner_1';
 
 const str = (value) => ({ stringValue: value });
@@ -145,8 +145,9 @@ async function triggerTicketReply(token, ticketId) {
 test.before(async () => {
   server = await startFakeFirebase();
   registerToken('token-admin', 'admin_1', ADMIN_EMAIL);
+  registerUser('admin_1', { role: str('admin') });
   registerToken('token-user', 'user_plain_1');
-  // v9: بريد مشرف أساسي **غير موثَّق** — لا يمنح إشرافاً.
+  // حساب بلا دور — لا يمنح إشرافاً مهما كان بريده.
   registerToken('token-admin-unverified', 'admin_unverified_1', ADMIN_EMAIL, false);
   // تذكرة ردّت عليها الإدارة فعلاً — الحالة الشرعية الوحيدة المُشعِرة.
   registerTicket('ticket_replied', {

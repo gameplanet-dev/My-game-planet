@@ -74,8 +74,13 @@ check('الحارس يرفض حظر مشرف آخر', () => {
     'غاب فحص دور الهدف',
   );
   assert.ok(
-    source.includes('SYSTEM_ADMIN_EMAILS'),
-    'غاب فحص بريد المالك — دور وحده لا يكفي (قد يضيع الحقل)',
+    !source.includes('SYSTEM_ADMIN_EMAILS'),
+    'عادت قائمة بريد المشرفين — حُذفت في المرحلة الأمنية الأولى',
+  );
+  assert.ok(
+    source.includes('cannot_remove_last_admin') &&
+      source.includes('cannot_remove_own_admin'),
+    'غاب حارسا عزل الذات وآخر مشرف',
   );
 });
 

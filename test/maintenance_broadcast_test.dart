@@ -4,24 +4,24 @@ import 'package:gameplanet/src/shared/models/app_user.dart';
 
 void main() {
   group('إدارة الصيانة والتنبيهات المباشرة', () {
-    test('التحقق من حساب المشرف الرئيسي واستثناؤه من الحظر', () {
-      expect(AppUser.isSystemAdmin(email: 'oussammatouil@gmail.com'), isTrue);
-      expect(AppUser.isSystemAdmin(email: 'Oussammatouil@gmail.com'), isTrue);
-      expect(AppUser.isSystemAdmin(email: 'oussamatouil@gmail.com'), isFalse);
-      expect(AppUser.isSystemAdmin(email: 'andersonwiliam280@gmail.com'), isTrue);
-      expect(AppUser.isSystemAdmin(email: 'player@example.com'), isFalse);
-      expect(AppUser.isSystemAdmin(email: null), isFalse);
-      // v9: بريد غير موثَّق لا يمنح الإشراف؛ والموثَّق والمجهول (null) كما كانا.
+    test('البريد وحده لا يمنح الإشراف بعد حذف المسار التمهيدي', () {
+      // المرحلة الأمنية الأولى: لا قائمة بريد في العميل ولا الخادم ولا
+      // القواعد. أي بريد — موثّقاً كان أو لا — بلا حقل دور ليس مشرفاً.
+      expect(AppUser.isSystemAdmin(email: 'owner@example.com'), isFalse);
       expect(
-        AppUser.isSystemAdmin(email: 'oussammatouil@gmail.com', emailVerified: false),
+        AppUser.isSystemAdmin(
+          email: 'owner@example.com',
+          emailVerified: true,
+        ),
         isFalse,
       );
+      expect(AppUser.isSystemAdmin(email: null), isFalse);
       expect(
-        AppUser.isSystemAdmin(email: 'oussammatouil@gmail.com', emailVerified: true),
-        isTrue,
-      );
-      expect(
-        AppUser.isSystemAdmin(email: 'oussammatouil@gmail.com', role: 'admin', emailVerified: false),
+        AppUser.isSystemAdmin(
+          email: 'owner@example.com',
+          role: 'admin',
+          emailVerified: false,
+        ),
         isTrue,
         reason: 'دور admin المعيَّن من مشرف لا يتأثر بتوثيق البريد',
       );
@@ -45,12 +45,10 @@ void main() {
       // وبلا بريد إطلاقاً: التعيين وحده يكفي (حساب قديم بلا بريد في الوثيقة).
       expect(AppUser.isSystemAdmin(role: 'admin'), isTrue);
 
-      // والدور غير الإداري لا يمنح صلاحية ولو كان البريد في القائمة؟ لا —
-      // القائمة تبقى مساراً تمهيدياً مقصوداً، ونُثبّت ذلك صراحةً هنا لئلا
-      // يُحذف لاحقاً فيظنّ من يقرأ أن كل بريد في القائمة صار بلا أثر.
+      // والدور غير الإداري لا يمنح صلاحية لأي بريد: لا قائمة بعد اليوم.
       expect(
-        AppUser.isSystemAdmin(email: 'oussammatouil@gmail.com', role: 'user'),
-        isTrue,
+        AppUser.isSystemAdmin(email: 'owner@example.com', role: 'user'),
+        isFalse,
       );
 
       // والقاعدة التي يجب ألا تُخرَق: لاعب عادي لا يصير مديراً بأي منهما.

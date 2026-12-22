@@ -1748,7 +1748,14 @@ service cloud.firestore {
     // بالضبط ما سبّب أعطالاً صامتة في وثيقة الغرفة (المفتاح القادم يُسقِط
     // الميزة كاملة).
     match /adminDevices/{fingerprint} {
-      allow get: if signedIn();
+      // `get` لصاحب الجهاز المربوط أو المشرف وحده: الوثيقة تحمل بريد
+      // المشرف واسمه، فقراءتها لأي مسجّل يعرف البصمة تسريب بلا حاجة.
+      // العميل يقرأ وثيقة جهازه وهو مسجّل بحسابه المربوط بها.
+      allow get: if signedIn() &&
+        (isAdmin() ||
+          (resource != null &&
+            resource.data.keys().hasAll(['userId']) &&
+            resource.data.userId == request.auth.uid));
       allow list: if isAdmin();
       allow write: if isAdmin();
     }
@@ -1842,7 +1849,7 @@ service cloud.firestore {
       // `get` علني لأن حالة الصيانة تُقرأ قبل تسجيل الدخول، و`list` ممنوع:
       // العميل يقرأ وثائق معلومة (`system/maintenance`) ولا يحتاج سرد
       // المجموعة، والسرد العلني يكشف كل وثيقة نظام مستقبلية بلا قصد.
-      allow get: if true;
+      allow get: if docId == 'maintenance';
       allow list: if isAdmin();
       allow write: if isAdmin();
     }

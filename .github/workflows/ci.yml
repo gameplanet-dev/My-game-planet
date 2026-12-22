@@ -9,6 +9,9 @@
 # ─────────────────────────────────────────────────────────────────────────────
 name: CI
 
+permissions:
+  contents: read
+
 on:
   push:
     branches: [main, master]
@@ -129,4 +132,12 @@ jobs:
 
       - name: Run Firestore rules tests
         working-directory: tests/firestore-rules
+        run: npm test
+
+      - name: Install existing room-security rules tests
+        working-directory: tests/room_security
+        run: npm ci
+
+      - name: Run existing room-security rules tests
+        working-directory: tests/room_security
         run: npm test

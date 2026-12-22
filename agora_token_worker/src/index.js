@@ -69,19 +69,12 @@ const firebaseUserCache = new Map();
 const rateLimitStore = new Map();
 const FIREBASE_CACHE_TTL_MS = 5 * 60 * 1000;
 
-/// الحسابات الأساسية التي لا يجوز حظرها ولا سحب إشرافها من أي مسار.
-///
-/// **ولماذا ثابت واحد لا ثلاثة نصوص مكرّرة:** كانت الأسماء مكتوبة داخل
-/// `verifyFirebaseUser` وحدها؛ فلمّا احتاجها حارس الحظر في
-/// `handleModerateUser` صار لا بدّ من نسخة ثانية — ونسختان تتباعدان:
-/// يُضاف بريد إلى إحداهما فيبقى المسار الآخر يرى مشرفاً أساسياً حساباً
-/// عادياً. والثابت الواحد يجعل الإضافة موضعاً واحداً.
-// v12: القائمة بقرار المالك (رسالته 09:52 UTC): بريدان فقط. أُزيل
-// `oussamatouil@gmail.com` (بميم واحدة) لأنه لم يذكره.
-const SYSTEM_ADMIN_EMAILS = new Set([
-  'oussammatouil@gmail.com',
-  'andersonwiliam280@gmail.com',
-]);
+/// **لا قائمة بريد مشرفين بعد اليوم.** كان هنا مسار تمهيدي ببريدي مالكين
+/// يمنح الإشراف في `verifyFirebaseUser` ويحميهما من الحظر، وحُذف في
+/// المرحلة الأمنية الأولى مع نظيريه في قواعد Firestore والعميل: الإشراف
+/// من حقل `role` في وثيقة المستخدم أو وثيقة جهاز مصرّحة مربوطة بصاحبها،
+/// لا من بريد مكتوب في الشيفرة. بوابة النشر في
+/// `docs/SECURITY_DEPLOYMENT_GATES_AR.md` بالمستودع.
 
 function checkRateLimit(key, max, windowMs) {
   const now = Date.now();
@@ -1634,16 +1627,9 @@ async function verifyFirebaseUser(request, env) {
     const uid = firebaseProfile?.localId;
     if (typeof uid !== 'string' || uid.length === 0) return null;
     const email = typeof firebaseProfile.email === 'string' ? firebaseProfile.email.trim().toLowerCase() : '';
-    // **والقائمة موضع واحد.** كانت ثلاثة نصوص مكرّرة هنا، فلمّا احتاجها
-    // حارس الحظر في `handleModerateUser` صار لا بدّ من نسخة ثانية — ونسختان
-    // تتباعدان: يُضاف بريد إلى إحداهما فيبقى المسار الآخر يرى مشرفاً أساسياً
-    // حساباً عادياً. والثابت المشترك يجعل الإضافة موضعاً واحداً.
-    // v9: مشرف البريد الأساسي يتطلب بريداً **موثَّقاً** (`emailVerified` من
-    // Identity Toolkit). بدونه يستطيع أي أحد تسجيل حساب بريد مالك لم يثبت
-    // ملكيته فيصير مشرفاً. (المسارات الأخرى: حقل role والبصمة تبقى كما هي.)
-    const emailVerified = firebaseProfile.emailVerified === true;
-    let isAdmin = emailVerified && SYSTEM_ADMIN_EMAILS.has(email);
-    if (!isAdmin) {
+    // الإشراف من حقل الدور وحده (ثم وثيقة الجهاز المربوطة أدناه).
+    let isAdmin = false;
+    {
       const userDoc = await readFirestoreDocument(env, `users/${uid}`);
       if (userDoc && userDoc.ok && userDoc.data?.fields?.role?.stringValue === 'admin') {
         isAdmin = true;
@@ -1659,8 +1645,8 @@ async function verifyFirebaseUser(request, env) {
           // مشرف يرسلها فيصير مشرفاً — والبصمة ليست سرّاً: تُكتب في وثيقة
           // المستخدم، وتظهر في قائمة الأجهزة، وتُقرأ من أي نسخة من التطبيق.
           // فصار الشرط: الوثيقة مصرّحة **و** `userId` فيها هو صاحب التوكن.
-          // ووثيقة بلا `userId` (أُنشئت يدوياً قبل هذا القيد) لا تمنح شيئاً:
-          // القاعدة التمهيدية للبريد تبقى مخرجاً للمالك، فلا يُقفل النظام.
+          // ووثيقة بلا `userId` (أُنشئت يدوياً قبل هذا القيد) لا تمنح شيئاً؛
+          // مخرج المالك عند القفل هو تحرير `role` من وحدة تحكم Firebase.
           const deviceUserId = deviceDoc.data?.fields?.userId?.stringValue;
           if (deviceUserId === uid) isAdmin = true;
         }
@@ -1914,8 +1900,37 @@ async function handleModerateUser(request, env) {
     if (targetUserId === firebaseUser.uid) {
       return response({ error: 'cannot_ban_self' }, 400, request, env);
     }
-    if (targetRole === 'admin' || SYSTEM_ADMIN_EMAILS.has(targetEmail)) {
+    if (targetRole === 'admin') {
       return response({ error: 'cannot_ban_admin' }, 400, request, env);
+    }
+  }
+
+  if (action === 'removeAdmin') {
+    // **حارسا العزل، وكانا غائبين لأن قائمة البريد كانت مخرجاً دائماً.**
+    // بلا قائمة، عزل الذات أو عزل آخر مشرف بالدور قفلٌ حقيقي لا يفتحه إلا
+    // تحرير يدوي من وحدة تحكم Firebase. فالمنع هنا في الخادم لا الواجهة.
+    if (targetUserId === firebaseUser.uid) {
+      return response({ error: 'cannot_remove_own_admin' }, 400, request, env);
+    }
+    if (targetRole === 'admin') {
+      let adminCount = 0;
+      let pageToken = '';
+      let listed = true;
+      do {
+        const page = await listFirestoreDocuments(env, 'users', pageToken);
+        if (!page.ok) { listed = false; break; }
+        for (const docEntry of page.documents) {
+          if (docEntry.fields?.role?.stringValue === 'admin') adminCount += 1;
+        }
+        pageToken = page.nextPageToken || '';
+      } while (pageToken);
+      if (!listed) {
+        // تعذّر العدّ ليس إذناً بالعزل: فشل مغلق.
+        return response({ error: 'firestore_unavailable' }, 503, request, env);
+      }
+      if (adminCount <= 1) {
+        return response({ error: 'cannot_remove_last_admin' }, 400, request, env);
+      }
     }
   }
 
