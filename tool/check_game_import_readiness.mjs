@@ -72,6 +72,7 @@ const candidateIntegrationHooks = [
   'resumeGame',
   'roomIcon',
   'wrapControls',
+  'roundInfoEntry',
 ];
 
 /**

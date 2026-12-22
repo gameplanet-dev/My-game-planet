@@ -19,6 +19,7 @@ import 'clash-of-geniuses/game_panel.dart' as clash_of_geniuses_module;
 import 'clash-of-geniuses/room_actions.dart' as clash_of_geniuses_module_actions;
 import 'domino/game_panel.dart' as domino_module;
 import 'domino/room_actions.dart' as domino_module_actions;
+import 'domino/round_info.dart' as domino_round_info;
 // GAME_IMPORT:IMPORTS
 
 typedef ImportedGameRoomAction = Future<void> Function({
@@ -73,6 +74,18 @@ typedef ImportedGameTransferOwnership = void Function({
 /// وحدة اللعبة، فيبقى القصّ سليماً.
 typedef ImportedGameIcon = IconData Function();
 
+/// مدخل معلومات الجولة في قائمة إجراءات الغرفة — خطّاف اختياري.
+///
+/// **لماذا خطّاف لا زرّ في الشاشة المشتركة؟** لأن «معلومات الجولة» مفهوم
+/// تملكه اللعبة وحدها: الدومينو يعرض القطع الخارجة والمخزون والنقاط،
+/// ولعبة أخرى قد لا يكون لها جولة أصلًا. الشاشة المشتركة تعرض ما يعيده
+/// الخطّاف في أول القائمة إن وُجد، ولا تعرض شيئًا إن غاب — فلا تعرف اسم
+/// أي لعبة ولا تفترض أن لكل لعبة جولة.
+typedef ImportedGameRoundInfoEntry = Widget Function({
+  required Room room,
+  required String currentUserId,
+});
+
 class ImportedGameRegistration {
   const ImportedGameRegistration({
     required this.id,
@@ -110,6 +123,7 @@ class ImportedGameRegistration {
     this.dispose,
     this.roomIcon,
     this.wrapControls,
+    this.roundInfoEntry,
   });
 
   final String id;
@@ -161,6 +175,10 @@ class ImportedGameRegistration {
 
   /// أيقونة اللعبة في القوائم. اختيارية، ولغيابها أيقونة عامة.
   final ImportedGameIcon? roomIcon;
+
+  /// مدخل معلومات الجولة أول قائمة إجراءات الغرفة. اختياري؛ غيابه يعني
+  /// أن اللعبة لا تعرض معلومات جولة، فلا يظهر عنصر فارغ في القائمة.
+  final ImportedGameRoundInfoEntry? roundInfoEntry;
 
   String titleFor(String languageCode) =>
       titles[languageCode] ?? titles['ar'] ?? id;
@@ -597,6 +615,13 @@ abstract final class ImportedGamesRegistry {
           ),
       panelBuilder: ({required room, required currentUserId}) =>
           domino_module.GamePanel(
+            room: room,
+            currentUserId: currentUserId,
+          ),
+      // معلومات الجولة خطّاف اختياري تملكه اللعبة؛ الدومينو وحده يقدّمه
+      // حاليًا، وبقية الألعاب تتركه غائبًا فلا يظهر لها عنصر في القائمة.
+      roundInfoEntry: ({required room, required currentUserId}) =>
+          domino_round_info.roundInfoEntry(
             room: room,
             currentUserId: currentUserId,
           ),

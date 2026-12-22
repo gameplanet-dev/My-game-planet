@@ -524,6 +524,13 @@ function optionalHookWiring(source, alias, { botsEnabled = false } = {}) {
             currentUserId: currentUserId,
             child: child,
           ),`),
+    // مدخل معلومات الجولة اختياري: يُوصَّل فقط إن صدّرته الوحدة، وإلا لا
+    // يظهر عنصر في قائمة إجراءات الغرفة لهذه اللعبة.
+    ...wire('roundInfoEntry', `      roundInfoEntry: ({required room, required currentUserId}) =>
+          ${alias}.roundInfoEntry(
+            room: room,
+            currentUserId: currentUserId,
+          ),`),
   ].join('\n');
 }
 function normalizeForDart(value) {
