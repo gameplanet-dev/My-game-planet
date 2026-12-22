@@ -528,7 +528,14 @@ export default {
     const pathname = new URL(request.url).pathname;
     const isAdminRoute = pathname.startsWith('/v1/admin/') && request.method !== 'OPTIONS';
     const requestCopy = isAdminRoute ? request.clone() : null;
-    const result = await workerCore.fetch(request, env);
+    let result;
+    try {
+      result = await workerCore.fetch(request, env);
+    } catch (_) {
+      // آخر خط دفاع: استثناء غير متوقع في أي مسار يعود JSON نظيفاً
+      // برمز معلن، لا صفحة 500 خام من بيئة التشغيل تخفي السبب.
+      return response({ error: 'internal_error' }, 500, request, env);
+    }
     if (isAdminRoute) {
       const task = recordAdminAction(env, requestCopy, pathname, result.status, requestCopy.clone());
       if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
@@ -1611,7 +1618,24 @@ async function connectNinetyNine(request, env, url) {
   );
 }
 
+/// غلاف إعادة محاولة واحدة حول التحقق: عطل عابر في الشبكة أو التشفير
+/// أثناء التحقق (حدث في أول CI: طلب غير مشرف سقط بـ500 خام بدل رفض
+/// نظيف) لا يجب أن يُسقط الطلب كله ولا أن يمنح شيئاً. المحاولة الثانية
+/// تنجح عادةً فيصل الرفض الصحيح (403 لغير المشرف)، وإن فشلت أيضاً
+/// نعيد `null` — فشل مغلق 401، لا صلاحية ولا 500 غير مفسَّر.
 async function verifyFirebaseUser(request, env) {
+  try {
+    return await verifyFirebaseUserOnce(request, env);
+  } catch (_) {
+    try {
+      return await verifyFirebaseUserOnce(request, env);
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+async function verifyFirebaseUserOnce(request, env) {
   const authorization = request.headers.get('Authorization') ?? '';
   let token = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
   if (!token) {
@@ -1685,8 +1709,11 @@ async function verifyFirebaseUser(request, env) {
       firebaseUserCache.delete(firstKey);
     }
     return result;
-  } catch (_) {
-    return null;
+  } catch (error) {
+    // لا نبتلع الخطأ هنا: الغلاف أعلاه يعيد المحاولة مرة ثم يفشل مغلقاً.
+    // أما الرمز غير الصالح فيعود `null` من مساراته الصريحة بلا استثناء،
+    // فلا تُهدر إعادة محاولة على رفض حقيقي.
+    throw error;
   }
 }
 
