@@ -851,23 +851,44 @@ async function handleNotificationTrigger(request, env) {
       !/^[A-Za-z0-9_-]{1,128}$/.test(parentId)) {
     return response({ error: 'invalid_notification_event' }, 400);
   }
-  const event = await notificationEventFromFirestore(
-    env,
-    firebaseUser.uid,
-    firebaseUser.isAdmin === true,
-    type,
-    parentId,
-    documentId,
-  );
+  // **رفض غير المشرف قبل أي قراءة أو تسليم.** إشعار ردّ التذكرة للمشرف
+  // وحده، فلا معنى لأن يمرّ طلب غير مشرف بقراءة Firestore أو كائن
+  // التسليم أصلاً: أي عطل عابر في تلك الطبقات كان يحوّل الرفض النظيف
+  // 403 إلى 500 (حدث في أول CI: بريد مالك غير موثَّق بلا دور حصل على
+  // 500 بدل 403). الفحص نفسه موجود في `notificationEventFromFirestore`
+  // دفاعاً ثانياً، لكن البوابة هنا تجعل الرفض مستقلاً عن سلامة ما بعدها.
+  if (type === 'ticketReply' && firebaseUser.isAdmin !== true) {
+    return response({ error: 'notification_not_allowed' }, 403);
+  }
+  let event;
+  try {
+    event = await notificationEventFromFirestore(
+      env,
+      firebaseUser.uid,
+      firebaseUser.isAdmin === true,
+      type,
+      parentId,
+      documentId,
+    );
+  } catch (_) {
+    // عطل غير متوقع في قراءة الحدث: فشل مغلق برمز واضح، لا 500 خام
+    // من المعالج الأعلى يخفي السبب عن العميل والسجلات معاً.
+    return response({ error: 'notification_event_failed' }, 502);
+  }
   if (!event.configured) return response({ error: 'firestore_admin_not_configured' }, 503);
   if (!event.value) return response({ error: 'notification_not_allowed' }, 403);
-  const durableId = env.NOTIFICATION_DELIVERY.idFromName(event.value.idempotencyKey);
-  const delivery = await env.NOTIFICATION_DELIVERY.get(durableId).fetch(
-    new Request('https://notifications.internal/deliver', {
-      method: 'POST',
-      body: JSON.stringify(event.value),
-    }),
-  );
+  let delivery;
+  try {
+    const durableId = env.NOTIFICATION_DELIVERY.idFromName(event.value.idempotencyKey);
+    delivery = await env.NOTIFICATION_DELIVERY.get(durableId).fetch(
+      new Request('https://notifications.internal/deliver', {
+        method: 'POST',
+        body: JSON.stringify(event.value),
+      }),
+    );
+  } catch (_) {
+    return response({ error: 'notification_delivery_failed' }, 502);
+  }
   if (!delivery.ok) return response({ error: 'notification_delivery_failed' }, 502);
   return response(null, 204);
 }
