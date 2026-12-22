@@ -15,6 +15,10 @@ android/key.properties
 android/app/key.properties
 *.jks
 *.keystore
+# استثناء وحيد: مفتاح debug ثابت لبناءات CI التجريبية فقط (كلمة سره القياسية
+# android، ولا يوقّع أي إصدار إنتاجي) حتى تبقى بصمة SHA ثابتة ومسجلة في
+# Firebase لتسجيل دخول Google. مفاتيح release تبقى خارج المستودع دائمًا.
+!android/app/debug.keystore
 android/app/gameplanet-release.jks
 **/key.properties
 

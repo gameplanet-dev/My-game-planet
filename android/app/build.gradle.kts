@@ -46,6 +46,15 @@ android {
     }
 
     signingConfigs {
+        // مفتاح debug ثابت داخل المستودع الخاص: بصمة SHA ثابتة لكل بناءات
+        // CI التجريبية حتى يبقى تسجيل دخول Google عاملًا بعد تسجيل البصمة
+        // في Firebase. لا يوقّع أي إصدار إنتاجي، وكلمة سره القياسية android.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         create("release") {
             if (keystorePropertiesFile.exists()) {
                 keyAlias = keystoreProperties["keyAlias"] as String

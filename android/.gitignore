@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Fixed debug keystore for CI debug builds only, see root .gitignore.
+!app/debug.keystore

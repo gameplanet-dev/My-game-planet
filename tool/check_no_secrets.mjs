@@ -30,6 +30,9 @@ const ALLOWLIST = new Set([
   // قالب بلا قيم حقيقية، وقراءة كلمات السر من ملف خصائص خارجي.
   'android/key.properties.example',
   'android/app/build.gradle.kts',
+  // مفتاح debug ثابت لبناءات CI التجريبية فقط (كلمة سر قياسية android،
+  // بصمة SHA مسجلة في Firebase لتسجيل دخول Google، لا يوقّع إنتاجًا).
+  'android/app/debug.keystore',
 ]);
 
 const FORBIDDEN_FILENAME =
