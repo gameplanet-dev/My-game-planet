@@ -36,4 +36,6 @@ analyzer:
     - android/**
     - ios/**
     - linux/**
+    # قوالب Dart داخل حزم Node لاختبارات القواعد ليست شيفرة المشروع.
+    - tests/firestore-rules/node_modules/**
 include: package:flutter_lints/flutter.yaml
