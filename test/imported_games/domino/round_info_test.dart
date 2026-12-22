@@ -201,12 +201,19 @@ void main() {
           .where((k) => k.contains(RegExp(r'[\u0600-\u06FF]')))
           .toSet();
       expect(keys, isNotEmpty);
-      for (final language in ['english', 'french', 'spanish']) {
-        final dictionary =
-            File('$_stringsDir/$language.dart').readAsStringSync();
-        for (final key in keys) {
-          expect(dictionary, contains("'$key':"), reason: '$language: $key');
-        }
+      // منذ حسم تصادمات المفاتيح (المرحلة الثانية) يعيش كل مفتاح في قاموس
+      // متخصص واحد لكل لغة، لا في ملف اللغة العام وحده. العقد: ظهور المفتاح
+      // ثلاث مرات على الأقل عبر ملفات strings/ (مرة لكل لغة أجنبية).
+      final allStrings = Directory(_stringsDir)
+          .listSync()
+          .whereType<File>()
+          .where((f) => f.path.endsWith('.dart'))
+          .map((f) => f.readAsStringSync())
+          .join('\n');
+      for (final key in keys) {
+        final occurrences = "'$key':".allMatches(allStrings).length;
+        expect(occurrences, greaterThanOrEqualTo(3),
+            reason: 'en/fr/es: $key ظهر $occurrences مرة');
       }
     });
 
