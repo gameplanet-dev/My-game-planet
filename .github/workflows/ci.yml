@@ -3,8 +3,9 @@
 #
 # يفحص:
 #   1. Flutter: pub get → analyze → test
-#   2. Worker: npm ci → npm run test:worker
-#   3. حراس الجودة: l10n key collisions + version consistency
+#   2. Worker: npm ci → npm test (كاملة: مستوردة + أمن غرف) + تكامل
+#   3. قواعد Firestore على المحاكي (Temurin 21 مثبت)
+#   4. حراس الجودة: l10n + إصدارات + فحص أسرار
 # ─────────────────────────────────────────────────────────────────────────────
 name: CI
 
@@ -49,7 +50,7 @@ jobs:
   worker-tests:
     name: Worker tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     defaults:
       run:
@@ -67,8 +68,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Worker tests
-        run: npm run test:worker
+      - name: Run Worker tests (full)
+        run: npm test
+
+      - name: Run Worker integration tests
+        run: npm run test:integration
 
   quality-guards:
     name: Quality guards
@@ -87,8 +91,42 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+
+      - name: Check no secrets in tracked files
+        run: node tool/check_no_secrets.mjs --self-test && node tool/check_no_secrets.mjs
+
       - name: Check l10n key collisions
         run: node tool/check_l10n_key_collisions.mjs --baseline=tool/l10n_collision_baseline.json
 
       - name: Check version consistency
         run: dart run tool/check_version_consistency.dart
+
+  firestore-rules-tests:
+    name: Firestore rules tests (emulator)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+          cache: 'npm'
+          cache-dependency-path: tests/firestore-rules/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install rules-test dependencies
+        working-directory: tests/firestore-rules
+        run: npm ci
+
+      - name: Run Firestore rules tests
+        working-directory: tests/firestore-rules
+        run: npm test

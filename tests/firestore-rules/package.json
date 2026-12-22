@@ -1,0 +1,18 @@
+{
+  "name": "gameplanet-firestore-rules-tests",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "cd ../.. && tests/firestore-rules/node_modules/.bin/firebase emulators:exec --only firestore --project demo-gameplanet-rules \"node --test tests/firestore-rules/firestore_rules_test.mjs\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.5.1",
+    "firebase-tools": "15.40.0"
+  },
+  "private": true,
+  "type": "module"
+}

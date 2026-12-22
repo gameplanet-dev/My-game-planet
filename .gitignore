@@ -188,3 +188,13 @@ id_rsa*
 # تعتمد عليه اختبارات التكامل. أي حساب خدمة حقيقي يبقى محجوبًا بالقاعدة أعلاه.
 !agora_token_worker/test/integration/fixtures/service_account.json
 !agora_token_worker/test/integration/fixtures/service_account_key.pem
+
+# المرحلة الأمنية الأولى: مفاتيح وسجلات محاكي لا تدخل المستودع أبداً.
+*.pem
+*.key
+firestore-debug.log
+ui-debug.log
+pubsub-debug.log
+database-debug.log
+# استثناء الاختبار الوهمي يبقى وحده (يُعاد تأكيده بعد القواعد أعلاه).
+!agora_token_worker/test/integration/fixtures/service_account_key.pem

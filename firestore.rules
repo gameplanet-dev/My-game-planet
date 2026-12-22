@@ -6,24 +6,20 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return signedIn() && (
-        // مسار أساسي: حقل role في مستند المستخدم (يضبطه مسؤول موجود من شاشة الإدارة).
-        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.keys().hasAll(['role']) &&
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
-        // مسار تمهيدي (bootstrap): بريد المالكين الأساسي لتفادي مشكلة الدجاجة والبيضة،
-        // لأن ضبط role='admin' يتطلب مسؤولاً موجوداً أصلاً.
-        // لتقليله لاحقاً: اضبط role='admin' لهؤلاء الحسابات ثم احذف هذا الشرط وانشر القواعد.
-        // v9: البريد وحده لا يكفي — لا بدّ أن يكون موثَّقاً (`email_verified`)،
-        // وإلا فمن سجّل حساباً ببريد مالك دون إثبات ملكيته صار مشرفاً.
-        (request.auth.token.keys().hasAll(['email', 'email_verified']) &&
-          request.auth.token.email_verified == true &&
-          request.auth.token.email is string &&
-          request.auth.token.email.lower() in [
-            'oussammatouil@gmail.com',
-            'andersonwiliam280@gmail.com'
-          ])
-      );
+      // **مسار واحد فقط: حقل `role` في وثيقة المستخدم.** كان هنا مسار
+      // تمهيدي ثانٍ بقائمة بريد مالكين موثَّقة، حُذف في المرحلة الأمنية
+      // الأولى (2026-12-22): كل مسار صلاحيات إضافي سطح هجوم دائم، وقائمة
+      // بريد داخل القواعد تمنح الإشراف لأي حساب يوثّق ذلك البريد.
+      //
+      // **بوابة نشر إلزامية قبل نشر هذه القواعد:** تأكد أن حساب المالك
+      // يحمل `users/{uid}.role == 'admin'` فعلاً في Firestore، وإلا قُفل
+      // خارج الإدارة. الخطوات في `docs/SECURITY_DEPLOYMENT_GATES_AR.md`.
+      // وضبط الدور لأول مشرف يجري من Firebase Console أو Admin SDK
+      // (يتجاوزان القواعد)، وبعده يضبطه مشرف موجود من شاشة الإدارة.
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.keys().hasAll(['role']) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
     function userDocument(userId) {
@@ -1843,7 +1839,11 @@ service cloud.firestore {
     }
 
     match /system/{docId} {
-      allow read: if true;
+      // `get` علني لأن حالة الصيانة تُقرأ قبل تسجيل الدخول، و`list` ممنوع:
+      // العميل يقرأ وثائق معلومة (`system/maintenance`) ولا يحتاج سرد
+      // المجموعة، والسرد العلني يكشف كل وثيقة نظام مستقبلية بلا قصد.
+      allow get: if true;
+      allow list: if isAdmin();
       allow write: if isAdmin();
     }
 
