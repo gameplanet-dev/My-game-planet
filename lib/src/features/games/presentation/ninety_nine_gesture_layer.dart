@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// تقبل الإيماءة بإصبع واحد عند عدم تشغيل قارئ الشاشة وبإصبعين عند تشغيله.
 /// قارئ الشاشة يلتقط غالباً السحب بإصبع واحد لنقل التركيز، فتصل السحبة الثنائية

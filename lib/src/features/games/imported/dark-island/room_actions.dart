@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:gameplanet/src/core/accessibility/accessibility.dart';
 import 'package:gameplanet/src/core/audio/audio_feedback_service.dart';

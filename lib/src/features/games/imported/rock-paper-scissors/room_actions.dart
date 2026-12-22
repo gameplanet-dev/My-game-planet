@@ -1,6 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:gameplanet/src/core/accessibility/accessibility.dart';
 import 'package:gameplanet/src/core/audio/audio_feedback_service.dart';
 import 'package:gameplanet/src/core/l10n/app_strings.dart';

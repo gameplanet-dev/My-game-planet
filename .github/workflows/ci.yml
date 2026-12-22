@@ -30,6 +30,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.4'
           channel: stable
           cache: true
 
@@ -40,7 +41,7 @@ jobs:
         run: flutter pub get
 
       - name: Analyze lib and test
-        run: flutter analyze lib test
+        run: flutter analyze
 
       - name: Run Flutter tests
         run: flutter test
@@ -59,7 +60,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24.22.1'
           cache: 'npm'
           cache-dependency-path: agora_token_worker/package-lock.json
 
@@ -79,6 +80,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.4'
           channel: stable
           cache: true
 

@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
+
 void main() {
-  print(AudioEffectPreset.values);
+  stdout.writeln(AudioEffectPreset.values);
   // Also we need to check the updateRemotePosition signature.
 }

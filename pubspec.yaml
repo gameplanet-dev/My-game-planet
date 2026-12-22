@@ -67,6 +67,8 @@ dependencies:
   flutter_webrtc: ^1.7.0
   flutter_local_notifications: ^23.0.4
 
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
 dev_dependencies:
   flutter_test:
     sdk: flutter

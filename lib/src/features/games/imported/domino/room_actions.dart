@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:gameplanet/src/core/audio/audio_feedback_service.dart';
 import 'package:gameplanet/src/core/l10n/app_strings.dart';
 import 'package:gameplanet/src/features/games/imported/imported_game_integration.dart';

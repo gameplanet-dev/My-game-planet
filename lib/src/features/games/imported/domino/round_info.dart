@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gameplanet/src/core/accessibility/game_announcer.dart';
 import 'package:gameplanet/src/core/l10n/app_strings.dart';

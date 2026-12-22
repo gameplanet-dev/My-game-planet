@@ -34,7 +34,7 @@
 /// على ما يسمعه قارئ الشاشة إطلاقاً.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'gameplanet_semantics.dart';
 import 'gameplanet_tokens.dart';

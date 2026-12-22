@@ -9,7 +9,7 @@
 /// ترتيب التركيز) أكثر من اعتماده على الشكل.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// أنصاف الأقطار المعتمدة.
 abstract final class GpRadius {

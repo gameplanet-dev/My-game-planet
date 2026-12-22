@@ -117,7 +117,7 @@
 
 ### المتطلبات
 - Flutter 3.47.1 (قناة stable)
-- Node.js 22+ (لخادم Worker)
+- Node.js 24.22.1 (لخادم Worker)
 - حساب Firebase مُهيّأ (أو ملفات `google-services.json` خاصة بك)
 
 ```bash

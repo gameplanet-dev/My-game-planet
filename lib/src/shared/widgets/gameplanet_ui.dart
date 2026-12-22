@@ -7,7 +7,7 @@
 /// بالضبط — لا عنصر جديد، ولا تكرار، ولا ترتيب مختلف.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/gameplanet_depth.dart';
 import '../../core/theme/gameplanet_semantics.dart';

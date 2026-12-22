@@ -1,6 +1,5 @@
 // ignore_for_file: deprecated_member_use
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// مغلف لترجمات Material يمنع ظهور تسميات «تمويه» و«رفض» في TalkBack
 /// للطبقات الخلفية في أندرويد 11–16 مع تفويض بقية الترجمات والتنسيقات.

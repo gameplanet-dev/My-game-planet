@@ -6,7 +6,7 @@
 // الشاشة المشتركة لتشغيل لعبة لا تعرفها موجود هنا كخطّاف (hook). والقاعدة:
 // إن كانت الشاشة تسأل عن شيء لا يجيب عنه هذا العقد، فذلك عطل لا نقص تصميم —
 // لأنه يعني أن الشاشة تعرف اسم لعبة بعينها.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/models/room.dart';
 import 'imported_game_integration.dart';
