@@ -1,4 +1,4 @@
-extra["compileSdkVersion"] = 36
+extra["compileSdkVersion"] = 37
 extra["minSdkVersion"] = 24
 extra["targetSdkVersion"] = 36
 
