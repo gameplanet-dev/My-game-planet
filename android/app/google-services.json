@@ -75,6 +75,14 @@
           "client_type": 1
         },
         {
+          "android_info": {
+            "certificate_hash": "4fde63011fa1fa47cfdfa3f77247ee6116b96985",
+            "package_name": "com.oussama.gameplanet"
+          },
+          "client_id": "972748159573-e22p7arluhfnkgiap5jnh5b52a081tom.apps.googleusercontent.com",
+          "client_type": 1
+        },
+        {
           "client_id": "972748159573-1e89m53ggvi5oi0l45gdgdglav6s17s8.apps.googleusercontent.com",
           "client_type": 3
         }
